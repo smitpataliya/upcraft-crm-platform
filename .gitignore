@@ -1,0 +1,23 @@
+# Build output
+target/
+build/
+dist/
+node_modules/
+
+# Environment and credential files: never tracked (only .env.example is)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
