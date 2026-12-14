@@ -72,6 +72,8 @@ Parked, do not design or build: Campaigns, Mail approvals, Planner, Reports.
 - Domain exceptions thrown and caught centrally by a global exception handler.
 - Every new endpoint needs a tenant-isolation test.
 - Never print, log or commit credential values. The Gmail app password for `upcraft.tech@gmail.com` goes only into a git-ignored `.env` (development) or the encrypted sender-account setting (staging, production). Never paste it in chat.
+- Password hashing is Argon2id through `DelegatingPasswordEncoder` (BCrypt accepted for verification). This overrides item 4 of `security-logging.md` for this project only. See `docs/decisions/ADR-0009-password-hashing.md`.
+- API responses: plain DTOs on success; errors are RFC 9457 `application/problem+json` with `code` (from the `ErrorCode` enum), `traceId` and field `errors`. Lists use `PageResponseDTO`. This overrides the `ApiResponseDTO` wrapper in `api-design.md` and item 4 of `spring-layers.md` for this project only. See `docs/decisions/ADR-0010-api-response-and-error-shape.md`.
 - Rules: api-design, spring-layers, java-language, java-naming-structure, database-entities, performance-scalability, security-logging, spring-security, build-resilience, react-nextjs, react-quality, frontend-data-security, terminal-commands, testing, ponytail (manual only).
 
 ---

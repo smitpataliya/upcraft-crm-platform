@@ -39,7 +39,7 @@ Context sources: workspace and project `AGENTS.md`, `docs/01` to `docs/10`, ADR-
 | Bulk Mail in scope, simple bulk send | CONFIRMED | Owner answer 14-12-2026. Not yet designed. |
 | `Upcraft-tech` is the live site | CONFIRMED | Deployment method unknown. Not needed until Phase 2. |
 | Docker is installed and runnable on this machine | ASSUMPTION | Testcontainers and Compose need it. The spike's first step checks this read-only (`docker version`). If missing, the spike is blocked and I will say so. |
-| `upcraft-crm-platform` is not a git repository | CONFIRMED (observed: the workspace root is not a repo; no `.git` found in the folder listing) | `git init` is a git write and needs your approval of the exact command. |
+| `upcraft-crm-platform` git repository | CONFIRMED (observed 14-12-2026: the owner created it; branch `main` tracks `origin/main` on GitHub; one commit, "chore(init)…"; this replaces the earlier "not a repository" finding) | No `git init` needed. Every `git add` / `commit` / `push` still needs your approval of the exact command. |
 | CI will be a GitHub Actions workflow file | ASSUMPTION | Doc 03 says "existing Jenkins/GitHub setup", which I could not verify. The workflow file costs nothing if you later choose Jenkins. |
 | Maven is the build tool | CONFIRMED by doc 03 | Maven wrapper. |
 | Spring Boot 4.0.x supports Hibernate `@TenantId`, Flyway, Modulith, springdoc, JobRunr and Testcontainers | NOT VERIFIED | This is exactly what the spike tests (risk R3). Do not treat as true. |
@@ -82,7 +82,7 @@ Context sources: workspace and project `AGENTS.md`, `docs/01` to `docs/10`, ADR-
 | AC-5 | Given an insert whose `tenant_id` differs from the transaction's tenant, when executed, then the database rejects it | ASSUMPTION (needs `WITH CHECK` in the policy; spike confirms) | `TenantIsolationWriteCheckTest` (2 tests) | PASSED in spike 14-12-2026 |
 | AC-6 | Given a connection pool of size 1, when tenant A's transaction ends and tenant B's begins on the same connection, then B sees only B's rows and A's setting is gone | CONFIRMED (risk) | `TenantIsolationPooledConnectionTest` (2 tests, pool size 1) | PASSED in spike 14-12-2026 |
 | AC-7 | Given an exception and rollback in tenant A's transaction, when the next transaction starts, then no tenant setting remains | ASSUMPTION | `TenantIsolationRollbackTest` | PASSED in spike 14-12-2026 |
-| AC-8 | Given a background task run with an explicit tenant parameter, when executed on another thread, then it sees only that tenant's rows and nothing leaks to the next task | CONFIRMED (doc 03 section 2.1) | `TenantIsolationAsyncTest` (2 tests; platform threads only, virtual threads NOT tested) | PASSED in spike 14-12-2026 (partly) |
+| AC-8 | Given a background task run with an explicit tenant parameter, when executed on another thread, then it sees only that tenant's rows and nothing leaks to the next task | CONFIRMED (doc 03 section 2.1) | `TenantIsolationAsyncTest` (2 tests) and `TenantIsolationVirtualThreadTest` (3 tests) | PASSED in spike 14-12-2026 |
 | AC-9 | Given every table with a `tenant_id` column, when the catalog is inspected, then each has RLS enabled and forced and at least one policy | CONFIRMED | `RlsCatalogGuardTest` (2 tests incl. negative control) | PASSED in spike 14-12-2026 |
 | AC-10 | Given a valid API key hash, when the key is looked up with no tenant set, then the tenant id is read from the key row and the later transaction is bound to it | ASSUMPTION | `ApiKeyLookupTest` (3 tests) | PASSED in spike 14-12-2026 |
 | AC-11 | Given wrong password five times, when a sixth attempt is made, then login is refused and rate-limited; a correct login returns an access token and sets an HttpOnly refresh cookie | CONFIRMED (doc 03 section 8; exact thresholds are a Phase 0 setting, default 5) | `LoginFlowTest` | Not run |
@@ -204,19 +204,19 @@ Lens fallbacks used (stated per workspace rule): `task-brief` missing, so contex
 
 Week 1: spike (time-boxed; separate throwaway module `spike/` that is not merged into `backend/` as-is)
 - [x] S0 Read-only environment check: `java -version`, `docker version`, `node -v` (record versions; stop and report if Docker is missing). Result 14-12-2026: Java 21.0.10, Docker Desktop 4.92.0 (daemon running), Node 24.11.0, Maven 3.9.12.
-- [ ] S1 PARTLY DONE: Boot 4.0.10 (Hibernate 7.2.25, Spring Data JPA 4.0.9, Testcontainers 2.0.5, Flyway) work. NOT YET CHECKED: Spring Modulith, springdoc, JobRunr on Boot 4 (R3)
+- [x] S1 library checks (R3), 14-12-2026, probe module `spike-libraries/`, 7 tests passed: Boot 4.0.10 with Hibernate 7.2.25, Spring Data JPA 4.0.9, Testcontainers 2.0.5, Flyway (isolation spike); Spring Modulith 2.2.0 (detects modules, accepts clean ones, rejects a fixture that uses another module's internals); springdoc-openapi 3.3.0 (OpenAPI document lists the endpoint and its response DTO); JobRunr 9.1.0 via `jobrunr-spring-boot-4-starter` (job ran with an explicit UUID parameter, Jackson 3 mapper); ArchUnit 1.5.1 (rule passes, reverse rule fails). Findings: JobRunr needs an explicit `StorageProvider` bean (no automatic in-memory fallback) and runs jobs on VIRTUAL THREADS, so the virtual-thread tenant test (S5) matters. NOT checked: JobRunr with PostgreSQL storage and under row-level security (needs Docker); db-scheduler as the alternative; Boot 4.2.0.
 - [x] S2 Create `app_migrator` and `app_runtime`; Flyway runs as migrator; app runs as runtime (AC-1). Passed.
 - [x] S3 Tenant binding by Option A (transaction manager runs `set_config` after begin); B and C not needed (AC-2, AC-4, AC-7). Passed.
 - [x] S4 Two-tenant tests incl. native query, fail-closed, `WITH CHECK`, pool size 1, rollback (AC-2 to AC-7). Passed.
-- [ ] S5 PARTLY DONE: explicit-tenant task on platform threads passed (AC-8). Virtual threads NOT tested.
+- [x] S5 Explicit-tenant tasks on platform threads (AC-8) and on virtual threads: 200 interleaved tasks with a mid-transaction yield, JDBC and repository reads, every read non-empty and own-tenant only; child threads (virtual and platform) inherit no tenant. Full suite 29 of 29 passed 14-12-2026. Also fixed a weak assertion in the async test (an empty result used to pass).
 - [x] S6 UUIDv7 generation in Hibernate 7.2.25 (`UuidGenerator.Style.VERSION_7`): version 7, current time, non-decreasing. Passed.
 - [x] S7 API key lookup before tenant is known, through a SECURITY DEFINER function; runtime role cannot read the key table (AC-10). Passed.
-- [ ] S8 RLS overhead measurement on generated data; report the numbers. NOT STARTED.
+- [x] S8 RLS overhead measurement, run 14-12-2026 (1 million rows, 100 tenants, PostgreSQL 16.16 in Docker Desktop, one measured tenant, 300 runs per variant). Result: indexes are used under RLS for all three queries (no full table scan); results identical to the baseline; query-level medians 1.3 to 3.0 ms with RLS within about 10 percent of the baseline in either direction, which is noise and not a speed-up (the baseline ran in autocommit and the RLS variants inside one open transaction, so the two are not strictly comparable). The measurable cost is the tenant binding: an empty transaction took a median 4.4 ms with `set_config` against 2.9 ms without (about 1.4 ms, one extra database round trip in this setup). Full report: `spike/target/rls-overhead-report.txt` (regenerated by each run). Run with `"-Dtest.groups=performance" "-Dtest.excluded.groups=none"` (quote them in PowerShell).
 - [x] S9 Catalog guard test with negative control (AC-9). Passed.
-- [ ] Spike report and gate decision (7.1); write `ADR-0008`; owner decides if any fallback applies. Interim report written; final gate waits for S1 (libraries), S5 (virtual threads) and S8.
+- [x] Spike report and gate decision (7.1): report at `docs/plans/14-12-2026 - upcraft-crm-platform_phase0-spike-report.md`; `ADR-0008` written. Gate result: PASS on Spring Boot 4.0.10, no fallback needed. Confirmed by the owner 14-12-2026, together with ADR-0008 (now Accepted). Spike week 1 is closed; the foundation work (weeks 2 to 4) is next.
 
 Weeks 2 to 4: foundation (only after the gate)
-- [ ] `git init` and first commit (exact commands shown to you first)
+- [x] Repository and first commit: created by the owner (`main`, remote `origin` on GitHub, commit "chore(init)…"). Later commits and pushes: exact commands shown to you first.
 - [ ] Repo skeleton, `docker-compose.yml`, `.env.example`, `.gitignore` (verify env files are ignored before anything else, AC-16)
 - [ ] Flyway baseline via `db-migration`
 - [ ] Tenancy core promoted from the spike, with the isolation harness reusable for every future endpoint
@@ -234,7 +234,7 @@ Weeks 2 to 4: foundation (only after the gate)
 
 ## 14. Questions for the owner (default in brackets)
 
-1. **Git and CI host.** Is there a GitHub repository for this project, or should I only create the workflow file and a local repository? *[Local `git init` plus a GitHub Actions file; no remote until you create one.]*
+1. **Git and CI host.** ANSWERED 14-12-2026: the owner created the repository on GitHub (remote `origin`, branch `main`). CI will be a GitHub Actions workflow file.
 2. **Docker.** Is Docker Desktop installed and allowed to run containers here? *[Assumed yes; the spike checks it first.]*
 3. **Spike gate.** Do you accept the pass / fallback / stop gate in 7.1, including that Fallback 2 comes back to you for a decision? *[Yes.]*
 4. **Bulk Mail sender.** Should the Bulk Mail design assume Gmail SMTP for the first release, or plan a transactional email provider from the start? Gmail has daily sending limits that I will verify when writing the design. *[Design a pluggable sender, enforce a per-tenant daily limit, default to Gmail, document the move to a provider.]*

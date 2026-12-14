@@ -1,6 +1,6 @@
 # ADR-0008: How the tenant is bound to the database transaction
 
-- **Status:** Proposed (interim, from the Phase 0 spike on 14-12-2026; final after S1 library checks, virtual-thread test and S8 measurement)
+- **Status:** Accepted by the owner, 14-12-2026 (after the Phase 0 spike: S1 library checks, virtual-thread test and S8 measurement all done). The "Not yet verified" items below stay open.
 - **Date:** 14-12-2026
 - **Deciders:** Owner (to confirm), Architect
 
@@ -35,6 +35,7 @@ API keys: the key table is hidden from the runtime role. A `SECURITY DEFINER` fu
 - Tests must connect as the non-owner role; the container's default user is a superuser and would make them pass for the wrong reason.
 
 ## Follow-up & Verification
-- Spike result (14-12-2026): 26 tests, 0 failures, covering AC-1 to AC-10 and UUIDv7 generation. See the plan, section 13.
-- Not yet verified: virtual threads; Spring Modulith, springdoc and JobRunr on Boot 4; RLS speed on realistic data (S8); nested or joined transactions with a different tenant.
+- Spike result (14-12-2026): 29 tests, 0 failures, covering AC-1 to AC-10, UUIDv7 generation and virtual threads (the plain `ThreadLocal` holder works on virtual threads, including across a mid-transaction yield, and is not inherited by child threads). Library probe: 7 tests, 0 failures (Modulith, springdoc, JobRunr, ArchUnit on Boot 4.0.10). See the plan, section 13.
+- S8 (14-12-2026, 1 million rows, 100 tenants): indexes stay in use under RLS and results match; no query-level slowdown was measurable. The tenant binding itself costs one extra database round trip per transaction: median 4.4 ms against 2.9 ms for an empty transaction in the Docker test setup (about 1.4 ms). In production this cost follows the network latency to the database. If it matters, options are to set the tenant in the same round trip as the first statement or to skip the binding for pure global-table work; neither is needed now.
+- Not yet verified: JobRunr with PostgreSQL storage; nested or joined transactions with a different tenant; performance at several tenants at once or on production hardware.
 - Re-run the same tests as the harness for every new endpoint in Phase 1.
