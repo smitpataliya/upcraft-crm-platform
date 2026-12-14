@@ -60,6 +60,7 @@ class TenantIsolationAsyncTest extends AbstractTenancySpikeTest {
     void workerThread_whenTaskFinished_carriesNoTenantIntoNextTask()
             throws InterruptedException, ExecutionException, TimeoutException {
         UUID tenantAIdentifier = createTenant("tenant-a");
+        insertNoteAsSuperuser(tenantAIdentifier, "note of A");
         ExecutorService singleThreadExecutor = Executors.newSingleThreadExecutor();
 
         try {
@@ -75,10 +76,15 @@ class TenantIsolationAsyncTest extends AbstractTenancySpikeTest {
         }
     }
 
-    /** Runs as the given tenant and reports whether every visible row belongs to that tenant. */
+    /**
+     * Runs as the given tenant and reports whether rows were visible and all of them belong to that
+     * tenant. An empty result must fail: allMatch on an empty list is true, which would let a
+     * broken tenant binding that returns nothing pass (weakness found in review 14-12-2026).
+     */
     private Boolean seesOnlyOwnTenant(UUID tenantIdentifier) {
         List<UUID> visibleTenantIdentifiers = callAsTenant(tenantIdentifier,
                 () -> jdbcTemplate.queryForList("select distinct tenant_id from spike_note", UUID.class));
-        return visibleTenantIdentifiers.stream().allMatch(tenantIdentifier::equals);
+        return !visibleTenantIdentifiers.isEmpty()
+                && visibleTenantIdentifiers.stream().allMatch(tenantIdentifier::equals);
     }
 }
