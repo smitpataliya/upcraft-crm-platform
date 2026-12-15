@@ -1,6 +1,6 @@
 # ADR-0011: Business provisioning (command entry point, one privileged create function)
 
-- **Status:** Proposed (the entry point and the three scope questions were answered by the owner on 15-12-2026; the privileged-function design awaits approval)
+- **Status:** Accepted 15-12-2026 (owner approved the plan and this ADR; implemented and tested, security review of the step still to do)
 - **Date:** 15-12-2026
 - **Deciders:** Owner, Architect
 
@@ -19,7 +19,7 @@ Entry point: a command-line step (profile `provision`, no web server) instead of
 
 ## Decision
 - The function runs with the owner's rights, pins `search_path = pg_catalog, pg_temp`, qualifies table names, and is guarded by `SecurityDefinerGuardTest`.
-- The buyer is invited, never given a password by the operator: a single-use invitation (256-bit token, SHA-256 hash stored, 7 days) lets the buyer set it. The link (URL fragment) is printed once to the operator's terminal and never logged.
+- The buyer is invited, never given a password by the operator: a single-use invitation (256-bit token, SHA-256 hash stored, 3 days by default and between 1 hour and 30 days by setting; changed from 7 days after the security review, because a re-invite command now replaces a lost or expired link) lets the buyer set it. The link (URL fragment) is printed once to the operator's terminal and never logged.
 - Invitation acceptance finds the invitation through a second SECURITY DEFINER lookup function (the tenant is unknown before the token is read, same pattern as API keys), then works under the found tenant.
 - `tenant_membership` gets `membership_status` (INVITED, ACTIVE, DISABLED) and `role_id`; only ACTIVE memberships can sign in.
 

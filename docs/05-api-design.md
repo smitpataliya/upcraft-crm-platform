@@ -45,7 +45,7 @@
 | Tickets | `GET/POST /tickets`, `GET/PATCH /tickets/{id}`, `POST /tickets/{id}/status`, `/priority`, `/assign`, `GET /tickets/summary` (doc 08) |
 | Master data | `GET /master-types`, `GET/POST/PATCH/DELETE /masters/{typeCode}/items…`, `POST …/reorder`, `…/import`, `…/export`, `GET /masters/bundle`, `/products`, `/pipelines`, `/geo/*` (doc 09) |
 | Access | `GET /me/access` (caller's role and per-page read/write), `GET/POST /roles`, `GET/PATCH/DELETE /roles/{id}`, `PUT /roles/{id}/access` (the matrix), `POST /roles/{id}/clone`, `GET /pages`, `GET/POST /members`, `PATCH /members/{id}` (role, status), `POST /members/{id}/resend-invite` (doc 10) |
-| Provisioning (platform console, `/admin/v1`) | `POST /tenants` (name, plan, buyer email → creates tenant, seeds data, creates ADMIN role, invites buyer as Admin) |
+| Provisioning (platform console, `/admin/v1`) | `POST /tenants` (name, plan, buyer email → creates tenant, seeds data, creates ADMIN role, invites buyer as Admin). **Update 15-12-2026 (ADR-0011):** until a platform console exists this is a server-side command (profile `provision`) that calls the same service and prints the invitation link once; the buyer then calls the public `POST /api/v1/auth/accept-invitation` (`{token, password}` → 204; 400 `INVALID_INVITATION` for every unusable token) |
 | Audit | `GET /audit-log?entityType=&entityId=` |
 
 ## 4. Public API for the upcraft.tech inquiry form
