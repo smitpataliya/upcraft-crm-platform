@@ -1,0 +1,54 @@
+package com.upcraft.crm.common.enums;
+
+import org.springframework.http.HttpStatus;
+
+/**
+ * Stable machine-readable error codes returned in the {@code code} member of every problem+json
+ * response (ADR-0010). Clients switch on the code, never on the message text. The code string is the
+ * constant's name, so it can never drift from the enum.
+ */
+public enum ErrorCode {
+
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Validation failed"),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication required"),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid email or password"),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Session expired"),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "Access denied"),
+    NO_ACTIVE_BUSINESS(HttpStatus.FORBIDDEN, "No active business for this account"),
+    NOT_A_MEMBER(HttpStatus.FORBIDDEN, "Not a member of this business"),
+    TENANT_NOT_SELECTED(HttpStatus.FORBIDDEN, "Choose a business first"),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "Bad request"),
+    RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
+    LENGTH_REQUIRED(HttpStatus.LENGTH_REQUIRED, "Content-Length header required"),
+    PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Request body too large"),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
+    TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "Too many requests, try again later"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
+
+    private final HttpStatus httpStatus;
+    private final String title;
+
+    ErrorCode(HttpStatus httpStatus, String title) {
+        this.httpStatus = httpStatus;
+        this.title = title;
+    }
+
+    /**
+     * Returns the HTTP status that goes with this code.
+     *
+     * @return the status
+     */
+    public HttpStatus getHttpStatus() {
+        return httpStatus;
+    }
+
+    /**
+     * Returns the short, generic title (never contains internal details).
+     *
+     * @return the problem title
+     */
+    public String getTitle() {
+        return title;
+    }
+}
