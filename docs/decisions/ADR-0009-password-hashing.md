@@ -23,6 +23,11 @@ Use Argon2id for all new password hashes, through `DelegatingPasswordEncoder` wi
 - **Positive:** the stronger current default; matches the design docs; the algorithm can be changed later without a mass password reset.
 - **Negative / trade-offs:** one new dependency (BouncyCastle, which Spring Security's `Argon2PasswordEncoder` is believed to need; to be confirmed against the Spring Security version in the Boot 4.0.10 BOM); one documented rule exception; each login uses memory (about 19 MiB at OWASP's minimum settings), so concurrent logins must be bounded by the login rate limit and account lockout already in the plan.
 
+## Implementation record (15-12-2026)
+- Dependency confirmed with the owner on 15-12-2026: `org.bouncycastle:bcprov-jdk18on` 1.87 (pinned; not in the Boot 4.0.10 BOM). The tests pass with it on Spring Security 7.0.9.
+- Parameters: Argon2id, 19456 KiB memory, 2 iterations, 1 lane, 16-byte salt, 32-byte hash (OWASP minimum), set in `crm.security.argon2-*`.
+- Measured on the developer PC (7 runs): median 54 ms to hash, 55 ms to check. Not measured on server hardware or with parallel logins; memory use per login is about 19 MiB, so concurrent logins are bounded only by account lockout until a per-IP limit is added.
+
 ## Follow-up & Verification
 - At the IAM step: confirm the dependency and its exact version with the owner before adding it (pinned, scanned).
 - Choose the Argon2id parameters by measuring login time and memory on the target hardware, not by guessing; record the numbers here.
