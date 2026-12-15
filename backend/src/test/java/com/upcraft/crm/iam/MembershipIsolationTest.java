@@ -68,6 +68,23 @@ class MembershipIsolationTest extends AbstractTenancyIntegrationTest {
         assertThat(visibleTenantIds).containsExactly(firstTenantId);
     }
 
+    // P-8: a membership that is still INVITED or was DISABLED is not an active business, so nobody can sign in through it.
+    @Test
+    void findActiveMemberships_whenMembershipIsInvitedOrDisabled_listsNothing() {
+        UUID invitedUserId = createUserFixture(emailOf(), "pw-pw-pw-pw-1");
+        UUID disabledUserId = createUserFixture(emailOf(), "pw-pw-pw-pw-2");
+        createMembershipFixtureWithStatus(createTenantFixture("Not Yet"), invitedUserId, "INVITED");
+        createMembershipFixtureWithStatus(createTenantFixture("Switched Off"), disabledUserId, "DISABLED");
+
+        List<UUID> invitedResult = transactionTemplate.execute(transactionStatus -> jdbcTemplate.queryForList(
+                "select tenant_id from find_active_memberships(?)", UUID.class, invitedUserId));
+        List<UUID> disabledResult = transactionTemplate.execute(transactionStatus -> jdbcTemplate.queryForList(
+                "select tenant_id from find_active_memberships(?)", UUID.class, disabledUserId));
+
+        assertThat(invitedResult).isEmpty();
+        assertThat(disabledResult).isEmpty();
+    }
+
     private String emailOf() {
         return "member-" + UUID.randomUUID() + "@example.test";
     }

@@ -19,6 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.upcraft.crm.common.dto.FieldErrorResponseDTO;
 import com.upcraft.crm.common.enums.ErrorCode;
+import com.upcraft.crm.common.exception.BadRequestException;
 import com.upcraft.crm.common.exception.ForbiddenException;
 import com.upcraft.crm.common.exception.TooManyRequestsException;
 import com.upcraft.crm.common.exception.UnauthorizedException;
@@ -61,6 +62,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.info("Action refused. code={}, reason={}",
                 forbiddenException.getErrorCode(), forbiddenException.getMessage());
         return buildResponse(forbiddenException.getErrorCode(), forbiddenException.getErrorCode().getHttpStatus(),
+                new HttpHeaders(), List.of());
+    }
+
+    /**
+     * Handles a request that cannot be accepted, such as an unusable invitation link.
+     *
+     * @param badRequestException the thrown exception; its message is logged, not returned
+     * @return a 400 problem response
+     */
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Object> handleBadRequest(BadRequestException badRequestException) {
+        log.info("Request refused. code={}, reason={}",
+                badRequestException.getErrorCode(), badRequestException.getMessage());
+        return buildResponse(badRequestException.getErrorCode(), badRequestException.getErrorCode().getHttpStatus(),
                 new HttpHeaders(), List.of());
     }
 

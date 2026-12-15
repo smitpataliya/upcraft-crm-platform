@@ -187,14 +187,49 @@ public abstract class AbstractTenancyIntegrationTest {
     }
 
     /**
-     * Links a user to a business as superuser.
+     * Links a user to a business as superuser with an ACTIVE membership holding the business's ADMIN role.
      *
      * @param tenantId the business
      * @param userId the account
      */
     protected void createMembershipFixture(UUID tenantId, UUID userId) {
-        executeSuperuserUpdate("insert into tenant_membership (id, tenant_id, user_id) values (?, ?, ?)",
-                UUID.randomUUID(), tenantId, userId);
+        createMembershipFixtureWithStatus(tenantId, userId, "ACTIVE");
+    }
+
+    /**
+     * Links a user to a business as superuser with the given membership status. The business's system
+     * ADMIN role is created first when it does not exist yet, because every membership needs a role.
+     *
+     * @param tenantId the business
+     * @param userId the account
+     * @param membershipStatus INVITED, ACTIVE or DISABLED
+     */
+    protected void createMembershipFixtureWithStatus(UUID tenantId, UUID userId, String membershipStatus) {
+        executeSuperuserUpdate(
+                "insert into role (id, tenant_id, name, is_system) values (?, ?, 'ADMIN', true) on conflict do nothing",
+                UUID.randomUUID(), tenantId);
+        executeSuperuserUpdate("insert into tenant_membership (id, tenant_id, user_id, role_id, membership_status) "
+                        + "values (?, ?, ?, (select id from role where tenant_id = ? and is_system), ?)",
+                UUID.randomUUID(), tenantId, userId, tenantId, membershipStatus);
+    }
+
+    /**
+     * Builds the command-line arguments that point a second, separately started application (the
+     * provisioning command) at the same throwaway database, using the runtime role for the application
+     * and the owner role for Flyway, exactly like the test context.
+     *
+     * @return the {@code --name=value} arguments, including a random signing secret
+     */
+    protected static String[] buildDatabaseCommandLineArguments() {
+        return new String[] {
+                "--spring.datasource.url=" + POSTGRES_CONTAINER.getJdbcUrl(),
+                "--spring.datasource.username=" + RUNTIME_ROLE_NAME,
+                "--spring.datasource.password=" + RUNTIME_PASSWORD,
+                "--spring.flyway.url=" + POSTGRES_CONTAINER.getJdbcUrl(),
+                "--spring.flyway.user=" + MIGRATOR_ROLE_NAME,
+                "--spring.flyway.password=" + MIGRATOR_PASSWORD,
+                "--crm.security.jwt-secret=" + UUID.randomUUID() + UUID.randomUUID()
+        };
     }
 
     /**

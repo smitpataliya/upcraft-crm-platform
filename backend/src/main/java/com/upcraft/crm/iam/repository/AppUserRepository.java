@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.upcraft.crm.iam.entity.AppUserEntity;
+import com.upcraft.crm.iam.enums.AccountStatus;
 
 /**
  * Access to login identities. The table is global (no tenant filter), so this repository
@@ -72,5 +73,35 @@ public interface AppUserRepository extends JpaRepository<AppUserEntity, UUID> {
     @Query("update AppUserEntity appUser set appUser.passwordHash = :passwordHash, appUser.updatedAt = :now "
             + "where appUser.id = :userId")
     int updatePasswordHash(@Param("userId") UUID userId, @Param("passwordHash") String passwordHash,
+            @Param("now") Instant now);
+
+    /**
+     * Reads only the email of an account, so a new password can be checked against it.
+     *
+     * @param userId the account
+     * @return the email, or empty when the account does not exist
+     */
+    @Query("select appUser.email from AppUserEntity appUser where appUser.id = :userId")
+    Optional<String> findEmailById(@Param("userId") UUID userId);
+
+    /**
+     * Sets the first password of an invited account and makes it ACTIVE. A single UPDATE that only
+     * matches an INVITED account without a password, so an invitation can never overwrite the password
+     * of an account that is already in use.
+     *
+     * @param userId the invited account
+     * @param passwordHash the encoded first password
+     * @param invitedStatus the INVITED status the account must still have
+     * @param activeStatus the ACTIVE status to set
+     * @param now the update time
+     * @return 1 when the account was activated, 0 otherwise
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update AppUserEntity appUser set appUser.passwordHash = :passwordHash, "
+            + "appUser.accountStatus = :activeStatus, appUser.updatedAt = :now "
+            + "where appUser.id = :userId and appUser.accountStatus = :invitedStatus "
+            + "and appUser.passwordHash is null")
+    int activateInvitedAccount(@Param("userId") UUID userId, @Param("passwordHash") String passwordHash,
+            @Param("invitedStatus") AccountStatus invitedStatus, @Param("activeStatus") AccountStatus activeStatus,
             @Param("now") Instant now);
 }

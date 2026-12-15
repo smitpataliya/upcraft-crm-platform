@@ -39,6 +39,26 @@ class RuntimeRoleIsolationTest extends AbstractTenancyIntegrationTest {
         assertThat(ownedTableCount).isZero();
     }
 
+    // P-9: the runtime role cannot create businesses or accounts directly; the provisioning function is the only way.
+    @Test
+    void runtimeRole_whenInsertingBusinessOrAccountDirectly_isRefused() {
+        Boolean canInsertTenant = jdbcTemplate.queryForObject(
+                "select has_table_privilege(current_user, 'tenant', 'INSERT')", Boolean.class);
+        Boolean canInsertAppUser = jdbcTemplate.queryForObject(
+                "select has_table_privilege(current_user, 'app_user', 'INSERT')", Boolean.class);
+        Boolean canRunProvisioningFunction = jdbcTemplate.queryForObject(
+                "select has_function_privilege(current_user, "
+                        + "'platform_create_business_and_buyer(uuid, varchar, varchar, uuid, varchar, varchar)', 'EXECUTE')",
+                Boolean.class);
+        Boolean canDeleteRoles = jdbcTemplate.queryForObject(
+                "select has_table_privilege(current_user, 'role', 'DELETE')", Boolean.class);
+
+        assertThat(canInsertTenant).isFalse();
+        assertThat(canInsertAppUser).isFalse();
+        assertThat(canRunProvisioningFunction).isTrue();
+        assertThat(canDeleteRoles).isFalse();
+    }
+
     // The api_key table is hidden from the runtime role; only the lookup function is reachable.
     @Test
     void runtimeRole_whenPrivilegeOnApiKeyIsChecked_hasNoTableAccess() {

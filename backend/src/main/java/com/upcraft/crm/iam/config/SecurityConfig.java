@@ -34,8 +34,8 @@ import com.upcraft.crm.iam.security.TenantContextFilter;
 
 /**
  * The security filter chain (spring-security rule): stateless, default-deny, bearer-token
- * authentication, CORS allow-list, and problem+json for 401 and 403. Only login, refresh and logout
- * are public. CSRF protection is off because no session cookie authenticates a request; the refresh
+ * authentication, CORS allow-list, and problem+json for 401 and 403. Only login, refresh, logout
+ * and accept-invitation are public. CSRF protection is off because no session cookie authenticates a request; the refresh
  * cookie is SameSite=Strict, POST-only and limited to the auth path.
  */
 @Configuration
@@ -47,6 +47,7 @@ public class SecurityConfig {
     private static final String LOGIN_PATH = "/api/v1/auth/login";
     private static final String REFRESH_PATH = "/api/v1/auth/refresh";
     private static final String LOGOUT_PATH = "/api/v1/auth/logout";
+    private static final String ACCEPT_INVITATION_PATH = "/api/v1/auth/accept-invitation";
     private static final String BEARER_CHALLENGE = "Bearer";
     private static final long CORS_MAX_AGE_SECONDS = 3600L;
 
@@ -78,7 +79,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource(crmSecurityProperties)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.POST, LOGIN_PATH, REFRESH_PATH, LOGOUT_PATH).permitAll()
+                        .requestMatchers(HttpMethod.POST, LOGIN_PATH, REFRESH_PATH, LOGOUT_PATH,
+                                ACCEPT_INVITATION_PATH).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .bearerTokenResolver(buildBearerTokenResolver())
@@ -96,7 +98,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Reads the Bearer token from the Authorization header everywhere except on the three public auth
+     * Reads the Bearer token from the Authorization header everywhere except on the four public auth
      * endpoints. Those never need a token, and an expired one sent by a client must not stop a refresh,
      * which is exactly the moment the client needs a new token.
      */
@@ -106,12 +108,13 @@ public class SecurityConfig {
     }
 
     /**
-     * True for POST requests to login, refresh or logout.
+     * True for POST requests to login, refresh, logout or accept-invitation.
      */
     private boolean isPublicAuthRequest(HttpServletRequest request) {
         String requestPath = request.getRequestURI();
         return HttpMethod.POST.matches(request.getMethod())
-                && (LOGIN_PATH.equals(requestPath) || REFRESH_PATH.equals(requestPath) || LOGOUT_PATH.equals(requestPath));
+                && (LOGIN_PATH.equals(requestPath) || REFRESH_PATH.equals(requestPath) || LOGOUT_PATH.equals(requestPath)
+                || ACCEPT_INVITATION_PATH.equals(requestPath));
     }
 
     /**
