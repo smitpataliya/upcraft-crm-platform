@@ -1,0 +1,29 @@
+# Local development environment: PostgreSQL only for now. Object storage and a mail catcher are added
+# when the first feature needs them (attachments, outgoing mail), with image versions checked then.
+# Every secret comes from the git-ignored .env file (see .env.example); compose refuses to start if one is missing.
+name: upcraft-crm-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${CRM_DB_ADMIN_USER:?Set CRM_DB_ADMIN_USER in .env}
+      POSTGRES_PASSWORD: ${CRM_DB_ADMIN_PASSWORD:?Set CRM_DB_ADMIN_PASSWORD in .env}
+      CRM_DB_NAME: ${CRM_DB_NAME:?Set CRM_DB_NAME in .env}
+      CRM_DB_MIGRATOR_PASSWORD: ${CRM_DB_MIGRATOR_PASSWORD:?Set CRM_DB_MIGRATOR_PASSWORD in .env}
+      CRM_DB_RUNTIME_PASSWORD: ${CRM_DB_RUNTIME_PASSWORD:?Set CRM_DB_RUNTIME_PASSWORD in .env}
+    ports:
+      # Bound to this computer only; never exposed to the network.
+      - "127.0.0.1:${CRM_DB_PORT:-5433}:5432"
+    volumes:
+      - crm_postgres_data:/var/lib/postgresql/data
+      # Runs once, on the first start with an empty data volume: creates the two roles and the database.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  crm_postgres_data:
