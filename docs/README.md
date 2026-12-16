@@ -1,6 +1,6 @@
 # Upcraft CRM Platform — Documentation
 
-Working title and folder name; both are placeholders. Status: **design proposal, nothing built yet**. Written 14-12-2026.
+Working title and folder name; both are placeholders. Written 14-12-2026. Status 16-12-2026: design approved (see the status line below); the backend foundation (tenancy, login, provisioning, access matrix, users and invitations) and the frontend shell (sign in, Users, Roles and access) are built. The CRM modules are not.
 
 ## What this is
 
@@ -20,7 +20,10 @@ A new, multi-tenant, sellable CRM and customer-engagement platform, replacing th
 | 08 | [Support page and ticketing](08-support-and-ticketing.md) | upcraft.tech Support page → ticket in this platform |
 | 09 | [Master data](09-master-data.md) | The 22 reference lists and their admin pages |
 | 10 | [Roles and access](10-roles-and-access.md) | Admin at purchase, roles, Read/Write per page |
-| — | [Decisions (ADRs)](decisions/) | Seven hard-to-reverse decisions with options and consequences |
+| — | [Decisions (ADRs)](decisions/) | Hard-to-reverse decisions with options and consequences (ADR-0001 to ADR-0013) |
+| — | [Plans](plans/) | Implementation plans, the Phase 0 spike report and review reports |
+| — | [Modules](modules/) | What is built, per module: [Frontend shell](modules/frontend-shell.md) |
+| — | [Handoffs](handoffs/) | Where things stand and what the owner must do next: [Frontend shell, 16-12-2026](handoffs/16-12-2026%20-%20upcraft-crm-platform_frontend-shell_handoff.md) |
 
 **Parked (owner, 14-12-2026):** Campaigns, Mail approvals, Planner, Reports. Not designed, not built. **Bulk Mail is in scope** (simple bulk send, owner decision 14-12-2026); its design is still to be written.
 
@@ -44,7 +47,7 @@ A new, multi-tenant, sellable CRM and customer-engagement platform, replacing th
 
 ## Not done / not verified
 
-- No code, database or build exists. These are design documents. **The Support page is not live and no ticket exists yet**; nothing in upcraft.tech or any other project was changed.
+- Documents 01 to 10 are design documents written before the build; where a built module differs, the module page and the plan say so. **The Support page is not live and no ticket exists yet**; nothing in upcraft.tech or any other project was changed. The frontend smoke test has not been run against the real backend.
 - Market Access backend behaviour is inferred from the UI only; the Dashboard, Reports, Support Tickets, Archived Deals and campaign wizard were not opened.
 - Version numbers (Spring Boot, PostgreSQL, libraries) must be re-checked when the project is scaffolded.
 - Project folder scaffolding required by the workspace rules (`AGENTS.md`, `.agents/`, etc.) has not been created yet; run the `project-setup` skill once you approve this plan.

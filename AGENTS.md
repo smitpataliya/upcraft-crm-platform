@@ -2,14 +2,14 @@
 
 A multi-tenant CRM and customer-engagement product that Upcraft sells to buyers, each buyer being a separate business (tenant). Pattern taken from the Market Access reference app: Business → Contacts → Inquiry / Lead / Deal, with follow-ups, communication logs and a history timeline on every record. upcraft.tech inquiries and support requests flow into it. `upcraft-crm-platform` is a placeholder name. It replaces the idea of redesigning `upcraft-agency-os`, which must not be changed.
 
-Status (15-12-2026): design approved (ADR-0001 to ADR-0010 accepted by the owner). The Phase 0 spike passed on Spring Boot 4.0.10 (`docs/plans/14-12-2026 - upcraft-crm-platform_phase0-spike-report.md`). The foundation build is in progress: `backend/` holds the tenancy core, the login (IAM) step (security-reviewed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-login_plan.md`) and the provisioning step (create a business and its Admin by command, accept an invitation; security-reviewed and committed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-provisioning_plan.md`, ADR-0011) and the page-access matrix step (roles, per-page read/write, `@RequiresAccess` enforcement, fail-closed start-up check, append-only audit log; built and tested 16-12-2026, security review and commit pending, `docs/plans/16-12-2026 - upcraft-crm-platform_iam-access-matrix_plan.md`, ADR-0012); and the Users and invitations step (invite by email, change role, disable and enable, resend and revoke, sign-in-and-accept for existing accounts, last-admin guard in code and in a database trigger; built and tested 16-12-2026, commit pending, `docs/plans/16-12-2026 - upcraft-crm-platform_iam-users-invitations_plan.md`, ADR-0013; invitation email is off until SMTP settings are put in the git-ignored `.env`); the Users screen and the CRM modules are not built. The design is in `docs/`; start with `docs/README.md`. The active plan is `docs/plans/14-12-2026 - upcraft-crm-platform_phase0-foundations_plan.md`.
+Status (15-12-2026): design approved (ADR-0001 to ADR-0010 accepted by the owner). The Phase 0 spike passed on Spring Boot 4.0.10 (`docs/plans/14-12-2026 - upcraft-crm-platform_phase0-spike-report.md`). The foundation build is in progress: `backend/` holds the tenancy core, the login (IAM) step (security-reviewed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-login_plan.md`) and the provisioning step (create a business and its Admin by command, accept an invitation; security-reviewed and committed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-provisioning_plan.md`, ADR-0011) and the page-access matrix step (roles, per-page read/write, `@RequiresAccess` enforcement, fail-closed start-up check, append-only audit log; built and tested 16-12-2026, security review and commit pending, `docs/plans/16-12-2026 - upcraft-crm-platform_iam-access-matrix_plan.md`, ADR-0012); and the Users and invitations step (invite by email, change role, disable and enable, resend and revoke, sign-in-and-accept for existing accounts, last-admin guard in code and in a database trigger; built and tested 16-12-2026, commit pending, `docs/plans/16-12-2026 - upcraft-crm-platform_iam-users-invitations_plan.md`, ADR-0013; invitation email is off until SMTP settings are put in the git-ignored `.env`); the frontend shell (`frontend/`: sign in, choose business, accept and join invitation, access-aware menu, Users screen, Roles and access screen; built, reviewed and fixed 16-12-2026, 157 tests, `docs/plans/16-12-2026 - upcraft-crm-platform_frontend-shell_plan.md`, handoff `docs/handoffs/16-12-2026 - upcraft-crm-platform_frontend-shell_handoff.md`) is on branch `feat/development`; its smoke test against the real backend is the owner's gate and has not been run; the CRM modules are not built. The design is in `docs/`; start with `docs/README.md`. The active plan is `docs/plans/14-12-2026 - upcraft-crm-platform_phase0-foundations_plan.md`.
 
 ---
 
 ## 1. Project Overview
 
 - **Name**: Upcraft CRM Platform (placeholder)
-- **Artifact / Package**: `backend/` (base package `com.upcraft.crm`); `frontend/` not created yet, both in this one repository
+- **Artifact / Package**: `backend/` (base package `com.upcraft.crm`) and `frontend/` (Vite SPA), both in this one repository
 - **Domain**: multi-tenant sales and support CRM sold as SaaS
 - **Role**: Backend API (`backend/`) plus Frontend UI (`frontend/`)
 
@@ -39,17 +39,18 @@ Run in `backend/`. `mvn compile` and `mvn test` were run on 16-12-2026 (116 test
 - **Invitation email**: off by default (`CRM_MAIL_ENABLED=false`): invitations are created and the answer says `invitationEmailSent: false`. To send, the owner puts `CRM_MAIL_ENABLED=true`, `CRM_MAIL_FROM`, `SPRING_MAIL_HOST/PORT/USERNAME/PASSWORD` and `CRM_INVITATION_JOIN_URL` in the git-ignored `.env`; the agent never asks for or reads the SMTP password. Sending is tested with a recording sender only, never against a real mail server
 - **Database**: `docker compose up -d` from the repository root needs the owner's approval each time and has not been run; the init script `docker/postgres/init/01-roles-and-database.sh` is unverified
 - **Default port**: not yet defined
-- **API docs**: not yet defined (OpenAPI is generated by the backend)
+- **API docs**: not yet defined (OpenAPI is generated by the backend; the frontend uses the committed snapshot `frontend/openapi/openapi.json` written by the backend test `OpenApiDocumentTest`)
+- **Frontend** (run in `frontend/`, Node LTS 22+): `npm ci`, `npm run dev` (http://localhost:5173, proxies `/api` to localhost:8080), and the gates that must pass before a commit: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run api:check`, `npm test`, `npm run build`. `npm run smoke` is the owner-run Playwright test against the real backend (set `SMOKE_ADMIN_EMAIL` and `SMOKE_ADMIN_PASSWORD` in the shell; never in a file). Details: `frontend/README.md`, module map: `docs/modules/frontend-shell.md`
 
 ---
 
 ## 4. Package / Folder Structure
 
-- `docs/` — approved design (docs 01-10), `decisions/` (ADR-0001 to ADR-0011), `plans/`, `handoffs/`, `modules/`, `completed task/`
+- `docs/` — approved design (docs 01-10), `decisions/` (ADR-0001 to ADR-0013), `plans/`, `handoffs/`, `modules/`, `completed task/`
 - `backend/` — Maven project, base package `com.upcraft.crm`, `application.properties` reads database settings from environment variables
 - `docker-compose.yml`, `docker/postgres/init/`, `.env.example` — local PostgreSQL (127.0.0.1:5433), secrets only from a git-ignored `.env`
 - `spike/`, `spike-libraries/` — throwaway Phase 0 spike code; not the production backend
-- `frontend/` — planned, not created
+- `frontend/` — Vite SPA (`src/app`, `src/features/{auth,access,users,roles,dashboard}`, `src/components/{ui,kit}`, `src/lib`, `src/locales/en.json`, `e2e/`); see `docs/modules/frontend-shell.md`
 
 ---
 
