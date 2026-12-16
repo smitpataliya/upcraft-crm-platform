@@ -18,7 +18,7 @@ function installSerializedWebLocks() {
       callback: () => Promise<TResult>,
     ): Promise<TResult> => {
       const previousLock = lockQueues.get(lockName) ?? Promise.resolve();
-      let releaseCurrentLock = () => undefined;
+      let releaseCurrentLock: () => void = () => undefined;
       const currentLock = new Promise<void>((resolve) => {
         releaseCurrentLock = resolve;
       });

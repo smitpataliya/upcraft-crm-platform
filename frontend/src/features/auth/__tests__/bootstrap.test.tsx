@@ -8,13 +8,13 @@ import { renderAppAtUrl } from '@/test/render-app';
 describe('Session bootstrap on page reload (F-7)', () => {
   it('calls POST /auth/refresh once, shows loading state without flashing sign-in, and lands on /users', async () => {
     let refreshCalls = 0;
-    let resolveRefresh: (() => void) | null = null;
+    const refreshGate: { release: (() => void) | null } = { release: null };
 
     mockServer.use(
       http.post('/api/v1/auth/refresh', async () => {
         refreshCalls += 1;
         await new Promise<void>((resolve) => {
-          resolveRefresh = resolve;
+          refreshGate.release = resolve;
         });
         return HttpResponse.json(SAMPLE_SESSION_SINGLE_TENANT);
       }),
@@ -28,9 +28,9 @@ describe('Session bootstrap on page reload (F-7)', () => {
     ).not.toBeInTheDocument();
 
     await waitFor(() => {
-      expect(resolveRefresh).not.toBeNull();
+      expect(refreshGate.release).not.toBeNull();
     });
-    resolveRefresh?.();
+    refreshGate.release?.();
 
     expect(await screen.findByRole('heading', { name: 'Users' })).toBeInTheDocument();
     expect(refreshCalls).toBe(1);

@@ -5,7 +5,7 @@ import {
   type PaginationState,
   type RowData,
   type SortingState,
-  type VisibilityState,
+  type ColumnVisibilityState,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Inbox, Search } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
@@ -99,7 +99,7 @@ export function DataTable<TData extends RowData>({
     pageIndex: 0,
     pageSize: defaultPageSize,
   });
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
   const [internalSearch, setInternalSearch] = useState<string>(searchValue ?? '');
 
   useEffect(() => {

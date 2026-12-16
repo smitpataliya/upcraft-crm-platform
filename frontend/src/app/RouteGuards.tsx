@@ -57,13 +57,7 @@ export function ProtectedShellLayout() {
       return null;
     }
     const safeRedirect = isSafeInternalRedirectPath(pathname);
-    return (
-      <Navigate
-        to="/login"
-        search={safeRedirect ? { redirect: safeRedirect } : {}}
-        replace
-      />
-    );
+    return <Navigate to="/login" search={safeRedirect ? { redirect: safeRedirect } : {}} replace />;
   }
 
   if (status === 'tenant_selection_required') {

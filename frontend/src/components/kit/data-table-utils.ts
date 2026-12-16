@@ -1,4 +1,5 @@
 import {
+  columnFilteringFeature,
   columnVisibilityFeature,
   createColumnHelper,
   createFilteredRowModel,
@@ -19,6 +20,7 @@ import {
  * Shared TanStack Table v9 feature bundle enabled for DataTable instances.
  */
 export const dataTableFeatures = tableFeatures({
+  columnFilteringFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
   rowSortingFeature,
@@ -38,7 +40,9 @@ export type DataTableFeatures = typeof dataTableFeatures;
 /**
  * Typed column definition bound to DataTableFeatures.
  */
-export type DataTableColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<
+// `any` default lets columns with different value types share one array (TanStack's own pattern).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type DataTableColumnDef<TData extends RowData, TValue = any> = ColumnDef<
   DataTableFeatures,
   TData,
   TValue

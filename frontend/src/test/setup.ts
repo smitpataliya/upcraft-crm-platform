@@ -6,7 +6,7 @@ import { mockServer } from '@/mocks/server';
 
 beforeAll(() => {
   window.scrollTo = () => undefined;
-  mockServer.listen({ onUnhandledRequest: 'error' });
+  mockServer.listen({ onUnhandledFrame: 'error' });
 });
 
 afterEach(() => {
