@@ -1,0 +1,142 @@
+# Upcraft CRM Platform - Frontend shell, sign-in, Users and Roles screens Plan
+
+## Task Level: T2 (new project folder, tokens in the browser, six screens on a finished API; no new architecture, the stack is ADR-0004)
+## Status: Draft, 16-12-2026. Waiting for the owner to confirm the defaults in section 2 (veto only; nothing is hard to reverse except the same-origin rule, which the backend cookie already forces).
+
+## 1. Confirmed Understanding
+- Business goal: the first screens a business owner can actually use. A buyer opens the invitation link, sets a password, signs in, sees an app shell whose menu follows their role, and the Admin manages **Users** and **Roles and access**. This closes the "Frontend shell, login, `DataTable`" and "Conventions and OpenAPI to TypeScript pipeline" items of the Phase 0 plan.
+- In scope (all are built on endpoints that exist and are tested, 157 backend tests):
+  - Project `frontend/`: Vite + React + TypeScript (strict), Tailwind v4, shadcn/ui, TanStack Router / Query / Table, React Hook Form + Zod, i18next, Vitest, Testing Library, MSW, Playwright.
+  - Typed API client generated from the backend OpenAPI document (`openapi-typescript` + `openapi-fetch`).
+  - Public pages: sign in, choose business, accept invitation (new person sets a password), join (existing person signs in and accepts).
+  - App shell: sidebar menu from the page registry and the caller's rights, business switcher, user menu, sign out, 403 / 404 pages, a Dashboard placeholder.
+  - Internal kit: `DataTable`, `FormField`, `ConfirmDialog`, `EmptyState`, `PageHeader`, toast, error mapper for problem+json.
+  - Screens: **Users** (list, invite, change role, disable / enable, resend, revoke) and **Roles and access** (list, create, clone, rename, delete, the page by Read / Write matrix).
+- Out of scope (non-goals): any CRM module (contacts, leads, deals; no backend yet), tenant branding settings screen (no backend), password reset (no backend), self-service sign-up, command palette, saved views, dark-mode polish beyond tokens, mobile layouts below tablet width, the public support page (lives in the upcraft.tech project), CI workflow (separate Phase 0 item), editing `backend/`.
+
+## 2. Assumptions, constraints and defaults (veto = tell me)
+| Item | Class | Detail |
+|---|---|---|
+| Stack | CONFIRMED | ADR-0004 and doc 06; nothing outside doc 06 section 3 is added without owner approval |
+| Folder `frontend/` in this repository, package manager **npm** | DEFAULT | Doc 06 section 4 shows `frontend/`; workspace commands list npm |
+| **Same-origin deployment**: the SPA and the API are on one origin (Vite proxy `/api` to `localhost:8080` in development, a reverse proxy in production) | CONFIRMED by code | The refresh cookie is `HttpOnly`, `SameSite=Strict`, path `/api/v1/auth` (`CrmSecurityProperties`); a SPA on another site would never send it. CORS stays unused |
+| Access token only in memory; refresh by the cookie; a page reload calls `POST /auth/refresh` first | DEFAULT | Nothing secret in `localStorage` / `sessionStorage` |
+| English only, strings through i18next from day one | DEFAULT (doc 06) | |
+| Visual direction: calm, dense, professional; neutral slate with one accent colour; light theme first, all colours as CSS variables in `styles/tokens.css` so tenant branding can be added later | DEFAULT | Product name shown as "Upcraft CRM" (placeholder, as in `AGENTS.md`) |
+| The backend has never been run outside tests (`AGENTS.md`); starting it needs `docker compose up` (owner approval) | FACT | So the frontend is built and tested against MSW mocks first; one **owner-run smoke test against the real backend** is a gate (F-14) |
+| springdoc 3.3.0 is on the classpath but switched off | VERIFIED 16-12-2026 (S0) | It works on Spring Boot 4.0.10. `OpenApiDocumentTest` switches it on for that test only, needs a sign-in (401 without a token), lists all 21 operations the frontend uses, and writes `backend/target/openapi/openapi.json`; the committed copy is `frontend/openapi/openapi.json` (OpenAPI 3.1). Production keeps it off |
+| What the snapshot does **not** describe | FACT (S0) | (1) No error responses: the problem+json shape (`type, title, status, detail, code, traceId, errors[]`) is a small **hand-written** type in `src/lib/problem`, the only allowed exception to "types come from the snapshot". (2) Created (201) and no-content (204) answers are listed as 200; the client must not branch on the documented code. (3) Success bodies are listed as `*/*`, but they are JSON. (4) No bearer security scheme; the middleware adds the header. (5) Nullable fields are real nulls: `fullName`, `invitationExpiresAt`, `lastLoginAt` (members), `description` (roles), `tenant` (session and `/me`). Every other response field is always present |
+| Backend list endpoints (`/members`, `/roles`, `/pages`) return plain arrays, at most 200 rows | CONFIRMED | Users and Roles tables page and sort on the client; the `DataTable` also supports server mode for later modules |
+| Lens servers `contract-lens`, `task-brief`, `verify-lens` were not connected | FACT | Contract checks are done by the generated types compiling against the snapshot and by tests |
+
+## 3. Pre-mortem and material risks
+- **Weakest link: refresh-token rotation.** Every `POST /auth/refresh` and `POST /auth/select-tenant` rotates the cookie, and presenting an old one revokes the whole session (backend test `accessToken_afterRefreshTokenReuse_isRefused`). Two browser tabs, or two parallel requests that each get a 401, would each call refresh with the same cookie and sign the person out. Mitigation: one refresh at a time per tab (single-flight) **and** across tabs (Web Locks API `navigator.locks`, with a `BroadcastChannel` to hand the new access token to the other tabs); a test with two simulated tabs (F-6).
+- Failure 2: the invitation token leaks (browser history, `Referer`, logs, error reports). Mitigation: the token is read from the URL fragment, the URL is cleaned with `history.replaceState` at once, `Referrer-Policy: no-referrer`, the token is never logged, never put in a query key, never in an error message (F-9).
+- Failure 3: the menu shows a page the role cannot use, or hides one it can; or someone treats hiding as security. Mitigation: the menu and route guards follow `GET /me/access`, and the screens still handle 403 from the API (the backend enforces everything) (F-8).
+- Failure 4: stale edits. Role matrix and member changes carry a `version`; a 409 must refetch and tell the person, never silently overwrite (F-11, F-12).
+- Failure 5: the generated client drifts from the backend. Mitigation: the OpenAPI snapshot is committed, `npm run api:check` fails when the snapshot and the generated types differ, and the later CI step runs it (F-2).
+- Hidden requirements noted: session expiry mid-form (keep the form, re-sign-in, no data loss is NOT promised in release 1), double submit (buttons disabled while pending), slow or failing mail (`invitationEmailSent: false` must be shown clearly), a person who belongs to several businesses (choose, then switch).
+
+## 4. ADR reference
+ADR-0004 (stack) covers the technology. The browser session rules in section 8 are recorded here; a separate ADR is not needed unless the owner changes the same-origin rule.
+
+## 5. Acceptance criteria
+| ID | Criterion (Given / When / Then) | Basis | Verified by | Result |
+|---|---|---|---|---|
+| F-1 | Given a fresh clone and the committed snapshot, when `npm ci` (owner-approved), `npm run api:gen`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` run, then all pass with zero warnings treated as errors where the tool supports it | Confirmed | the commands | Not run |
+| F-2 | Given the OpenAPI snapshot, when the generated types are out of date, then `npm run api:check` fails; no hand-written type duplicates a generated one (the problem+json error type is the one hand-written exception, because the snapshot has no error responses) | Confirmed | `api:check` | Not run |
+| F-3 | Given valid credentials for a one-business user, when signing in, then the shell opens on the Dashboard and the access token is in memory only (nothing in `localStorage` / `sessionStorage` / cookies written by scripts) | Confirmed | `auth.login.test`, `storage.test` | Not run |
+| F-4 | Given a user with several businesses, when signing in, then the choose-business page lists them, choosing calls `POST /auth/select-tenant`, and the business switcher in the shell does the same later | Confirmed | `select-business.test` | Not run |
+| F-5 | Given wrong credentials, a locked account, a throttled address (429 with `Retry-After`) and an account with no active business (403 `NO_ACTIVE_BUSINESS`), then each shows its own clear message and none reveals which of email or password was wrong | Confirmed | `login-errors.test` | Not run |
+| F-6 | Given an expired access token, when three requests fail with 401 at the same moment, or two tabs do, then exactly one `POST /auth/refresh` is sent, the requests are retried once with the new token, and a failed refresh sends the person to sign in with the page they wanted remembered | Confirmed (risk 1) | `refresh.singleflight.test`, `refresh.crosstab.test` | Not run |
+| F-7 | Given a page reload, when the app starts, then it asks `POST /auth/refresh` once, shows a loading state (no flash of the sign-in page) and lands on the same route | Confirmed | `bootstrap.test` | Not run |
+| F-8 | Given `GET /me/access`, then the menu lists only pages with read access, groups follow `GET /pages`, a route without read access shows the 403 page, a button without write access is hidden or disabled, and the Admin sees Users and Roles and access | Confirmed | `access.test`, `nav.test` | Not run |
+| F-9 | Given `/accept-invitation#token=...`, when opened, then the fragment is removed from the address bar immediately, the form asks for a password of 12 to 128 characters with a confirm field, success sends the person to sign in, and every bad token shows the same message (400 `INVALID_INVITATION`) | Confirmed | `accept-invitation.test` | Not run |
+| F-10 | Given `/join#token=...` for an existing account, when the person is not signed in, then they sign in first and the token survives the sign-in (kept in memory only), then `POST /auth/accept-invitation/signed-in` is called; another account's token shows the generic message | Confirmed | `join.test` | Not run |
+| F-11 | Given the Admin on Users, then the table shows email, name (blank until joined), role, status, last sign-in and invitation expiry; invite, role change, disable / enable, resend and revoke work through the API; each 409 / 429 code has its own message (`MEMBER_ALREADY_EXISTS`, `MEMBER_VERSION_CONFLICT` refetches, `LAST_ADMIN_REQUIRED`, `INVALID_MEMBER_STATE`, `MEMBER_LIMIT_REACHED`, `INVITATION_LIMIT_REACHED`, `RESEND_TOO_SOON` with the wait time); `invitationEmailSent: false` shows a visible "email not sent" notice; the invitation link is never shown | Confirmed | `users.*.test` | Not run |
+| F-12 | Given the Admin on Roles and access, then roles list with member counts, the system role is read-only, create / clone / rename / delete work, the matrix shows every page grouped with Read and Write switches, Write turns Read on and Read off turns Write off, admin-only pages are locked for ordinary roles, an unsaved-changes bar appears, saving sends `PUT /roles/{id}/access` with the version, and a 409 refetches and says so | Confirmed | `roles.*.test` | Not run |
+| F-13 | Given a non-Admin member, then Users and Roles and access are absent from the menu and their URLs show the 403 page, and no request to them is made | Confirmed | `access.test` | Not run |
+| F-14 | Given the real backend running locally, when the owner runs the smoke script (docs in the frontend README), then sign in, choose business, invite, accept, change role, disable and sign out all work end to end | Gate, owner-run | `e2e/smoke.spec.ts` (Playwright, real backend) | Not run |
+| F-15 | Given keyboard-only use, then every screen can be used, dialogs trap and return focus, inputs have labels, errors are announced, and colour is never the only signal | Confirmed | Testing Library role queries; manual keyboard pass | Not run |
+| F-16 | Given the security rules, then there is no `dangerouslySetInnerHTML`, no secret or token in logs, URLs or query keys, no `any`, no `console.log` left, and a Content-Security-Policy and `Referrer-Policy: no-referrer` are set in `index.html` / the dev server and documented for the production proxy | Confirmed | lint rules, `security.test` (greps the source), review | Not run |
+
+## 6. Non-functional targets (targets only, nothing measured yet)
+- Initial JavaScript under about 250 KB gzipped on the sign-in page (routes code-split); to be measured with `vite build` output and reported honestly.
+- A list of 200 members renders and sorts without a visible delay on an ordinary laptop (not measured).
+- No request on a screen is made twice (TanStack Query keys and `staleTime` set deliberately).
+
+## 7. Options considered
+| Option | Detail | Decision |
+|---|---|---|
+| Access token in `localStorage` | Survives reload, simple | REJECTED: any script on the page can read it |
+| Access token in memory, refresh by HttpOnly cookie, bootstrap by refresh | One extra call at start; needs the cross-tab care in risk 1 | **SELECTED** |
+| SPA on its own site calling the API cross-site | Easy hosting | REJECTED: the `SameSite=Strict` cookie would not be sent |
+| Same origin through a proxy | No CORS, cookie works | **SELECTED** |
+| Hand-written API types | Fast start | REJECTED: drift (ADR-0004 requires generation) |
+| Generated client from a committed snapshot written by a backend test | Works without a running server, drift is a failing command | **SELECTED** (needs S0) |
+| Generated client from a live server | Needs database and `docker compose` | REJECTED for now |
+| Build the frontend against the real backend only | No mocks to keep | REJECTED: the backend has never run outside tests |
+| Build against MSW mocks generated from the same types, then one owner-run smoke test | Fast, repeatable | **SELECTED** |
+
+## 8. Architecture and flows
+**Structure** (doc 06 section 4, only the folders used now): `src/app` (router, providers, guards), `src/components/ui` (shadcn), `src/components/kit`, `src/features/{auth,access,users,roles,dashboard}`, `src/lib/{api,query-keys,problem,permissions}`, `src/styles/tokens.css`, `src/mocks` (MSW handlers typed by the generated types), `e2e/`.
+
+**Session rules**
+1. Sign in: `POST /auth/login` (credentials in the body, the cookie is set by the server). The body holds `accessToken`, `tenant`, `tenants`, `tenantSelectionRequired`. If selection is required, the token has no business yet; only `/auth/*` and `/me` work until `POST /auth/select-tenant` `{tenantId}` is done.
+2. The access token lives in a module variable inside the auth provider, never in storage. A request layer (`openapi-fetch` middleware) adds `Authorization: Bearer`, and on 401 runs the single-flight refresh once, then retries the request once.
+3. Refresh is serialised across tabs with `navigator.locks.request('crm-refresh', ...)`; after a refresh the new access token is broadcast on a `BroadcastChannel`; a tab that waited for the lock first checks whether another tab already refreshed.
+4. Start-up: call `POST /auth/refresh`; success restores the session, 401 means "signed out". Nothing renders protected content before this answers.
+5. Sign out: `POST /auth/logout`, clear the in-memory token and the query cache, broadcast sign-out to other tabs.
+6. Business switch: `POST /auth/select-tenant`, then clear the whole query cache (data of one business must never show in another).
+7. Errors: every non-2xx is read as `application/problem+json` (`code`, `title`, `detail`, `traceId`, `errors[]`); the mapper turns `code` into a translated message, shows `traceId` in small text for support, and maps `errors[]` onto form fields. Unknown shapes show a generic message.
+
+**Routes**: `/login`, `/select-business`, `/accept-invitation`, `/join` (public); `/` Dashboard, `/users`, `/roles`, `/roles/$roleId` (guarded); `/forbidden`, `*` not found.
+
+**Backend contract used** (all exist now; the generated types are the source of truth):
+| Purpose | Call |
+|---|---|
+| Sign in / refresh / choose business / sign out | `POST /api/v1/auth/login`, `/refresh`, `/select-tenant`, `/logout` |
+| Accept invitation | `POST /api/v1/auth/accept-invitation` `{token, password}` (204); `POST /api/v1/auth/accept-invitation/signed-in` `{token}` (204) |
+| Who am I, my rights, page registry | `GET /api/v1/me`, `GET /api/v1/me/access` (`{role, pages: {CODE: {read, write}}}`), `GET /api/v1/pages` (27 pages, groups, `adminOnly`) |
+| Users | `GET /api/v1/members`; `POST /members` `{email, fullName, roleId}` (201 `{member, invitationEmailSent}`); `PATCH /members/{id}` `{roleId?, status?, version}`; `POST /members/{id}/resend-invite`; `DELETE /members/{id}/invitation` (204) |
+| Roles | `GET/POST /api/v1/roles`; `GET/PATCH/DELETE /roles/{id}`; `POST /roles/{id}/clone`; `PUT /roles/{id}/access` `{version, pages:[{pageCode, read, write}]}` |
+
+## 9. Affected code
+New only: the whole `frontend/` folder plus `frontend/README.md` (run, test, smoke script, proxy and CSP notes). One small backend step S0 (below) that I do, not the frontend model. Docs: `AGENTS.md` (run commands, status), doc 06 (as built), this plan.
+
+| # | Step | Owner of the step | Output |
+|---|---|---|---|
+| S0 | **DONE 16-12-2026.** Backend: `OpenApiDocumentTest` (springdoc on for that test), `OpenApiConfig` (marks every non-nullable response field required and fixes nullable object references), `@Schema(nullable = true)` on the nullable response fields; snapshot copied to `frontend/openapi/openapi.json` (identical to the generated file, checked). The problem+json schema is NOT in the document (see section 2) | Claude (me) | snapshot + backend test |
+| S1 | Scaffold: Vite, TS strict, Tailwind v4, shadcn init, ESLint, Prettier, Vitest, MSW, proxy, `api:gen`, `api:check`, `typecheck` scripts | Gemini | F-1, F-2 |
+| S2 | Kit and shell: tokens, layout, `DataTable`, `FormField`, dialogs, toast, error mapper, empty states | Gemini | kit tests |
+| S3 | Auth: API client, provider, bootstrap, single-flight and cross-tab refresh, login, choose business, accept, join, guards, sign out | Gemini | F-3 to F-7, F-9, F-10 |
+| S4 | Access: `/me`, `/me/access`, `/pages`, `useAccess`, menu, 403 | Gemini | F-8, F-13 |
+| S5 | Users screen | Gemini | F-11 |
+| S6 | Roles and access screen | Gemini | F-12 |
+| S7 | Tests complete, accessibility pass, README, smoke script | Gemini | F-14 (script only), F-15, F-16 |
+| S8 | Owner-run smoke against the real backend; then `upcraft-code-review` and `upcraft-security-review` of the frontend; docs | Owner + Claude | F-14 result, review report |
+
+## 10. Regression and risk matrix
+| Changed item | Dependent | Potential failure | Risk | Test | Result |
+|---|---|---|---|---|---|
+| S0 springdoc test | backend start-up, the endpoint guard | springdoc adds endpoints (`/v3/api-docs`) that the start-up guard reports as unmarked | Medium | `EndpointAccessGuardTest` plus full `mvn test` | Not run |
+| Frontend only otherwise | nothing in `backend/` | none (the frontend model must not edit `backend/`) | Low | `git status` shows no change under `backend/` after S1 to S7 | Not run |
+
+## 11. Rollout and rollback
+Nothing is deployed. Rollback is deleting the `frontend/` folder. Production needs a reverse proxy that serves the build and forwards `/api` to the backend on the same host, sets the CSP and `Referrer-Policy`, and uses https (the refresh cookie is `Secure` in production); documented in the README, not built here.
+
+## 12. Implementation checklist
+- [ ] Owner confirms or changes the defaults in section 2
+- [x] S0 OpenAPI snapshot (Claude), 16-12-2026
+- [ ] S1 Scaffold and pipeline
+- [ ] S2 Kit and shell
+- [ ] S3 Auth and session
+- [ ] S4 Access-aware menu
+- [ ] S5 Users screen
+- [ ] S6 Roles and access screen
+- [ ] S7 Tests, accessibility, README
+- [ ] S8 Owner smoke test, code review, security review, docs
+- [ ] Commit approval (exact commands shown first)
+
+## 13. Not verified yet
+Everything above is design. In particular: springdoc on Spring Boot 4 (S0), the backend running outside tests, the Web Locks approach in the browsers the owner uses, and every number in section 6.
