@@ -106,6 +106,20 @@ flowchart LR
 
 Self-serve sign-up later reuses the same provisioning step. Your own platform console (`/admin/v1`, platform staff only, audited) is separate from tenant roles.
 
+### 7.1 Inviting and managing members (built 16-12-2026, ADR-0013)
+
+| From | Action | To | Rule |
+|---|---|---|---|
+| (none) | invite | INVITED | Emailed single-use link; counts toward 200 members and 50 invitations per day |
+| INVITED | accept (new person sets a password, or an existing account signs in and accepts) | ACTIVE | The Admin never sees the link |
+| INVITED | resend | INVITED | Old links stop working; 60 s between resends |
+| INVITED | revoke | DISABLED | Open links stop working |
+| DISABLED, never accepted | resend | INVITED | Cannot be enabled |
+| DISABLED, accepted before | enable | ACTIVE | |
+| ACTIVE | disable, or change role | DISABLED, ACTIVE | Refused when it would leave the business without an active Admin (checked in code under a lock, and again by a database trigger) |
+
+An Admin may give the Admin role to others. A member changed or disabled loses access on the next request on this server, and within 15 seconds on another server (cache lifetime). Limits not solved here: an invitee with no active business cannot sign in to accept; there is no password reset; an Admin can create a password-less account for any email address, which blocks provisioning that same address until it is handled by the platform operator.
+
 ## 8. Not decided / assumptions
 
 - One role per user per business in release 1; several roles with a union of rights can come later.
