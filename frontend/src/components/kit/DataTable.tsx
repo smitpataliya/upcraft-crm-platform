@@ -148,6 +148,20 @@ export function DataTable<TData extends RowData>({
   const totalPages = Math.max(1, table.getPageCount());
   const currentPageIndex = table.state.pagination.pageIndex;
 
+  // Client-side paging: when the data shrinks (a filter, a refetch) while the user
+  // is on a later page, clamp back to the last page that still exists. Otherwise the
+  // table shows an empty state with the pager hidden. Server-side paging owns its
+  // own page index, so it is left alone.
+  useEffect(() => {
+    if (manualPagination) {
+      return;
+    }
+    const lastPageIndex = totalPages - 1;
+    if (currentPageIndex > lastPageIndex) {
+      table.setPageIndex(lastPageIndex);
+    }
+  }, [manualPagination, totalPages, currentPageIndex, table]);
+
   return (
     <div className="space-y-3">
       {(enableSearch || toolbarContent || enableColumnVisibility) && (

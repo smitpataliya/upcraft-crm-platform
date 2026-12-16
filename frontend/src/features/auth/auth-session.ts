@@ -263,7 +263,12 @@ export function createAuthSessionCoordinator(options: AuthSessionCoordinatorOpti
 
         return parsedSession.accessToken;
       } catch {
+        // A network or parse failure also ends this tab's session, so the previous
+        // user's cached data must not stay readable. SIGNED_OUT is deliberately not
+        // broadcast: a transient failure here must not sign out other tabs whose
+        // cookie may still be valid.
         currentAccessToken = null;
+        clearQueryCacheCallback?.();
         updateSnapshot({
           status: 'unauthenticated',
           tenant: null,

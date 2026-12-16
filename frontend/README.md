@@ -95,7 +95,7 @@ Create a business and its Admin with the provisioning command (it prints the inv
 
 ### 2. Run it
 
-Passwords are read from the environment and never printed. Put them in your shell, not in a file in the repository.
+Passwords are read from the environment and never printed; if a step fails, passwords and the invitation link are replaced with `***` in the failure output. Put them in your shell, not in a file in the repository.
 
 ```bash
 cd frontend

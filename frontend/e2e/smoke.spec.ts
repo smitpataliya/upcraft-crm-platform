@@ -1,12 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { fillSecret, gotoSecretLink } from './support';
 
 /**
  * Owner-run smoke test against the real backend (plan F-14): sign in, choose business, invite,
  * accept, change role, disable and enable, sign out. See README, "Smoke test", for the set-up.
  *
  * Nothing here prints or stores a password. The accepting member's password is generated for
- * this run and only typed into the page.
+ * this run and only typed into the page. Passwords and the invitation link go through the
+ * helpers in ./support, which replace them with *** if Playwright's failure message would
+ * otherwise echo them.
  */
 
 const ADMIN_EMAIL = process.env.SMOKE_ADMIN_EMAIL ?? '';
@@ -26,7 +29,7 @@ test.beforeAll(() => {
 async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/login');
   await page.getByLabel(/Work email/).fill(email);
-  await page.getByLabel(/^Password/).fill(password);
+  await fillSecret(page.getByLabel(/^Password/), password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
@@ -160,13 +163,13 @@ test.describe('Admin session', () => {
       const memberContext = await browser.newContext();
       const memberPage = await memberContext.newPage();
 
-      await memberPage.goto(ACCEPT_LINK);
-      await memberPage.getByLabel(/^Password/).fill(memberPassword);
-      await memberPage.getByLabel(/Confirm password/).fill(memberPassword);
+      await gotoSecretLink(memberPage, ACCEPT_LINK);
+      await fillSecret(memberPage.getByLabel(/^Password/), memberPassword);
+      await fillSecret(memberPage.getByLabel(/Confirm password/), memberPassword);
       await memberPage.getByRole('button', { name: 'Set password and continue' }).click();
       await expect(memberPage.getByText('Password set')).toBeVisible();
       // The token must be gone from the address bar the moment the page opened.
-      expect(memberPage.url()).not.toContain('token');
+      expect(memberPage.url().includes('token')).toBe(false);
 
       await signIn(memberPage, MEMBER_EMAIL, memberPassword);
       await chooseBusinessIfAsked(memberPage);
