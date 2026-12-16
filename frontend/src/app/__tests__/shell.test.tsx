@@ -71,4 +71,21 @@ describe('App shell layout', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
+
+  it('signs the person out of this tab and says so when the server cannot be reached', async () => {
+    mockServer.use(
+      http.post('/api/v1/auth/refresh', () => HttpResponse.json(SAMPLE_SESSION_SINGLE_TENANT)),
+      http.post('/api/v1/auth/logout', () => HttpResponse.error()),
+    );
+    renderAppAtUrl('/');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Upcraft CRM' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/could not reach the server/i)).toBeInTheDocument();
+  });
 });

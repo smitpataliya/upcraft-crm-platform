@@ -412,9 +412,13 @@ export function createAuthSessionCoordinator(options: AuthSessionCoordinatorOpti
 
     const retryTemplate = isPublicAuthEndpoint ? null : baseRequest.clone();
 
+    // The token this request is sent with. If a 401 comes back after another request (or another
+    // tab) already replaced it, the session is fine: retry with the newer token instead of
+    // refreshing a second time.
+    const tokenSentWithRequest = isPublicAuthEndpoint ? null : currentAccessToken;
     const outboundHeaders = new Headers(baseRequest.headers);
-    if (!isPublicAuthEndpoint && currentAccessToken) {
-      outboundHeaders.set('Authorization', `Bearer ${currentAccessToken}`);
+    if (tokenSentWithRequest) {
+      outboundHeaders.set('Authorization', `Bearer ${tokenSentWithRequest}`);
     }
 
     const authorizedRequest = new Request(baseRequest, {
@@ -428,7 +432,11 @@ export function createAuthSessionCoordinator(options: AuthSessionCoordinatorOpti
       return initialResponse;
     }
 
-    const refreshedAccessToken = await refreshSessionSingleFlight({ forceRefresh: false });
+    const isTokenAlreadyReplaced =
+      currentAccessToken !== null && currentAccessToken !== tokenSentWithRequest;
+    const refreshedAccessToken = isTokenAlreadyReplaced
+      ? currentAccessToken
+      : await refreshSessionSingleFlight({ forceRefresh: false });
     if (!refreshedAccessToken) {
       sessionExpiredCallback?.();
       return initialResponse;

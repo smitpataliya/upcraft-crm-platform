@@ -140,6 +140,13 @@ export function AppShell({ children }: AppShellProps) {
     setIsSigningOut(true);
     try {
       await signOut();
+    } catch {
+      // The browser session is already cleared. Say that the server did not confirm it, so the
+      // person knows to sign out again from a trusted connection on a shared computer.
+      showToast({
+        title: translate('auth.signOutNotConfirmed'),
+        variant: 'destructive',
+      });
     } finally {
       setIsSigningOut(false);
     }
