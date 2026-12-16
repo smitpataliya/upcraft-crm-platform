@@ -1,5 +1,6 @@
 import { authSessionResponseSchema } from '@/features/auth/auth-schemas';
 import type { components } from '@/lib/api/schema.generated';
+import { createRandomId } from '@/lib/random-id';
 
 const REFRESH_LOCK_NAME = 'crm-refresh';
 const AUTH_BROADCAST_CHANNEL_NAME = 'crm-auth-session';
@@ -104,7 +105,7 @@ export function createAuthSessionCoordinator(options: AuthSessionCoordinatorOpti
     options.fetchImplementation ??
     ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init));
 
-  const tabId = crypto.randomUUID();
+  const tabId = createRandomId();
   const subscribers = new Set<() => void>();
 
   let currentAccessToken: string | null = null;

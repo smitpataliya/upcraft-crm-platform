@@ -23,6 +23,13 @@ export function extractAndScrubFragmentToken(): string | null {
     return extractedToken.length > 0 ? extractedToken : null;
   }
 
-  const decodedToken = decodeURIComponent(hashPayload).trim();
+  let decodedToken: string;
+  try {
+    decodedToken = decodeURIComponent(hashPayload).trim();
+  } catch {
+    // A malformed escape sequence cannot be a token we issued; treat it as "no token" so the
+    // page shows the normal invalid-link message instead of the error page.
+    return null;
+  }
   return decodedToken.length > 0 ? decodedToken : null;
 }

@@ -71,8 +71,9 @@ export function LoginPage() {
         replace: true,
       });
     } catch (error) {
-      applyProblemFieldErrors(error, setError, LOGIN_ALLOWED_FIELDS);
-      setSubmitError(error);
+      if (!applyProblemFieldErrors(error, setError, LOGIN_ALLOWED_FIELDS)) {
+        setSubmitError(error);
+      }
     }
   }
 

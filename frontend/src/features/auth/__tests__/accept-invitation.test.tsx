@@ -79,4 +79,32 @@ describe('Accept invitation flow (F-9)', () => {
     const invalidAlert = await screen.findByRole('alert');
     expect(invalidAlert).toHaveTextContent('This invitation link is invalid or has expired.');
   });
+
+  it('shows a server field error under the field once, not again in the alert', async () => {
+    const user = userEvent.setup();
+    mockServer.use(
+      http.post('/api/v1/auth/accept-invitation', () => {
+        return problemResponse(400, {
+          title: 'Validation failed',
+          code: 'VALIDATION_FAILED',
+          errors: [{ field: 'password', message: 'Password is too common.' }],
+        });
+      }),
+    );
+
+    renderAppAtUrl('/accept-invitation#token=tok-1');
+    await user.type(await screen.findByLabelText(/^Password/), 'CorrectHorseBatteryStaple99!');
+    await user.type(screen.getByLabelText(/^Confirm password/), 'CorrectHorseBatteryStaple99!');
+    await user.click(screen.getByRole('button', { name: 'Set password and continue' }));
+
+    expect(await screen.findByText('Password is too common.')).toBeInTheDocument();
+    expect(screen.getAllByText('Password is too common.')).toHaveLength(1);
+    expect(screen.queryByText(/review the highlighted fields/i)).toBeNull();
+  });
+
+  it('shows the invalid-link message for a malformed fragment instead of the error page', async () => {
+    renderAppAtUrl('/accept-invitation#%E0%A4%A');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('This invitation link is invalid or has expired.');
+  });
 });

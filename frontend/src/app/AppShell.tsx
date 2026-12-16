@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUserQuery, useMyAccessQuery, usePagesQuery } from '@/features/access/useAccess';
 import { buildVisibleNavigationGroups } from '@/features/access/navigation';
 import { useAuth } from '@/features/auth/useAuth';
+import { useSignOut } from '@/features/auth/useSignOut';
 import { getProblemMessage, getProblemTraceId } from '@/lib/problem';
 import { cn } from '@/lib/utils';
 
@@ -38,7 +39,7 @@ export interface AppShellProps {
  */
 export function AppShell({ children }: AppShellProps) {
   const { t: translate } = useTranslation();
-  const { tenant, tenants, selectTenant, signOut } = useAuth();
+  const { tenant, tenants, selectTenant } = useAuth();
   const currentUserQuery = useCurrentUserQuery();
   const myAccessQuery = useMyAccessQuery();
   const pagesQuery = usePagesQuery();
@@ -47,7 +48,7 @@ export function AppShell({ children }: AppShellProps) {
   const setMobileSidebarOpen = useUiStore((state) => state.setMobileSidebarOpen);
   const menuOpenerRef = useRef<HTMLButtonElement>(null);
   const [isSwitchingTenant, setIsSwitchingTenant] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const { signOutWithNotice, isSigningOut } = useSignOut();
 
   // The drawer is for narrow screens only: close it when the viewport grows to the desktop layout
   // so a hidden modal never keeps focus trapped.
@@ -84,25 +85,6 @@ export function AppShell({ children }: AppShellProps) {
       });
     } finally {
       setIsSwitchingTenant(false);
-    }
-  }
-
-  async function handleSignOut(): Promise<void> {
-    if (isSigningOut) {
-      return;
-    }
-    setIsSigningOut(true);
-    try {
-      await signOut();
-    } catch {
-      // The browser session is already cleared. Say that the server did not confirm it, so the
-      // person knows to sign out again from a trusted connection on a shared computer.
-      showToast({
-        title: translate('auth.signOutNotConfirmed'),
-        variant: 'destructive',
-      });
-    } finally {
-      setIsSigningOut(false);
     }
   }
 
@@ -311,7 +293,7 @@ export function AppShell({ children }: AppShellProps) {
               )}
               <DropdownMenuItem
                 disabled={isSigningOut}
-                onSelect={() => void handleSignOut()}
+                onSelect={() => void signOutWithNotice()}
                 className="text-destructive-fg focus:text-destructive-fg"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />

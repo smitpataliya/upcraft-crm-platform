@@ -3,6 +3,19 @@ import { queryKeys } from '@/lib/query-keys';
 import { ApiProblemError } from '@/lib/problem';
 
 const DEFAULT_QUERY_STALE_TIME_MS = 30_000;
+const MAX_QUERY_RETRIES = 1;
+
+/**
+ * Retries a failed query once, but only for failures that may be temporary (network errors, 5xx).
+ * A 4xx answer (403, 404, 409, 429...) is the server's decision and repeating it only slows the
+ * error page down.
+ */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiProblemError && error.status >= 400 && error.status < 500) {
+    return false;
+  }
+  return failureCount < MAX_QUERY_RETRIES;
+}
 
 /**
  * Creates a QueryClient configured with explicit staleTime and conservative retries.
@@ -30,7 +43,7 @@ export function createAppQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: DEFAULT_QUERY_STALE_TIME_MS,
-        retry: 1,
+        retry: shouldRetryQuery,
         refetchOnWindowFocus: false,
       },
       mutations: {

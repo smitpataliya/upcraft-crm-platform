@@ -6,6 +6,7 @@ import { ProblemAlert } from '@/components/kit/ProblemAlert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/features/auth/useAuth';
+import { useSignOut } from '@/features/auth/useSignOut';
 import { isSafeInternalRedirectPath } from '@/lib/utils';
 
 /**
@@ -15,7 +16,8 @@ export function SelectBusinessPage() {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as { redirect?: string };
-  const { tenants, tenant: activeTenant, selectTenant, signOut } = useAuth();
+  const { tenants, tenant: activeTenant, selectTenant } = useAuth();
+  const { signOutWithNotice, isSigningOut } = useSignOut();
 
   const [selectingTenantId, setSelectingTenantId] = useState<string | null>(null);
   const [selectError, setSelectError] = useState<unknown>(null);
@@ -86,8 +88,8 @@ export function SelectBusinessPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={selectingTenantId !== null}
-                onClick={() => void signOut()}
+                disabled={selectingTenantId !== null || isSigningOut}
+                onClick={() => void signOutWithNotice()}
               >
                 {translate('auth.signOut')}
               </Button>

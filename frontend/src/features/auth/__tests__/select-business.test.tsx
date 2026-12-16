@@ -68,4 +68,27 @@ describe('Choose and switch business (F-4)', () => {
     expect(queryClient.getQueryData(['stale-tenant-check'])).toBeUndefined();
     expect(meFetchCount).toBeGreaterThan(fetchesBeforeSwitch);
   });
+
+  it('says so when Sign out on the business chooser cannot reach the server', async () => {
+    const user = userEvent.setup();
+    mockServer.use(
+      http.post('/api/v1/auth/login', () =>
+        HttpResponse.json(SAMPLE_SESSION_MULTI_TENANT_UNSELECTED),
+      ),
+      http.post('/api/v1/auth/logout', () => HttpResponse.error()),
+    );
+
+    renderAppAtUrl('/login');
+    await user.type(await screen.findByLabelText(/Work email/), 'admin@acme.test');
+    await user.type(screen.getByLabelText(/^Password/), 'StrongPass123!');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Choose a business' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByText(/could not reach the server/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Upcraft CRM' }),
+    ).toBeInTheDocument();
+  });
 });

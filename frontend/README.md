@@ -19,18 +19,18 @@ Not built: the CRM modules (Contacts, Inquiries, Leads, Deals, Tickets, template
 
 Run in `frontend/`.
 
-| Command | What it does |
-|---|---|
-| `npm ci` | Installs the exact versions in `package-lock.json` |
-| `npm run dev` | Dev server on http://localhost:5173, proxies `/api` to http://localhost:8080 |
-| `npm run typecheck` | `tsc -b` over the app, the tests and the e2e files |
-| `npm run lint` | ESLint, zero warnings allowed (includes accessibility rules, `no-console`, no `any`) |
-| `npm run format:check` | Prettier check |
-| `npm test` | All unit and screen tests (Vitest, jsdom, MSW mocks) |
-| `npm run build` | Production build into `dist/` |
-| `npm run api:check` | Fails if the generated API types are out of date with `openapi/openapi.json` |
-| `npm run api:gen` | Regenerates `src/lib/api/schema.generated.ts` from the snapshot |
-| `npm run smoke` | The owner-run smoke test against the real backend (see below) |
+| Command                | What it does                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `npm ci`               | Installs the exact versions in `package-lock.json`                                   |
+| `npm run dev`          | Dev server on http://localhost:5173, proxies `/api` to http://localhost:8080         |
+| `npm run typecheck`    | `tsc -b` over the app, the tests and the e2e files                                   |
+| `npm run lint`         | ESLint, zero warnings allowed (includes accessibility rules, `no-console`, no `any`) |
+| `npm run format:check` | Prettier check                                                                       |
+| `npm test`             | All unit and screen tests (Vitest, jsdom, MSW mocks)                                 |
+| `npm run build`        | Production build into `dist/`                                                        |
+| `npm run api:check`    | Fails if the generated API types are out of date with `openapi/openapi.json`         |
+| `npm run api:gen`      | Regenerates `src/lib/api/schema.generated.ts` from the snapshot                      |
+| `npm run smoke`        | The owner-run smoke test against the real backend (see below)                        |
 
 All of `typecheck`, `lint`, `format:check`, `api:check`, `test` and `build` must pass before a commit.
 
@@ -51,7 +51,7 @@ src/test/          test setup, security, accessibility and storage checks
 e2e/               smoke test (real backend)
 ```
 
-Every visible string is in `src/locales/en.json`. Server errors are shown by their stable `code`, not by the server's text.
+Every visible string is in `src/locales/en.json`. Server errors are shown by their stable `code`, not by the server's text. The one exception is a per-field validation message (the `errors` list of a problem answer): it has no code of its own, so it is shown under its field as the server wrote it, in place of the general alert, never both. Only fields the form knows are shown.
 
 ## Session and security rules
 
@@ -68,7 +68,7 @@ The app must be served from the **same origin** as the API. The refresh cookie i
 1. serves the files in `dist/` (single-page fallback to `index.html`),
 2. forwards `/api` to the backend on the same host name,
 3. uses https (the cookie is `Secure` in production),
-4. sets these headers on every response: `Content-Security-Policy` as in `index.html` (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and a frame policy of your choice (`frame-ancestors 'none'` can only be set as a header, not in the meta tag).
+4. sets these headers on every response: `Content-Security-Policy` as in `index.html` (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and a frame policy: `Content-Security-Policy: frame-ancestors 'none'` (it can only be set as a header, not in the meta tag) plus `X-Frame-Options: DENY` for old browsers. The Vite dev and preview servers already send `X-Frame-Options: DENY`; the production proxy must send both.
 
 `index.html` also carries the policy and a no-referrer meta tag, so the page is protected even without the proxy headers. The build does not inline fonts or other assets (`assetsInlineLimit: 0`), because a `data:` URI is not `'self'` and the policy would block it.
 
@@ -105,12 +105,12 @@ SMOKE_ADMIN_EMAIL=admin@example.test SMOKE_ADMIN_PASSWORD='the-admin-password' n
 
 `npm run smoke` starts the dev server itself if it is not running. Optional settings:
 
-| Variable | Meaning |
-|---|---|
-| `SMOKE_BUSINESS_NAME` | Which business to open if the Admin belongs to several (default: the first) |
-| `SMOKE_BASE_URL` | Test an already running or deployed frontend instead of starting the dev server |
-| `SMOKE_BROWSER_PATH` | Use an installed Chrome / Chromium instead of the one Playwright downloads |
-| `SMOKE_ACCEPT_LINK` and `SMOKE_MEMBER_EMAIL` | Also run accept, role change, disable and enable (below) |
+| Variable                                     | Meaning                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `SMOKE_BUSINESS_NAME`                        | Which business to open if the Admin belongs to several (default: the first)     |
+| `SMOKE_BASE_URL`                             | Test an already running or deployed frontend instead of starting the dev server |
+| `SMOKE_BROWSER_PATH`                         | Use an installed Chrome / Chromium instead of the one Playwright downloads      |
+| `SMOKE_ACCEPT_LINK` and `SMOKE_MEMBER_EMAIL` | Also run accept, role change, disable and enable (below)                        |
 
 ### 3. The accept step needs a real invitation link
 
@@ -136,3 +136,6 @@ Traces, videos and screenshots are switched off because they would record the ty
 - Any failed refresh (including a network or 5xx error) signs the tab out. Stricter than needed and deliberate for now.
 - Validation messages on the sign-in and accept-invitation forms are still plain English strings in `auth-schemas.ts`, not in `en.json`.
 - The Roles screen does not list which members hold a role.
+- `style-src` keeps `'unsafe-inline'`. Narrowing it to `style-src-attr` was tried in a real browser (16-12-2026) and blocks style elements that the UI libraries inject at run time, so it stays until those are replaced.
+- The browser console shows one blocked `eval` under this policy: the form-validation library probes whether it may compile validators, is refused, and falls back to its normal path. Harmless; the policy deliberately has no `unsafe-eval`.
+- Over plain `http` on a LAN address the app starts (ids fall back to `getRandomValues`), but Web Locks are missing there, so two tabs may refresh the session at the same time. Use https or localhost for real use.

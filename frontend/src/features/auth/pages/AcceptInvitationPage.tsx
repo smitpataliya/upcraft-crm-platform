@@ -15,36 +15,10 @@ import {
   type AcceptInvitationFormValues,
 } from '@/features/auth/auth-schemas';
 import { extractAndScrubFragmentToken } from '@/features/auth/invitation-fragment';
+import { evaluatePasswordStrength } from '@/features/auth/password-strength';
 import { applyProblemFieldErrors } from '@/lib/problem';
 
-const PASSWORD_MINIMUM_LENGTH = 12;
-const PASSWORD_STRONG_LENGTH = 16;
 const ACCEPT_ALLOWED_FIELDS = new Set<string>(['password']);
-
-/**
- * Evaluates password strength purely in memory without storing or logging the input.
- */
-function evaluatePasswordStrength(passwordValue: string): 'weak' | 'fair' | 'strong' {
-  if (passwordValue.length < PASSWORD_MINIMUM_LENGTH) {
-    return 'weak';
-  }
-  const hasLower = /[a-z]/.test(passwordValue);
-  const hasUpper = /[A-Z]/.test(passwordValue);
-  const hasDigit = /\d/.test(passwordValue);
-  const hasSymbol = /[^A-Za-z0-9]/.test(passwordValue);
-  const categoryCount = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
-
-  if (passwordValue.length >= PASSWORD_STRONG_LENGTH && categoryCount >= 3) {
-    return 'strong';
-  }
-  if (categoryCount >= 3) {
-    return 'strong';
-  }
-  if (categoryCount >= 2) {
-    return 'fair';
-  }
-  return 'weak';
-}
 
 /**
  * Public invitation-acceptance page for new accounts.
@@ -111,8 +85,11 @@ export function AcceptInvitationPage() {
       tokenRef.current = null;
       setIsCompleted(true);
     } catch (error) {
-      applyProblemFieldErrors(error, setError, ACCEPT_ALLOWED_FIELDS);
-      setSubmitError(error);
+      // A field error is shown under its field only; showing the same text again in the alert
+      // would read as two problems.
+      if (!applyProblemFieldErrors(error, setError, ACCEPT_ALLOWED_FIELDS)) {
+        setSubmitError(error);
+      }
     }
   }
 

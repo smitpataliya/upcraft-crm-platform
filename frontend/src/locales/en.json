@@ -105,7 +105,7 @@
     "joining": "Accepting invitation...",
     "joinTokenMissing": "This invitation link is invalid or has expired.",
     "signOut": "Sign out",
-    "signOutNotConfirmed": "You are signed out in this browser, but we could not reach the server to end the session there. If this is a shared computer, sign in and sign out again.",
+    "signOutNotConfirmed": "We could not reach the server to end your session. This tab is signed out, but reloading the page may sign you back in. On a shared computer, sign in and sign out again once you are online.",
     "signingOut": "Signing out..."
   },
   "shell": {

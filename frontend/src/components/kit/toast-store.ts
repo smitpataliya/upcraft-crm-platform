@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createRandomId } from '@/lib/random-id';
 
 const DEFAULT_TOAST_DURATION_MS = 5000;
 
@@ -42,7 +43,7 @@ export const useToastStore = create<ToastStoreState>((setState, getState) => ({
   toasts: [],
 
   showToast: (input: ToastInput): string => {
-    const toastId = crypto.randomUUID();
+    const toastId = createRandomId();
     const durationMs = input.durationMs ?? DEFAULT_TOAST_DURATION_MS;
     const nextToast: ToastRecord = {
       ...input,
