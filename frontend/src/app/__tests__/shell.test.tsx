@@ -34,7 +34,7 @@ describe('App shell layout', () => {
     signInOnRefresh(SAMPLE_SESSION_MULTI_TENANT_ALPHA);
     renderAppAtUrl('/');
 
-    expect(await screen.findByRole('button', { name: 'Switch business' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /: switch business$/ })).toBeInTheDocument();
   });
 
   it('opens the navigation drawer as a modal dialog, closes it on Escape and returns focus to the opener', async () => {
@@ -80,7 +80,7 @@ describe('App shell layout', () => {
     renderAppAtUrl('/');
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await user.click(await screen.findByRole('button', { name: /: account menu$/ }));
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
 
     expect(

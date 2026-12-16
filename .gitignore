@@ -27,3 +27,5 @@ Thumbs.db
 
 # TypeScript incremental build info
 *.tsbuildinfo
+test-results/
+playwright-report/

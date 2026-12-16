@@ -44,7 +44,7 @@ describe('Auth sign-in flow (F-3)', () => {
     expect(capturedAuthHeader).toBe(`Bearer ${SAMPLE_SESSION_SINGLE_TENANT.accessToken}`);
 
     // Sign out clears in-memory session and returns to sign-in
-    await user.click(screen.getByRole('button', { name: 'Account menu' }));
+    await user.click(screen.getByRole('button', { name: /: account menu$/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(

@@ -1,6 +1,7 @@
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import type { ComponentPropsWithoutRef, HTMLAttributes, Ref } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { useFocusReturn } from '@/lib/use-focus-return';
 import { cn } from '@/lib/utils';
 
 /**
@@ -40,25 +41,39 @@ export function AlertDialogOverlay({
 /**
  * Accessible confirmation modal panel with focus trapping and restore-on-close.
  */
-export function AlertDialogContent({
+export function AlertDialogContent(
+  props: ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
+    ref?: Ref<HTMLDivElement>;
+  },
+) {
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay />
+      <AlertDialogPanel {...props} />
+    </AlertDialogPortal>
+  );
+}
+
+// Mounts only while the dialog is open, so it can remember which control had focus at that moment.
+function AlertDialogPanel({
   className,
   ref,
+  onCloseAutoFocus,
   ...restProps
 }: ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
   ref?: Ref<HTMLDivElement>;
 }) {
+  const returnFocus = useFocusReturn(onCloseAutoFocus);
   return (
-    <AlertDialogPortal>
-      <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-surface p-6 text-foreground shadow-md focus-visible:outline-none',
-          className,
-        )}
-        {...restProps}
-      />
-    </AlertDialogPortal>
+    <AlertDialogPrimitive.Content
+      ref={ref}
+      onCloseAutoFocus={returnFocus}
+      className={cn(
+        'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-surface p-6 text-foreground shadow-md focus-visible:outline-none',
+        className,
+      )}
+      {...restProps}
+    />
   );
 }
 

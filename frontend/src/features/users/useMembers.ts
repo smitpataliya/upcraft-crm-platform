@@ -20,6 +20,9 @@ export function useMembersQuery() {
     queryKey: queryKeys.members(),
     queryFn: fetchMembers,
     staleTime: 10_000,
+    // Who has joined or been disabled changes outside this browser; opening the screen shows the
+    // cached list at once and always checks again.
+    refetchOnMount: 'always',
   });
 }
 

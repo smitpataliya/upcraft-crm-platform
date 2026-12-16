@@ -219,7 +219,7 @@ function RoleMatrixEditor({ role, registry, canWrite, backLink }: RoleMatrixEdit
                 <th
                   scope="colgroup"
                   colSpan={3}
-                  className="px-3 py-1.5 text-left text-xs font-semibold text-subtle-foreground"
+                  className="px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground"
                 >
                   {translate(`shell.groups.${group.groupCode}`, { defaultValue: group.groupCode })}
                 </th>

@@ -227,7 +227,9 @@ export function AppShell({ children }: AppShellProps) {
                     variant="outline"
                     size="sm"
                     disabled={isSwitchingTenant}
-                    aria-label={translate('shell.switchBusiness')}
+                    aria-label={translate('shell.switchBusinessNamed', {
+                      name: tenant?.name ?? '',
+                    })}
                   >
                     <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     <span className="max-w-[12rem] truncate">
@@ -263,11 +265,27 @@ export function AppShell({ children }: AppShellProps) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={translate('shell.userMenuLabel')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={
+                  displayName
+                    ? translate('shell.userMenuNamed', {
+                        summary: [displayName, roleName].filter(Boolean).join(' '),
+                      })
+                    : translate('shell.userMenuLabel')
+                }
+              >
                 <span className="max-w-[11rem] truncate text-sm font-medium">
                   {displayName || translate('shell.userMenuLabel')}
                 </span>
-                {roleName ? <Badge variant="secondary">{roleName}</Badge> : null}
+                {/* The space keeps the visible text equal to the accessible name ("Name ROLE"). */}
+                {roleName ? (
+                  <>
+                    {' '}
+                    <Badge variant="secondary">{roleName}</Badge>
+                  </>
+                ) : null}
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>

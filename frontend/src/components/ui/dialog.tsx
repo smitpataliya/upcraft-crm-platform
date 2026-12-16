@@ -1,6 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ComponentPropsWithoutRef, HTMLAttributes, Ref } from 'react';
+import { useFocusReturn } from '@/lib/use-focus-return';
 import { cn } from '@/lib/utils';
 
 /**
@@ -48,34 +49,48 @@ export function DialogOverlay({
 /**
  * Accessible modal dialog panel that traps focus and restores it on close.
  */
-export function DialogContent({
+export function DialogContent(
+  props: ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    ref?: Ref<HTMLDivElement>;
+  },
+) {
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPanel {...props} />
+    </DialogPortal>
+  );
+}
+
+// Mounts only while the dialog is open, so it can remember which control had focus at that moment.
+function DialogPanel({
   className,
   children,
   ref,
+  onCloseAutoFocus,
   ...restProps
 }: ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   ref?: Ref<HTMLDivElement>;
 }) {
+  const returnFocus = useFocusReturn(onCloseAutoFocus);
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-surface p-6 text-foreground shadow-md focus-visible:outline-none',
-          className,
-        )}
-        {...restProps}
+    <DialogPrimitive.Content
+      ref={ref}
+      onCloseAutoFocus={returnFocus}
+      className={cn(
+        'fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-surface p-6 text-foreground shadow-md focus-visible:outline-none',
+        className,
+      )}
+      {...restProps}
+    >
+      {children}
+      <DialogPrimitive.Close
+        aria-label="Close"
+        className="absolute top-4 right-4 rounded-sm p-1 text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
       >
-        {children}
-        <DialogPrimitive.Close
-          aria-label="Close"
-          className="absolute top-4 right-4 rounded-sm p-1 text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DialogPortal>
+        <X className="h-4 w-4" aria-hidden="true" />
+      </DialogPrimitive.Close>
+    </DialogPrimitive.Content>
   );
 }
 

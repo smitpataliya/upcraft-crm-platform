@@ -127,7 +127,9 @@
       "DASHBOARD": "Dashboard",
       "USERS": "Users",
       "ROLES_AND_ACCESS": "Roles and access"
-    }
+    },
+    "switchBusinessNamed": "{{name}}: switch business",
+    "userMenuNamed": "{{summary}}: account menu"
   },
   "dashboard": {
     "title": "Dashboard",

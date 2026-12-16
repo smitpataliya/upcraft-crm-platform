@@ -475,6 +475,30 @@ describe('Users screen (F-11)', () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
+  it('shows people who joined meanwhile when the Admin comes back to the screen', async () => {
+    signIn();
+    useStatefulMembers();
+    const user = userEvent.setup();
+    renderAppAtUrl('/users');
+    await screen.findByText('newcomer@acme.test');
+    expect(
+      within(rowFor('newcomer@acme.test')).getByText('Invited', { selector: 'span' }),
+    ).toBeInTheDocument();
+
+    // Someone accepts their invitation in another browser while the Admin is on another screen.
+    members = members.map((member) =>
+      member.id === INVITED_ID
+        ? { ...member, status: 'ACTIVE' as const, fullName: 'New Comer', invitationExpiresAt: null }
+        : member,
+    );
+    const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
+    await user.click(within(navigation).getByRole('link', { name: 'Roles and access' }));
+    await screen.findByRole('heading', { name: 'Roles and access' });
+    await user.click(within(navigation).getByRole('link', { name: 'Users' }));
+
+    expect(await screen.findByText('New Comer')).toBeInTheDocument();
+  });
+
   it('hides every write control when the role has Read only on Users', async () => {
     signIn({ USERS: { read: true, write: false } });
     useStatefulMembers();

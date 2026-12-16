@@ -59,7 +59,7 @@ describe('Choose and switch business (F-4)', () => {
     queryClient.setQueryData(['stale-tenant-check'], 'alpha-only-value');
     const fetchesBeforeSwitch = meFetchCount;
 
-    await user.click(screen.getByRole('button', { name: 'Switch business' }));
+    await user.click(screen.getByRole('button', { name: /: switch business$/ }));
     await user.click(screen.getByRole('menuitem', { name: /Northstar Logistics/ }));
 
     expect(
