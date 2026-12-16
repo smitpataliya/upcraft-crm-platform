@@ -37,4 +37,9 @@ Errors: `VALIDATION_FAILED` (400), `RESOURCE_NOT_FOUND` (404, also for another w
 - Working hours are plain times without a time zone; phone numbers are stored as typed.
 - No business type, owner, custom fields, duplicate detection, import or export yet.
 - Search uses `ILIKE`; add a trigram index when measurements ask for it.
+- The search text `q` travels in the URL query string, so it can hold a name, email or phone. Responses are `no-store` and this application writes no access log, but the proxy or load balancer in front must not log query strings of `/api/v1/contacts` and `/api/v1/businesses`.
+- Database errors are logged by exception class and SQLState only (the database's text holds the row's values, which are personal data); Hibernate's own SQL error log is off. The detail is in the database's own log, found by trace id.
+- Adding a contact holds a shared lock on its business, and deleting a business holds an exclusive one; creates take a per-workspace advisory lock at the limit check. Both last until the transaction ends.
+- Contact answers carry the business name, and the business summary carries the contact count, so a role with only one of the two pages sees that much of the other.
+- `emailUnsubscribed` is stored and editable but nothing enforces it yet; the bulk-mail step must.
 - Tests ran against a local PostgreSQL, not Docker; run `mvn test` once with Docker.

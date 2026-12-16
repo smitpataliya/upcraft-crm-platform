@@ -16,7 +16,8 @@ public class HttpUrlValidator implements ConstraintValidator<HttpUrl, String> {
     private static final Set<String> ALLOWED_SCHEMES = Set.of("http", "https");
 
     /**
-     * Tells whether the text is an http or https address with a host.
+     * Tells whether the text is an http or https address with a host and no user name or password in it
+     * (an address such as {@code https://trusted.example@evil.example} is refused: it looks like another site).
      *
      * @param value the text, or null
      * @param context the validation context
@@ -34,7 +35,8 @@ public class HttpUrlValidator implements ConstraintValidator<HttpUrl, String> {
         try {
             URI address = new URI(trimmed);
             String scheme = address.getScheme() == null ? "" : address.getScheme().toLowerCase(Locale.ROOT);
-            return ALLOWED_SCHEMES.contains(scheme) && address.getHost() != null && !address.getHost().isEmpty();
+            return ALLOWED_SCHEMES.contains(scheme) && address.getHost() != null && !address.getHost().isEmpty()
+                    && address.getUserInfo() == null;
         } catch (URISyntaxException malformedAddress) {
             return false;
         }

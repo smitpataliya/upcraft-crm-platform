@@ -37,8 +37,11 @@ public class BusinessReferenceServiceImpl implements BusinessReferenceService {
      */
     @Override
     public BusinessReference requireActiveBusiness(UUID businessId) {
-        BusinessEntity businessEntity = businessRepository.findById(businessId).orElseThrow(() -> new NotFoundException(
-                ErrorCode.RESOURCE_NOT_FOUND, "No such business. businessId=" + businessId));
+        // A shared row lock until the caller's transaction ends: the business cannot be deleted while the caller adds
+        // a contact to it.
+        BusinessEntity businessEntity = businessRepository.findByIdSharedLock(businessId)
+                .orElseThrow(() -> new NotFoundException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "No such business. businessId=" + businessId));
         if (!businessEntity.isActive()) {
             throw new ConflictException(ErrorCode.BUSINESS_INACTIVE, "Business is inactive. businessId=" + businessId);
         }

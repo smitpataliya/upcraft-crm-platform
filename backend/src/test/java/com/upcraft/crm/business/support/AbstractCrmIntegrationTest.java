@@ -5,9 +5,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,6 +34,7 @@ public abstract class AbstractCrmIntegrationTest extends AbstractAccessIntegrati
 
     protected static final String BUSINESSES_URL = "/api/v1/businesses";
     protected static final String CONTACTS_URL = "/api/v1/contacts";
+    private static final long PARALLEL_REQUEST_TIMEOUT_SECONDS = 60;
 
     /**
      * A workspace and its Admin's sign-in.
@@ -223,5 +232,49 @@ public abstract class AbstractCrmIntegrationTest extends AbstractAccessIntegrati
      */
     protected MockHttpServletRequestBuilder deleteRequest(String path) {
         return delete(path);
+    }
+
+    /**
+     * Sends a request and returns only the HTTP status, for tests that run several requests at the same time.
+     *
+     * @param requestBuilder the request
+     * @param bearer the Authorization header value
+     * @param body the JSON text, or null for none
+     * @return the HTTP status of the answer
+     * @throws Exception when the request fails
+     */
+    protected int statusOf(MockHttpServletRequestBuilder requestBuilder, String bearer, String body)
+            throws Exception {
+        return send(requestBuilder, bearer, body).andReturn().getResponse().getStatus();
+    }
+
+    /**
+     * Runs the given requests on separate threads that are released at the same moment, and returns their HTTP
+     * statuses in the order of the requests. Used to prove that two parallel requests cannot both win a race.
+     *
+     * @param requests what each thread does; each returns an HTTP status
+     * @return the statuses, in the order of the requests
+     * @throws Exception when a request fails or a thread does not finish within the time limit
+     */
+    protected List<Integer> runInParallel(List<Callable<Integer>> requests) throws Exception {
+        CountDownLatch startSignal = new CountDownLatch(1);
+        ExecutorService parallelExecutor = Executors.newFixedThreadPool(requests.size());
+        try {
+            List<Future<Integer>> pendingStatuses = new ArrayList<>();
+            for (Callable<Integer> request : requests) {
+                pendingStatuses.add(parallelExecutor.submit(() -> {
+                    startSignal.await();
+                    return request.call();
+                }));
+            }
+            startSignal.countDown();
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> pendingStatus : pendingStatuses) {
+                statuses.add(pendingStatus.get(PARALLEL_REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            }
+            return statuses;
+        } finally {
+            parallelExecutor.shutdownNow();
+        }
     }
 }

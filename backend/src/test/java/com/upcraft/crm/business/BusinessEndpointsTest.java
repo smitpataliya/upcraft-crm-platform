@@ -68,6 +68,7 @@ class BusinessEndpointsTest extends AbstractCrmIntegrationTest {
             json(withField(businessFields("Js Co"), "website", "javascript:alert(1)")),
             json(withField(businessFields("Ftp Co"), "website", "ftp://files.example.test")),
             json(withField(businessFields("No Host Co"), "website", "https://")),
+            json(withField(businessFields("User Info Co"), "website", "https://trusted.example.test@evil.example.test")),
             json(withField(businessFields("Control Co"), "city", "Pu\nne")),
             "{}",
             "not json"

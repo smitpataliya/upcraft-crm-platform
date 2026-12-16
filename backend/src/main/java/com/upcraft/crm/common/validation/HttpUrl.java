@@ -12,7 +12,8 @@ import jakarta.validation.Payload;
 /**
  * The text must be an {@code http://} or {@code https://} address with a host, no spaces or control characters.
  * Any other scheme (for example {@code javascript:} or {@code data:}) is refused, because the address is later shown
- * as a link. A null or empty value is valid; combine with {@code @Size} for the length.
+ * as a link. A user name or password inside the address ({@code https://user:secret@host}) is refused too. A null or
+ * empty value is valid; combine with {@code @Size} for the length.
  */
 @Documented
 @Constraint(validatedBy = HttpUrlValidator.class)

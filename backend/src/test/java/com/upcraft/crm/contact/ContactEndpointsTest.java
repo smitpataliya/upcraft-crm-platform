@@ -95,6 +95,8 @@ class ContactEndpointsTest extends AbstractCrmIntegrationTest {
                 with(contactFields(businessId, "Bad Email"), "email", "nope"),
                 with(contactFields(businessId, "Js Link"), "linkedinUrl", "javascript:alert(1)"),
                 with(contactFields(businessId, "Data Link"), "linkedinUrl", "data:text/html,hi"),
+                with(contactFields(businessId, "User Info Link"), "linkedinUrl",
+                        "https://user:secret@www.linkedin.com/in/someone"),
                 with(contactFields(businessId, "Long Remarks"), "remarks", "x".repeat(2001)),
                 with(contactFields(businessId, "Control Name"), "fullName", "Dana\tDoe"),
                 with(contactFields(businessId, "Unknown Trait"), "traits", List.of("TELEPATHIC")),

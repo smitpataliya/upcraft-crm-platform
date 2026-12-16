@@ -39,6 +39,7 @@ import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.enums.RecordStatus;
 import com.upcraft.crm.common.exception.ConflictException;
 import com.upcraft.crm.common.exception.NotFoundException;
+import com.upcraft.crm.common.persistence.TenantAdvisoryLockRepository;
 import com.upcraft.crm.common.util.ListQuerySupport;
 import com.upcraft.crm.common.util.TextCleaner;
 
@@ -50,6 +51,7 @@ import com.upcraft.crm.common.util.TextCleaner;
 @Service
 public class BusinessServiceImpl implements BusinessService {
 
+    private static final String BUSINESS_LIMIT_LOCK = "crm.business.limit";
     private static final String SORT_NAME = "name";
     private static final String SORT_CITY = "city";
     private static final String SORT_CREATED_AT = "createdAt";
@@ -61,6 +63,7 @@ public class BusinessServiceImpl implements BusinessService {
     private final BusinessMapper businessMapper;
     private final AuditLogService auditLogService;
     private final CrmBusinessProperties crmBusinessProperties;
+    private final TenantAdvisoryLockRepository tenantAdvisoryLockRepository;
     private final Clock applicationClock;
     private final TransactionTemplate readOnlyTransactionTemplate;
     private final TransactionTemplate writeTransactionTemplate;
@@ -73,18 +76,20 @@ public class BusinessServiceImpl implements BusinessService {
      * @param businessMapper converts rows to response DTOs
      * @param auditLogService records every change
      * @param crmBusinessProperties holds the most businesses one workspace may have
+     * @param tenantAdvisoryLockRepository makes creates of one workspace take turns at the limit check
      * @param applicationClock the application clock
      * @param platformTransactionManager the tenant-aware transaction manager
      */
     public BusinessServiceImpl(BusinessRepository businessRepository, BusinessDependents businessDependents,
             BusinessMapper businessMapper, AuditLogService auditLogService,
-            CrmBusinessProperties crmBusinessProperties, Clock applicationClock,
-            PlatformTransactionManager platformTransactionManager) {
+            CrmBusinessProperties crmBusinessProperties, TenantAdvisoryLockRepository tenantAdvisoryLockRepository,
+            Clock applicationClock, PlatformTransactionManager platformTransactionManager) {
         this.businessRepository = businessRepository;
         this.businessDependents = businessDependents;
         this.businessMapper = businessMapper;
         this.auditLogService = auditLogService;
         this.crmBusinessProperties = crmBusinessProperties;
+        this.tenantAdvisoryLockRepository = tenantAdvisoryLockRepository;
         this.applicationClock = applicationClock;
         this.readOnlyTransactionTemplate = new TransactionTemplate(platformTransactionManager);
         this.readOnlyTransactionTemplate.setReadOnly(true);
@@ -134,6 +139,8 @@ public class BusinessServiceImpl implements BusinessService {
     public BusinessResponseDTO createBusiness(CreateBusinessRequestDTO createBusinessRequestDTO, UUID actorUserId,
             UUID tenantId) {
         return executeWrite(() -> {
+            // One create at a time per workspace, so two parallel creates cannot both pass the limit check.
+            tenantAdvisoryLockRepository.acquireUntilTransactionEnds(BUSINESS_LIMIT_LOCK, tenantId);
             if (businessRepository.count() >= crmBusinessProperties.maxBusinessesPerTenant()) {
                 throw new ConflictException(ErrorCode.BUSINESS_LIMIT_REACHED, "Business limit reached");
             }
@@ -203,7 +210,11 @@ public class BusinessServiceImpl implements BusinessService {
     @Override
     public void deleteBusiness(UUID businessId, UUID actorUserId, UUID tenantId) {
         executeWrite(() -> {
-            BusinessEntity businessEntity = loadBusiness(businessId);
+            // An exclusive row lock until commit: a contact cannot be added to this business while its contacts are
+            // counted and the business is marked deleted.
+            BusinessEntity businessEntity = businessRepository.findByIdExclusiveLock(businessId).orElseThrow(
+                    () -> new NotFoundException(ErrorCode.RESOURCE_NOT_FOUND,
+                            "No such business. businessId=" + businessId));
             if (businessDependents.countContacts(businessId) > 0) {
                 throw new ConflictException(ErrorCode.BUSINESS_HAS_CONTACTS,
                         "Business still has contacts. businessId=" + businessId);

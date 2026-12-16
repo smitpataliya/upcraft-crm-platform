@@ -12,7 +12,8 @@ import java.util.UUID;
 public interface BusinessReferenceService {
 
     /**
-     * Finds a business of the current workspace that is active.
+     * Finds a business of the current workspace that is active, and keeps it from being deleted until the caller's
+     * transaction ends.
      *
      * @param businessId the business
      * @return its id and name

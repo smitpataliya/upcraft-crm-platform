@@ -33,6 +33,7 @@ import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.enums.RecordStatus;
 import com.upcraft.crm.common.exception.ConflictException;
 import com.upcraft.crm.common.exception.NotFoundException;
+import com.upcraft.crm.common.persistence.TenantAdvisoryLockRepository;
 import com.upcraft.crm.common.util.ListQuerySupport;
 import com.upcraft.crm.common.util.TextCleaner;
 import com.upcraft.crm.contact.config.CrmContactProperties;
@@ -53,6 +54,7 @@ import com.upcraft.crm.contact.service.ContactService;
 @Service
 public class ContactServiceImpl implements ContactService {
 
+    private static final String CONTACT_LIMIT_LOCK = "crm.contact.limit";
     private static final String SORT_FULL_NAME = "fullName";
     private static final String SORT_TITLE = "title";
     private static final String SORT_CREATED_AT = "createdAt";
@@ -65,6 +67,7 @@ public class ContactServiceImpl implements ContactService {
     private final ContactMapper contactMapper;
     private final AuditLogService auditLogService;
     private final CrmContactProperties crmContactProperties;
+    private final TenantAdvisoryLockRepository tenantAdvisoryLockRepository;
     private final Clock applicationClock;
     private final TransactionTemplate readOnlyTransactionTemplate;
     private final TransactionTemplate writeTransactionTemplate;
@@ -77,18 +80,21 @@ public class ContactServiceImpl implements ContactService {
      * @param contactMapper converts rows to response DTOs
      * @param auditLogService records every change
      * @param crmContactProperties holds the most contacts one workspace may have
+     * @param tenantAdvisoryLockRepository makes creates of one workspace take turns at the limit check
      * @param applicationClock the application clock
      * @param platformTransactionManager the tenant-aware transaction manager
      */
     public ContactServiceImpl(ContactRepository contactRepository,
             BusinessReferenceService businessReferenceService, ContactMapper contactMapper,
-            AuditLogService auditLogService, CrmContactProperties crmContactProperties, Clock applicationClock,
+            AuditLogService auditLogService, CrmContactProperties crmContactProperties,
+            TenantAdvisoryLockRepository tenantAdvisoryLockRepository, Clock applicationClock,
             PlatformTransactionManager platformTransactionManager) {
         this.contactRepository = contactRepository;
         this.businessReferenceService = businessReferenceService;
         this.contactMapper = contactMapper;
         this.auditLogService = auditLogService;
         this.crmContactProperties = crmContactProperties;
+        this.tenantAdvisoryLockRepository = tenantAdvisoryLockRepository;
         this.applicationClock = applicationClock;
         this.readOnlyTransactionTemplate = new TransactionTemplate(platformTransactionManager);
         this.readOnlyTransactionTemplate.setReadOnly(true);
@@ -145,6 +151,8 @@ public class ContactServiceImpl implements ContactService {
         return executeWrite(() -> {
             BusinessReferenceService.BusinessReference business =
                     businessReferenceService.requireActiveBusiness(createContactRequestDTO.businessId());
+            // One create at a time per workspace, so two parallel creates cannot both pass the limit check.
+            tenantAdvisoryLockRepository.acquireUntilTransactionEnds(CONTACT_LIMIT_LOCK, tenantId);
             if (contactRepository.count() >= crmContactProperties.maxContactsPerTenant()) {
                 throw new ConflictException(ErrorCode.CONTACT_LIMIT_REACHED, "Contact limit reached");
             }

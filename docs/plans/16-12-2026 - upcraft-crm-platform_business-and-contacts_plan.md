@@ -1,7 +1,7 @@
 # Upcraft CRM Platform - Business and Contacts Plan
 
 ## Task Level: T3 (first CRM module, sets the pattern for every later one; personal data of the buyer's customers; new tenant tables)
-## Status: BACKEND BUILT AND TESTED, 16-12-2026 (against a local PostgreSQL, not Docker). Frontend not started. The owner has not answered section 2 yet: the backend was built with all six recommended answers (C-D1 to C-D6), so a different answer means a change. Not yet security-reviewed; ADR-0014 is Proposed.
+## Status: BACKEND BUILT AND TESTED, 16-12-2026 (192 backend tests pass with Docker, `mvn test`, BUILD SUCCESS). Frontend not started. The owner answered section 2 on 16-12-2026: all six recommended answers (C-D1 to C-D6) are confirmed, which is what the backend was built with. Security-reviewed 16-12-2026 (section 6b); ADR-0014 is Proposed.
 
 Deviations from the text below (all found while building):
 - `PATCH` carries every editable field plus `version` (an empty optional field is cleared), the same convention as the role update, not a partial update. Reason: JSON cannot tell "leave" from "clear" without extra machinery.
@@ -134,6 +134,18 @@ Top-level packages `com.upcraft.crm.business` and `com.upcraft.crm.contact` with
 | BC-15 | Pass | `OpenApiDocumentTest` lists the 14 new operations; snapshot copied to `frontend/openapi/openapi.json`, types regenerated, `npm run api:check` passes |
 | BC-16 to BC-19 | Not started | frontend |
 | BC-20 | Partly | 192 backend tests and the six frontend gates pass locally; `mvn test` with Docker still to run on the owner's machine |
+
+## 6b. Security review of the backend (16-12-2026, read-only review, then fixes)
+No cross-tenant or access finding. Five findings, all fixed in code or documented; the sixth item is a decision for the owner.
+| Finding | Severity | Resolution |
+|---|---|---|
+| Contact values could reach the logs through the database's error text (`Failing row contains (...)`) | Medium | `GlobalExceptionHandler` logs a database failure by class and SQLState only; `logging.level.org.hibernate.orm.jdbc.error=OFF`; test `GlobalExceptionHandlerDatabaseErrorTest` |
+| A business could be deleted while a contact was added to it | Low | Shared row lock when adding a contact, exclusive row lock when deleting; test `BusinessContactConcurrencyTest` |
+| The per-workspace limits could be overshot by parallel creates | Low | Per-workspace advisory lock at the limit check (`TenantAdvisoryLockRepository`); test `BusinessContactLimitsTest.create_whenManyRequestsRunTogether_...` |
+| `https://user:secret@host` accepted as a web address | Low | `@HttpUrl` refuses user info; cases added to both validation tests |
+| Search text in the URL query string | Low | Not changed in code (moving search to POST would change the API); the proxy rule is written in the module doc. Revisit with the frontend |
+| Business name shown to a role with Contacts but not Businesses read, and the contact count the other way | Info, owner decision | Left as is; noted in the module doc |
+Also noted: `emailUnsubscribed` is not enforced until the bulk-mail step; the frontend workflow's actions are pinned by tag, not by commit.
 
 ## 7. Build order (each step ends green before the next)
 1. Owner answers section 2.
