@@ -1,7 +1,14 @@
 # Upcraft CRM Platform - Business and Contacts Plan
 
 ## Task Level: T3 (first CRM module, sets the pattern for every later one; personal data of the buyer's customers; new tenant tables)
-## Status: PROPOSED, 16-12-2026. Nothing built. Waiting for the owner's answers to section 2.
+## Status: BACKEND BUILT AND TESTED, 16-12-2026 (against a local PostgreSQL, not Docker). Frontend not started. The owner has not answered section 2 yet: the backend was built with all six recommended answers (C-D1 to C-D6), so a different answer means a change. Not yet security-reviewed; ADR-0014 is Proposed.
+
+Deviations from the text below (all found while building):
+- `PATCH` carries every editable field plus `version` (an empty optional field is cleared), the same convention as the role update, not a partial update. Reason: JSON cannot tell "leave" from "clear" without extra machinery.
+- Request bodies with fields the DTO has no place for (`tenantId`, `id`, `businessId` on an edit, `version` on create) are **ignored, not refused**: the application's JSON handling ignores unknown fields everywhere. BC-9 and BC-10 are therefore proven as "never bound" (a tenant id in the body cannot change the tenant, a business id in an edit cannot move the contact), not as a 400. Rejecting unknown fields everywhere is a separate, global decision (recommended, small; it changes every existing endpoint).
+- No `pg_trgm` index (C-D6 fallback): the migration role's right to create the extension is not verified. Search is `ILIKE` on btree-indexed lower-case columns.
+- Audit names are `CRM_BUSINESS_*` and entity type `CRM_BUSINESS`, because `BUSINESS_PROVISIONED` and `TENANT` already mean the buyer's company (C-D1).
+- `GET /businesses/{id}/summary` returns `contactCount` only; the contact module answers it through a small interface (`BusinessDependents`) so the business module does not depend on the contact module.
 
 ## 1. Confirmed Understanding
 - Business goal: a signed-in member of a business (tenant) can keep a list of the organizations they sell to (CRM "Business") and the people at them (Contact), search and filter both, and see the people of one organization on its page. This is the base that Inquiry, Lead, Deal and Ticket attach to (doc 02 B1 to B3, doc 04 section 3.2, doc 05 catalogue).
@@ -107,10 +114,31 @@ Top-level packages `com.upcraft.crm.business` and `com.upcraft.crm.contact` with
 | BC-19 | Given every screen, then keyboard use, visible focus, labelled fields and announced errors work, as in the shell | Confirmed (react-quality) | component tests; manual screen-reader check stays with the owner |
 | BC-20 | Given the six frontend gates and the backend suite, then all pass | Confirmed | CI workflow for the frontend; `mvn test` with Docker on the owner's machine |
 
+## 6a. Backend results (16-12-2026)
+| ID | Result | Test |
+|---|---|---|
+| BC-1 | Pass | `BusinessEndpointsTest.create_whenInputIsValid_...` |
+| BC-2 | Pass | `BusinessContactIsolationTest` (every business endpoint, 404 for another workspace) |
+| BC-3 | Pass | `BusinessContactIsolationTest` (every contact endpoint, create under another workspace's business) |
+| BC-4 | Pass | `BusinessContactRlsTest` (no tenant: zero rows; composite foreign key; no DELETE grant); the existing `RlsCatalogGuardTest` also covers both tables |
+| BC-5 | Pass | `BusinessContactAccessTest` (none / read / write on each page; contacts of a business need CONTACTS; no token is 401) |
+| BC-6 | Pass | `BusinessEndpointsTest.update_...`, `ContactEndpointsTest.update_...` |
+| BC-7 | Pass | `BusinessEndpointsTest.delete_...` |
+| BC-8 | Pass | `ContactEndpointsTest.create_whenBusinessIsInactiveOrUnknown_...` |
+| BC-9 | Pass, with the deviation above | both `create_whenInputIsInvalid_...` tests, plus the extra-fields tests |
+| BC-10 | Pass, with the deviation above | `ContactEndpointsTest.update_whenBusinessIdSentOrVersionOld_...` |
+| BC-11 | Pass | list tests for both modules (paging, search with `%` escaped, filters, allow-listed sort, size cap) |
+| BC-12 | Pass | `ContactEndpointsTest.create_whenInputIsValid_...` (email lower-case, traits ordered, no repeats) |
+| BC-13 | Pass | `ContactPrivacyTest` (logs and audit rows hold no name, email, phone, address or remarks) |
+| BC-14 | Pass | `BusinessContactLimitsTest` |
+| BC-15 | Pass | `OpenApiDocumentTest` lists the 14 new operations; snapshot copied to `frontend/openapi/openapi.json`, types regenerated, `npm run api:check` passes |
+| BC-16 to BC-19 | Not started | frontend |
+| BC-20 | Partly | 192 backend tests and the six frontend gates pass locally; `mvn test` with Docker still to run on the owner's machine |
+
 ## 7. Build order (each step ends green before the next)
 1. Owner answers section 2.
-2. Backend Business: migration, entity, endpoints, tests BC-1, 2, 4 to 7, 9, 11, 14. Review and commit.
-3. Backend Contact: migration part, endpoints, tests BC-3, 5, 8, 9 to 13, 14. Review and commit. Regenerate the OpenAPI snapshot.
+2. DONE. Backend Business: migration, entity, endpoints, tests BC-1, 2, 4 to 7, 9, 11, 14. Review and commit.
+3. DONE. Backend Contact: migration part, endpoints, tests BC-3, 5, 8, 9 to 13, 14. Review and commit. Regenerate the OpenAPI snapshot.
 4. Frontend: types, API layer, Businesses pages, then Contacts pages and the business Contacts tab; tests BC-16 to 19.
 5. Security and code review, module doc `docs/modules/business-and-contacts.md`, ADR-0014 (Proposed, then Accepted by the owner), handoff, completed-task log, AGENTS.md status line.
 6. Next module: Inquiry (needs the master engine decision for query types, and the outbox for the notification email).

@@ -7,5 +7,7 @@ public enum AuditEntityType {
     TENANT,
     INVITATION,
     ROLE,
-    MEMBERSHIP
+    MEMBERSHIP,
+    CRM_BUSINESS,
+    CONTACT
 }

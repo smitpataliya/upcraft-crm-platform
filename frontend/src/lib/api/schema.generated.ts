@@ -91,6 +91,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List contacts */
+        get: operations["listContacts"];
+        put?: never;
+        /** Create a contact */
+        post: operations["createContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List businesses */
+        get: operations["listBusinesses"];
+        put?: never;
+        /** Create a business */
+        post: operations["createBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a business */
+        post: operations["deactivateBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a business */
+        post: operations["activateBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/select-tenant": {
         parameters: {
             query?: never;
@@ -229,6 +299,44 @@ export interface paths {
         patch: operations["updateMember"];
         trace?: never;
     };
+    "/api/v1/contacts/{contactId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one contact */
+        get: operations["getContact"];
+        put?: never;
+        post?: never;
+        /** Delete a contact */
+        delete: operations["deleteContact"];
+        options?: never;
+        head?: never;
+        /** Change a contact */
+        patch: operations["updateContact"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one business */
+        get: operations["getBusiness"];
+        put?: never;
+        post?: never;
+        /** Delete a business without contacts */
+        delete: operations["deleteBusiness"];
+        options?: never;
+        head?: never;
+        /** Change a business */
+        patch: operations["updateBusiness"];
+        trace?: never;
+    };
     "/api/v1/pages": {
         parameters: {
             query?: never;
@@ -272,6 +380,40 @@ export interface paths {
         };
         /** What may I do in this business */
         get: operations["getMyAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the counts of one business */
+        get: operations["getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessId}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the contacts of one business */
+        get: operations["listContactsOfBusiness"];
         put?: never;
         post?: never;
         delete?: never;
@@ -360,6 +502,92 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        CreateContactRequestDTO: {
+            /** Format: uuid */
+            businessId: string;
+            fullName: string;
+            title: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            linkedinUrl?: string;
+            responsibility: string;
+            remarks?: string;
+            /** Format: time-local */
+            workingHoursStart?: string;
+            /** Format: time-local */
+            workingHoursEnd?: string;
+            active?: boolean;
+            emailUnsubscribed?: boolean;
+            traits?: ("ANALYTICAL" | "DECISIVE" | "RELATIONSHIP_FOCUSED" | "INNOVATIVE" | "DETAIL_ORIENTED" | "RESULTS_DRIVEN" | "COLLABORATIVE" | "RISK_TAKER")[];
+        };
+        ContactResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            businessId: string;
+            businessName: string;
+            fullName: string;
+            title: string;
+            email?: string | null;
+            phone?: string | null;
+            linkedinUrl?: string | null;
+            responsibility: string;
+            remarks?: string | null;
+            /** Format: time-local */
+            workingHoursStart?: string | null;
+            /** Format: time-local */
+            workingHoursEnd?: string | null;
+            active: boolean;
+            emailUnsubscribed: boolean;
+            traits: ("ANALYTICAL" | "DECISIVE" | "RELATIONSHIP_FOCUSED" | "INNOVATIVE" | "DETAIL_ORIENTED" | "RESULTS_DRIVEN" | "COLLABORATIVE" | "RISK_TAKER")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CreateBusinessRequestDTO: {
+            name: string;
+            website?: string;
+            /** Format: email */
+            email?: string;
+            phonePrimary?: string;
+            phoneSecondary?: string;
+            addressLine?: string;
+            city?: string;
+            state?: string;
+            country?: string;
+            industry?: string;
+            services?: string;
+            code?: string;
+            externalRef?: string;
+        };
+        BusinessResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            website?: string | null;
+            email?: string | null;
+            phonePrimary?: string | null;
+            phoneSecondary?: string | null;
+            addressLine?: string | null;
+            city?: string | null;
+            state?: string | null;
+            country?: string | null;
+            industry?: string | null;
+            services?: string | null;
+            code?: string | null;
+            externalRef?: string | null;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         SelectTenantRequestDTO: {
             /** Format: uuid */
             tenantId: string;
@@ -404,6 +632,43 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        UpdateContactRequestDTO: {
+            fullName: string;
+            title: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            linkedinUrl?: string;
+            responsibility: string;
+            remarks?: string;
+            /** Format: time-local */
+            workingHoursStart?: string;
+            /** Format: time-local */
+            workingHoursEnd?: string;
+            active: boolean;
+            emailUnsubscribed: boolean;
+            traits?: ("ANALYTICAL" | "DECISIVE" | "RELATIONSHIP_FOCUSED" | "INNOVATIVE" | "DETAIL_ORIENTED" | "RESULTS_DRIVEN" | "COLLABORATIVE" | "RISK_TAKER")[];
+            /** Format: int64 */
+            version: number;
+        };
+        UpdateBusinessRequestDTO: {
+            name: string;
+            website?: string;
+            /** Format: email */
+            email?: string;
+            phonePrimary?: string;
+            phoneSecondary?: string;
+            addressLine?: string;
+            city?: string;
+            state?: string;
+            country?: string;
+            industry?: string;
+            services?: string;
+            code?: string;
+            externalRef?: string;
+            /** Format: int64 */
+            version: number;
+        };
         RoleSummaryResponseDTO: {
             /** Format: uuid */
             id: string;
@@ -444,6 +709,32 @@ export interface components {
             id: string;
             name: string;
             system: boolean;
+        };
+        PageResponseDTOContactResponseDTO: {
+            content: components["schemas"]["ContactResponseDTO"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        PageResponseDTOBusinessResponseDTO: {
+            content: components["schemas"]["BusinessResponseDTO"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        BusinessSummaryResponseDTO: {
+            /** Format: int64 */
+            contactCount: number;
         };
     };
     responses: never;
@@ -612,6 +903,154 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MemberInvitationResponseDTO"];
+                };
+            };
+        };
+    };
+    listContacts: {
+        parameters: {
+            query?: {
+                q?: string;
+                businessId?: string;
+                active?: boolean;
+                emailUnsubscribed?: boolean;
+                page?: number;
+                size?: number;
+                sortBy?: string;
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOContactResponseDTO"];
+                };
+            };
+        };
+    };
+    createContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateContactRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ContactResponseDTO"];
+                };
+            };
+        };
+    };
+    listBusinesses: {
+        parameters: {
+            query?: {
+                q?: string;
+                active?: boolean;
+                page?: number;
+                size?: number;
+                sortBy?: string;
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOBusinessResponseDTO"];
+                };
+            };
+        };
+    };
+    createBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBusinessRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessResponseDTO"];
+                };
+            };
+        };
+    };
+    deactivateBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessResponseDTO"];
+                };
+            };
+        };
+    };
+    activateBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessResponseDTO"];
                 };
             };
         };
@@ -840,6 +1279,142 @@ export interface operations {
             };
         };
     };
+    getContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ContactResponseDTO"];
+                };
+            };
+        };
+    };
+    deleteContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateContactRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ContactResponseDTO"];
+                };
+            };
+        };
+    };
+    getBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessResponseDTO"];
+                };
+            };
+        };
+    };
+    deleteBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBusinessRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessResponseDTO"];
+                };
+            };
+        };
+    };
     listPages: {
         parameters: {
             query?: never;
@@ -896,6 +1471,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyAccessResponseDTO"];
+                };
+            };
+        };
+    };
+    getSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BusinessSummaryResponseDTO"];
+                };
+            };
+        };
+    };
+    listContactsOfBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ContactResponseDTO"][];
                 };
             };
         };

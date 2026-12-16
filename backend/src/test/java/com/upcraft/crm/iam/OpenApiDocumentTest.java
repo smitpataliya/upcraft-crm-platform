@@ -39,7 +39,13 @@ class OpenApiDocumentTest extends AbstractAccessIntegrationTest {
             "patch /api/v1/members/{membershipId}", "post /api/v1/members/{membershipId}/resend-invite",
             "delete /api/v1/members/{membershipId}/invitation", "get /api/v1/roles", "post /api/v1/roles",
             "get /api/v1/roles/{roleId}", "patch /api/v1/roles/{roleId}", "delete /api/v1/roles/{roleId}",
-            "post /api/v1/roles/{roleId}/clone", "put /api/v1/roles/{roleId}/access");
+            "post /api/v1/roles/{roleId}/clone", "put /api/v1/roles/{roleId}/access",
+            "get /api/v1/businesses", "post /api/v1/businesses", "get /api/v1/businesses/{businessId}",
+            "patch /api/v1/businesses/{businessId}", "delete /api/v1/businesses/{businessId}",
+            "get /api/v1/businesses/{businessId}/summary", "post /api/v1/businesses/{businessId}/deactivate",
+            "post /api/v1/businesses/{businessId}/activate", "get /api/v1/businesses/{businessId}/contacts",
+            "get /api/v1/contacts", "post /api/v1/contacts", "get /api/v1/contacts/{contactId}",
+            "patch /api/v1/contacts/{contactId}", "delete /api/v1/contacts/{contactId}");
 
     // The description needs a sign-in, lists every operation the frontend uses, and is saved for the frontend.
     @Test
