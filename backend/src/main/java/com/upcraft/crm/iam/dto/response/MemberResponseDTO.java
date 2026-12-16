@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import com.upcraft.crm.iam.enums.MembershipStatus;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * One member of the business as the Users screen shows it.
  *
@@ -18,6 +20,7 @@ import com.upcraft.crm.iam.enums.MembershipStatus;
  * @param lastLoginAt when the member last signed in to this business; null if never
  * @param version the version to send back when changing the member
  */
-public record MemberResponseDTO(UUID id, String email, String fullName, UUID roleId, String roleName,
-        MembershipStatus status, Instant invitationExpiresAt, Instant lastLoginAt, long version) {
+public record MemberResponseDTO(UUID id, String email, @Schema(nullable = true) String fullName, UUID roleId,
+        String roleName, MembershipStatus status, @Schema(nullable = true) Instant invitationExpiresAt,
+        @Schema(nullable = true) Instant lastLoginAt, long version) {
 }

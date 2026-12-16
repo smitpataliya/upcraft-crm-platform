@@ -2,6 +2,8 @@ package com.upcraft.crm.iam.dto.response;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Result of login, refresh and select-tenant. The refresh token is not in the body; it travels in
  * an HttpOnly cookie. Its text form hides the access token so it cannot reach a log.
@@ -17,7 +19,7 @@ public record AuthSessionResponseDTO(
         String accessToken,
         String tokenType,
         long expiresInSeconds,
-        TenantSummaryResponseDTO tenant,
+        @Schema(nullable = true) TenantSummaryResponseDTO tenant,
         List<TenantSummaryResponseDTO> tenants,
         boolean tenantSelectionRequired) {
 

@@ -2,6 +2,8 @@ package com.upcraft.crm.iam.dto.response;
 
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * One role in the role list.
  *
@@ -12,6 +14,6 @@ import java.util.UUID;
  * @param memberCount how many users hold the role (invited, active or disabled)
  * @param version the version to send back when editing the role
  */
-public record RoleSummaryResponseDTO(UUID id, String name, String description, boolean system, long memberCount,
-        long version) {
+public record RoleSummaryResponseDTO(UUID id, String name, @Schema(nullable = true) String description,
+        boolean system, long memberCount, long version) {
 }
