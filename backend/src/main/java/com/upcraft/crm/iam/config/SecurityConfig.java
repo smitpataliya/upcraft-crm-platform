@@ -48,6 +48,10 @@ public class SecurityConfig {
     private static final String REFRESH_PATH = "/api/v1/auth/refresh";
     private static final String LOGOUT_PATH = "/api/v1/auth/logout";
     private static final String ACCEPT_INVITATION_PATH = "/api/v1/auth/accept-invitation";
+    /** The only paths open without a token, all POST. Each must belong to a {@code @PublicEndpoint} method (tested). */
+    public static final List<String> PUBLIC_POST_PATHS =
+            List.of(LOGIN_PATH, REFRESH_PATH, LOGOUT_PATH, ACCEPT_INVITATION_PATH);
+
     private static final String BEARER_CHALLENGE = "Bearer";
     private static final long CORS_MAX_AGE_SECONDS = 3600L;
 
@@ -79,8 +83,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource(crmSecurityProperties)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.POST, LOGIN_PATH, REFRESH_PATH, LOGOUT_PATH,
-                                ACCEPT_INVITATION_PATH).permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS.toArray(String[]::new)).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .bearerTokenResolver(buildBearerTokenResolver())

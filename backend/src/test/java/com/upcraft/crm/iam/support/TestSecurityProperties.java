@@ -37,10 +37,30 @@ public final class TestSecurityProperties {
      */
     public static CrmSecurityProperties with(int loginMaxFailuresPerAddress, int maxFailedLoginAttempts,
             int passwordHashConcurrency, Duration passwordHashWaitTimeout, Duration sessionValidityCacheTtl) {
+        return build(loginMaxFailuresPerAddress, maxFailedLoginAttempts, passwordHashConcurrency,
+                passwordHashWaitTimeout, sessionValidityCacheTtl, Duration.ofSeconds(15));
+    }
+
+    /**
+     * Returns the default settings with the page-rights cache lifetime a test wants to control.
+     *
+     * @param accessCacheTtl how long a member's remembered page rights are reused
+     * @return the properties
+     */
+    public static CrmSecurityProperties withAccessCacheTtl(Duration accessCacheTtl) {
+        return build(10, 5, 4, Duration.ofMillis(500), Duration.ofSeconds(15), accessCacheTtl);
+    }
+
+    /**
+     * Builds the properties from every value a test may want to control.
+     */
+    private static CrmSecurityProperties build(int loginMaxFailuresPerAddress, int maxFailedLoginAttempts,
+            int passwordHashConcurrency, Duration passwordHashWaitTimeout, Duration sessionValidityCacheTtl,
+            Duration accessCacheTtl) {
         return new CrmSecurityProperties(TEST_SECRET, "issuer", "audience", Duration.ofMinutes(15),
                 Duration.ofDays(14), "crm_refresh", "/api/v1/auth", true, "Strict", maxFailedLoginAttempts,
                 Duration.ofMinutes(15), 30, 19456, 2, 1, List.of(), loginMaxFailuresPerAddress,
                 Duration.ofMinutes(15), 1000, passwordHashConcurrency, passwordHashWaitTimeout,
-                sessionValidityCacheTtl, 1000, 4096, Duration.ofDays(30));
+                sessionValidityCacheTtl, 1000, 4096, Duration.ofDays(30), accessCacheTtl, 1000, 50);
     }
 }

@@ -2,6 +2,7 @@ package com.upcraft.crm.iam.service.impl;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.upcraft.crm.audit.enums.AuditAction;
+import com.upcraft.crm.audit.enums.AuditEntityType;
+import com.upcraft.crm.audit.service.AuditLogService;
 import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.exception.BadRequestException;
 import com.upcraft.crm.common.util.TokenHasher;
@@ -41,6 +45,7 @@ public class InvitationServiceImpl implements InvitationService {
     private final InvitationRepository invitationRepository;
     private final AppUserRepository appUserRepository;
     private final TenantMembershipRepository tenantMembershipRepository;
+    private final AuditLogService auditLogService;
     private final PasswordEncoder passwordEncoder;
     private final PasswordHashGate passwordHashGate;
     private final LoginAttemptLimiter loginAttemptLimiter;
@@ -54,6 +59,7 @@ public class InvitationServiceImpl implements InvitationService {
      * @param invitationRepository finds and uses invitations
      * @param appUserRepository activates the invited account
      * @param tenantMembershipRepository activates the invited membership
+     * @param auditLogService records the acceptance
      * @param passwordEncoder hashes the new password (Argon2id)
      * @param passwordHashGate bounds how many hashes run at once
      * @param loginAttemptLimiter slows down token guessing per client address
@@ -61,12 +67,14 @@ public class InvitationServiceImpl implements InvitationService {
      * @param platformTransactionManager the tenant-aware transaction manager
      */
     public InvitationServiceImpl(InvitationRepository invitationRepository, AppUserRepository appUserRepository,
-            TenantMembershipRepository tenantMembershipRepository, PasswordEncoder passwordEncoder,
-            PasswordHashGate passwordHashGate, LoginAttemptLimiter loginAttemptLimiter, Clock applicationClock,
+            TenantMembershipRepository tenantMembershipRepository, AuditLogService auditLogService,
+            PasswordEncoder passwordEncoder, PasswordHashGate passwordHashGate,
+            LoginAttemptLimiter loginAttemptLimiter, Clock applicationClock,
             PlatformTransactionManager platformTransactionManager) {
         this.invitationRepository = invitationRepository;
         this.appUserRepository = appUserRepository;
         this.tenantMembershipRepository = tenantMembershipRepository;
+        this.auditLogService = auditLogService;
         this.passwordEncoder = passwordEncoder;
         this.passwordHashGate = passwordHashGate;
         this.loginAttemptLimiter = loginAttemptLimiter;
@@ -132,6 +140,9 @@ public class InvitationServiceImpl implements InvitationService {
             throw refuse(clientAddress, now, "Invitation does not match an invited account and membership, invitationId="
                     + usableInvitation.getInvitationId());
         }
+        auditLogService.record(usableInvitation.getTenantId(), usableInvitation.getUserId(),
+                AuditAction.INVITATION_ACCEPTED, AuditEntityType.INVITATION, usableInvitation.getInvitationId(),
+                Map.of("membershipId", usableInvitation.getMembershipId().toString()));
     }
 
     /**

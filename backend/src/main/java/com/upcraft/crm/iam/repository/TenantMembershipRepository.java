@@ -2,6 +2,7 @@ package com.upcraft.crm.iam.repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,6 +29,35 @@ public interface TenantMembershipRepository extends JpaRepository<TenantMembersh
     @Query(value = "select tenant_id as \"tenantId\", tenant_name as \"tenantName\" "
             + "from find_active_memberships(:userId)", nativeQuery = true)
     List<ActiveMembershipProjection> findActiveMemberships(@Param("userId") UUID userId);
+
+    /**
+     * Finds the role an account holds in the current business, when the membership is active.
+     *
+     * @param userId the account
+     * @param activeStatus the ACTIVE status
+     * @return the role id, or empty when the account is not an active member of the current business
+     */
+    @Query("select membership.roleId from TenantMembershipEntity membership "
+            + "where membership.userId = :userId and membership.membershipStatus = :activeStatus")
+    Optional<UUID> findRoleIdOfActiveMember(@Param("userId") UUID userId,
+            @Param("activeStatus") MembershipStatus activeStatus);
+
+    /**
+     * Tells whether any membership (invited, active or disabled) of the current business holds the role.
+     *
+     * @param roleId the role
+     * @return true when at least one membership holds it
+     */
+    boolean existsByRoleId(UUID roleId);
+
+    /**
+     * Counts the memberships per role in the current business, for the role list.
+     *
+     * @return one row per role that is held by at least one membership
+     */
+    @Query("select membership.roleId as roleId, count(membership) as memberCount "
+            + "from TenantMembershipEntity membership group by membership.roleId")
+    List<RoleMemberCountProjection> countMembersPerRole();
 
     /**
      * Lists the memberships of the current business that hold a system role (Admin) and have not accepted

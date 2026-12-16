@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.upcraft.crm.iam.access.AnyAuthenticated;
+import com.upcraft.crm.iam.access.PublicEndpoint;
 import com.upcraft.crm.iam.dto.request.LoginRequestDTO;
 import com.upcraft.crm.iam.dto.request.SelectTenantRequestDTO;
 import com.upcraft.crm.iam.dto.response.AuthSessionResponseDTO;
@@ -48,6 +50,7 @@ public class AuthController {
      * @return 200 with the access token in the body and the refresh token in an HttpOnly cookie
      */
     @PostMapping("/login")
+    @PublicEndpoint
     @Operation(summary = "Sign in with email and password")
     public ResponseEntity<AuthSessionResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO,
             HttpServletRequest request) {
@@ -61,6 +64,7 @@ public class AuthController {
      * @return 200 with a new access token and a new refresh cookie
      */
     @PostMapping("/refresh")
+    @PublicEndpoint
     @Operation(summary = "Renew the session from the refresh cookie")
     public ResponseEntity<AuthSessionResponseDTO> refresh(HttpServletRequest request) {
         return respondWithSession(authService.refresh(refreshCookieFactory.read(request)));
@@ -74,6 +78,7 @@ public class AuthController {
      * @return 200 with an access token bound to that business and a new refresh cookie
      */
     @PostMapping("/select-tenant")
+    @AnyAuthenticated
     @Operation(summary = "Choose the business to work in")
     public ResponseEntity<AuthSessionResponseDTO> selectTenant(
             @Valid @RequestBody SelectTenantRequestDTO selectTenantRequestDTO, HttpServletRequest request) {
@@ -89,6 +94,7 @@ public class AuthController {
      * @return 204 with an expired cookie
      */
     @PostMapping("/logout")
+    @PublicEndpoint
     @Operation(summary = "End the session")
     public ResponseEntity<Void> logout(HttpServletRequest request) {
         authService.logout(refreshCookieFactory.read(request));

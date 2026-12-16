@@ -7,8 +7,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.upcraft.crm.iam.access.AccessLevel;
+import com.upcraft.crm.iam.access.AnyAuthenticated;
+import com.upcraft.crm.iam.access.PageCode;
+import com.upcraft.crm.iam.access.RequiresAccess;
 
 /**
  * TEST ONLY (lives in src/test, never packaged). Gives the tests a tenant-scoped endpoint to prove
@@ -19,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/test-probe")
 @RequiredArgsConstructor
+@AnyAuthenticated
 public class TenantProbeController {
 
     private final JdbcTemplate jdbcTemplate;
@@ -43,5 +50,27 @@ public class TenantProbeController {
     @GetMapping("/boom")
     public String failOnPurpose() {
         throw new IllegalStateException("internal-secret-detail com.upcraft.crm.Hidden");
+    }
+
+    /**
+     * An endpoint that needs read access to the Leads page; the access tests call it with different roles.
+     *
+     * @return a fixed text
+     */
+    @GetMapping("/leads-read")
+    @RequiresAccess(page = PageCode.LEADS, level = AccessLevel.READ)
+    public String readLeads() {
+        return "leads-read-ok";
+    }
+
+    /**
+     * An endpoint that needs write access to the Leads page; the access tests call it with different roles.
+     *
+     * @return a fixed text
+     */
+    @PostMapping("/leads-write")
+    @RequiresAccess(page = PageCode.LEADS, level = AccessLevel.WRITE)
+    public String writeLeads() {
+        return "leads-write-ok";
     }
 }

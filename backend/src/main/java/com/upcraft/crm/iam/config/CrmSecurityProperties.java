@@ -44,6 +44,12 @@ import org.springframework.validation.annotation.Validated;
  * @param sessionValidityCacheMaxEntries most sessions remembered at once (memory bound)
  * @param authRequestMaxBytes largest request body accepted on the public auth endpoints
  * @param sessionAbsoluteLifetime longest a login session may last in total, however often it is renewed
+ * @param accessCacheTtl how long a member's page rights are reused before they are read again (ADR-0012, doc 10
+ *         rule 10); a change made on this server applies at once, on another server after at most this time;
+ *         zero turns the cache off
+ * @param accessCacheMaxEntries most members whose page rights are remembered at once (memory bound)
+ * @param maxRolesPerBusiness most roles one business may have, the system ADMIN role included (keeps the role list
+ *         and the matrix screen bounded)
  */
 @Validated
 @ConfigurationProperties(prefix = "crm.security")
@@ -72,5 +78,8 @@ public record CrmSecurityProperties(
         @NotNull @DefaultValue("15s") Duration sessionValidityCacheTtl,
         @Min(100) @DefaultValue("10000") int sessionValidityCacheMaxEntries,
         @Min(256) @DefaultValue("4096") int authRequestMaxBytes,
-        @NotNull @DefaultValue("30d") Duration sessionAbsoluteLifetime) {
+        @NotNull @DefaultValue("30d") Duration sessionAbsoluteLifetime,
+        @NotNull @DefaultValue("15s") Duration accessCacheTtl,
+        @Min(100) @DefaultValue("10000") int accessCacheMaxEntries,
+        @Min(2) @DefaultValue("50") int maxRolesPerBusiness) {
 }

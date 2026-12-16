@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -20,7 +21,9 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import com.upcraft.crm.common.dto.FieldErrorResponseDTO;
 import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.exception.BadRequestException;
+import com.upcraft.crm.common.exception.ConflictException;
 import com.upcraft.crm.common.exception.ForbiddenException;
+import com.upcraft.crm.common.exception.NotFoundException;
 import com.upcraft.crm.common.exception.TooManyRequestsException;
 import com.upcraft.crm.common.exception.UnauthorizedException;
 
@@ -76,6 +79,48 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.info("Request refused. code={}, reason={}",
                 badRequestException.getErrorCode(), badRequestException.getMessage());
         return buildResponse(badRequestException.getErrorCode(), badRequestException.getErrorCode().getHttpStatus(),
+                new HttpHeaders(), List.of());
+    }
+
+    /**
+     * Handles a request that clashes with existing data, such as a role name that is already used.
+     *
+     * @param conflictException the thrown exception; its message is logged, not returned
+     * @return a 409 problem response
+     */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Object> handleConflict(ConflictException conflictException) {
+        log.info("Request conflicts with existing data. code={}, reason={}",
+                conflictException.getErrorCode(), conflictException.getMessage());
+        return buildResponse(conflictException.getErrorCode(), conflictException.getErrorCode().getHttpStatus(),
+                new HttpHeaders(), List.of());
+    }
+
+    /**
+     * Handles a thing that does not exist, or belongs to another business.
+     *
+     * @param notFoundException the thrown exception; its message is logged, not returned
+     * @return a 404 problem response
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Object> handleNotFound(NotFoundException notFoundException) {
+        log.info("Resource not found. code={}, reason={}",
+                notFoundException.getErrorCode(), notFoundException.getMessage());
+        return buildResponse(notFoundException.getErrorCode(), notFoundException.getErrorCode().getHttpStatus(),
+                new HttpHeaders(), List.of());
+    }
+
+    /**
+     * Handles a method-security refusal (the caller lacks the page right an endpoint needs). Without this the
+     * catch-all handler below would turn it into a 500.
+     *
+     * @param accessDeniedException the refusal raised by method security; its message is logged, not returned
+     * @return a 403 problem response with code ACCESS_DENIED
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Object> handleAccessDenied(AccessDeniedException accessDeniedException) {
+        log.info("Access refused by method security. reason={}", accessDeniedException.getClass().getSimpleName());
+        return buildResponse(ErrorCode.ACCESS_DENIED, ErrorCode.ACCESS_DENIED.getHttpStatus(),
                 new HttpHeaders(), List.of());
     }
 

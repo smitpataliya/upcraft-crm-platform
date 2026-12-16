@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -17,6 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.upcraft.crm.audit.enums.AuditAction;
+import com.upcraft.crm.audit.enums.AuditEntityType;
+import com.upcraft.crm.audit.service.AuditLogService;
 import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.exception.ConflictException;
 import com.upcraft.crm.common.util.TokenHasher;
@@ -53,6 +57,7 @@ public class ProvisioningServiceImpl implements ProvisioningService {
     private final RoleRepository roleRepository;
     private final TenantMembershipRepository tenantMembershipRepository;
     private final InvitationRepository invitationRepository;
+    private final AuditLogService auditLogService;
     private final CrmInvitationProperties crmInvitationProperties;
     private final Clock applicationClock;
     private final Validator validator;
@@ -65,6 +70,7 @@ public class ProvisioningServiceImpl implements ProvisioningService {
      * @param roleRepository stores the ADMIN role
      * @param tenantMembershipRepository stores the buyer's membership
      * @param invitationRepository stores the invitation
+     * @param auditLogService records provisioning and invitation renewal
      * @param crmInvitationProperties holds how long an invitation is valid
      * @param applicationClock the application clock
      * @param validator checks the input
@@ -72,12 +78,14 @@ public class ProvisioningServiceImpl implements ProvisioningService {
      */
     public ProvisioningServiceImpl(PlatformProvisioningRepository platformProvisioningRepository,
             RoleRepository roleRepository, TenantMembershipRepository tenantMembershipRepository,
-            InvitationRepository invitationRepository, CrmInvitationProperties crmInvitationProperties,
-            Clock applicationClock, Validator validator, PlatformTransactionManager platformTransactionManager) {
+            InvitationRepository invitationRepository, AuditLogService auditLogService,
+            CrmInvitationProperties crmInvitationProperties, Clock applicationClock, Validator validator,
+            PlatformTransactionManager platformTransactionManager) {
         this.platformProvisioningRepository = platformProvisioningRepository;
         this.roleRepository = roleRepository;
         this.tenantMembershipRepository = tenantMembershipRepository;
         this.invitationRepository = invitationRepository;
+        this.auditLogService = auditLogService;
         this.crmInvitationProperties = crmInvitationProperties;
         this.applicationClock = applicationClock;
         this.validator = validator;
@@ -145,6 +153,8 @@ public class ProvisioningServiceImpl implements ProvisioningService {
         tenantMembershipRepository.saveAndFlush(tenantMembershipEntity);
 
         saveInvitation(tenantMembershipEntity.getId(), userId, tokenHash, invitationExpiresAt);
+        auditLogService.record(tenantId, null, AuditAction.BUSINESS_PROVISIONED, AuditEntityType.TENANT, tenantId,
+                Map.of("slug", businessSlug, "adminUserId", userId.toString()));
         return tenantMembershipEntity.getId();
     }
 
@@ -186,23 +196,26 @@ public class ProvisioningServiceImpl implements ProvisioningService {
                             + " Admin memberships waiting, expected exactly one");
         }
         TenantMembershipEntity waitingAdmin = waitingAdmins.get(0);
-        invitationRepository.revokeOpenInvitations(waitingAdmin.getId(), now);
-        saveInvitation(waitingAdmin.getId(), waitingAdmin.getUserId(), TokenHasher.sha256Hex(invitationToken),
-                invitationExpiresAt);
+        int revokedInvitations = invitationRepository.revokeOpenInvitations(waitingAdmin.getId(), now);
+        UUID newInvitationId = saveInvitation(waitingAdmin.getId(), waitingAdmin.getUserId(),
+                TokenHasher.sha256Hex(invitationToken), invitationExpiresAt);
+        auditLogService.record(tenantId, null, AuditAction.INVITATION_RENEWED, AuditEntityType.INVITATION,
+                newInvitationId, Map.of("membershipId", waitingAdmin.getId().toString(),
+                        "revokedInvitations", revokedInvitations));
         return new ProvisionedBusiness(tenantId, waitingAdmin.getUserId(), waitingAdmin.getId(), invitationToken,
                 invitationExpiresAt);
     }
 
     /**
-     * Stores one new single-use invitation (only the hash of the token) for a membership.
+     * Stores one new single-use invitation (only the hash of the token) for a membership and returns its id.
      */
-    private void saveInvitation(UUID membershipId, UUID userId, String tokenHash, Instant invitationExpiresAt) {
+    private UUID saveInvitation(UUID membershipId, UUID userId, String tokenHash, Instant invitationExpiresAt) {
         InvitationEntity invitationEntity = new InvitationEntity();
         invitationEntity.setMembershipId(membershipId);
         invitationEntity.setUserId(userId);
         invitationEntity.setTokenHash(tokenHash);
         invitationEntity.setExpiresAt(invitationExpiresAt);
-        invitationRepository.saveAndFlush(invitationEntity);
+        return invitationRepository.saveAndFlush(invitationEntity).getId();
     }
 
     /**

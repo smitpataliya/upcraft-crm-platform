@@ -4,8 +4,8 @@ import com.upcraft.crm.common.enums.ErrorCode;
 
 /**
  * Thrown when the request clashes with existing data (an email or business address that is already
- * taken). Today only the provisioning command throws it and prints the code; the HTTP handler (409)
- * is added together with the first endpoint that can raise it.
+ * taken, a role that is still in use). The global handler turns it into a 409 problem+json; the provisioning
+ * command prints its code instead.
  */
 public class ConflictException extends RuntimeException {
 

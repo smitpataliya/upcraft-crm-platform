@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.upcraft.crm.iam.access.PublicEndpoint;
 import com.upcraft.crm.iam.dto.request.AcceptInvitationRequestDTO;
 import com.upcraft.crm.iam.service.InvitationService;
 
@@ -37,6 +38,7 @@ public class InvitationController {
      * @return 204 on success; 400 with the same body for every unusable token; 429 when throttled
      */
     @PostMapping("/accept-invitation")
+    @PublicEndpoint
     @Operation(summary = "Set the password of an invited account using the invitation token")
     public ResponseEntity<Void> acceptInvitation(
             @Valid @RequestBody AcceptInvitationRequestDTO acceptInvitationRequestDTO, HttpServletRequest request) {
