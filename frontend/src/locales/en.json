@@ -228,7 +228,8 @@
       "editMatrix": "Edit permissions",
       "rename": "Rename & describe",
       "clone": "Clone role",
-      "delete": "Delete role"
+      "delete": "Delete role",
+      "viewMatrix": "View permissions"
     },
     "createDialogTitle": "Create role",
     "cloneDialogTitle": "Clone role \"{{name}}\"",
@@ -261,6 +262,29 @@
     "stayButton": "Stay on page",
     "backToRoles": "Back to Roles and access",
     "emptyTitle": "No roles found",
-    "emptyDescription": "Create a role to start configuring page permissions."
+    "emptyDescription": "Create a role to start configuring page permissions.",
+    "columns": {
+      "name": "Role",
+      "description": "Description",
+      "members": "Members"
+    },
+    "searchPlaceholder": "Search roles...",
+    "rowActionLabel": "{{action}}: {{name}}",
+    "deleteInUseHint": "Move its members to another role before deleting it.",
+    "saving": "Saving...",
+    "nameRequired": "Enter a role name.",
+    "nameTooLong": "Role name must be 100 characters or fewer.",
+    "descriptionTooLong": "Description must be 500 characters or fewer.",
+    "cloneHint": "The copy starts with the same page permissions as the original. Admin-only pages are never copied.",
+    "matrixLabel": "Page permissions for {{name}}",
+    "readLabel": "Read: {{page}}",
+    "writeLabel": "Write: {{page}}",
+    "writeNeedsRead": "Write includes Read.",
+    "adminOnlyHint": "Only the system Admin role can use this page.",
+    "unsavedBarLabel": "Unsaved permission changes",
+    "discardChanges": "Discard changes",
+    "roleNotFoundTitle": "Role not found",
+    "roleDetailsHeading": "Role details",
+    "matrixReloadedToast": "This role was changed by someone else. The latest permissions have been loaded."
   }
 }

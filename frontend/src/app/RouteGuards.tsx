@@ -16,9 +16,15 @@ const LazyUsersPage = lazy(() =>
   })),
 );
 
-const LazyRolesPlaceholder = lazy(() =>
-  import('@/features/roles/RolesPagePlaceholder').then((module) => ({
-    default: module.RolesPagePlaceholder,
+const LazyRolesPage = lazy(() =>
+  import('@/features/roles/RolesPage').then((module) => ({
+    default: module.RolesPage,
+  })),
+);
+
+const LazyRoleDetailPage = lazy(() =>
+  import('@/features/roles/RoleDetailPage').then((module) => ({
+    default: module.RoleDetailPage,
   })),
 );
 
@@ -153,7 +159,20 @@ export function RolesRouteComponent() {
   return (
     <RequireAccess pageCode="ROLES_AND_ACCESS">
       <Suspense fallback={<RouteChunkFallback />}>
-        <LazyRolesPlaceholder />
+        <LazyRolesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded single-role (permission matrix) route wrapper.
+ */
+export function RoleDetailRouteComponent() {
+  return (
+    <RequireAccess pageCode="ROLES_AND_ACCESS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyRoleDetailPage />
       </Suspense>
     </RequireAccess>
   );

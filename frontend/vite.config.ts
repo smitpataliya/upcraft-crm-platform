@@ -15,6 +15,11 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    // The page policy allows fonts only from 'self' (index.html), and a data: URI is not 'self'.
+    // Without this, Vite inlines the small font files as data: URIs and the browser blocks them.
+    assetsInlineLimit: 0,
+  },
   server: {
     port: 5173,
     headers: {

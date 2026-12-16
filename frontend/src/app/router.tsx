@@ -5,6 +5,7 @@ import {
   DashboardRouteComponent,
   LoginRouteComponent,
   ProtectedShellLayout,
+  RoleDetailRouteComponent,
   RolesRouteComponent,
   RootRouteLayout,
   SelectBusinessRouteComponent,
@@ -75,7 +76,7 @@ const rolesRoute = createRoute({
 const roleDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/roles/$roleId',
-  component: RolesRouteComponent,
+  component: RoleDetailRouteComponent,
 });
 
 const forbiddenRoute = createRoute({
