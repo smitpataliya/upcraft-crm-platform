@@ -1,0 +1,166 @@
+import { Navigate, Outlet, useRouterState, useSearch } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
+import { AppShell } from '@/app/AppShell';
+import { ErrorBoundary } from '@/components/kit/ErrorBoundary';
+import { RequireAccess } from '@/components/kit/RequireAccess';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/features/auth/useAuth';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { SelectBusinessPage } from '@/features/auth/pages/SelectBusinessPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { isSafeInternalRedirectPath } from '@/lib/utils';
+
+const LazyUsersPlaceholder = lazy(() =>
+  import('@/features/users/UsersPagePlaceholder').then((module) => ({
+    default: module.UsersPagePlaceholder,
+  })),
+);
+
+const LazyRolesPlaceholder = lazy(() =>
+  import('@/features/roles/RolesPagePlaceholder').then((module) => ({
+    default: module.RolesPagePlaceholder,
+  })),
+);
+
+/**
+ * Root layout wrapping all routes in an ErrorBoundary.
+ */
+export function RootRouteLayout() {
+  return (
+    <ErrorBoundary>
+      <Outlet />
+    </ErrorBoundary>
+  );
+}
+
+/**
+ * Fallback skeleton displayed while lazy-loaded route bundles resolve.
+ */
+export function RouteChunkFallback() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-40 w-full" />
+    </div>
+  );
+}
+
+/**
+ * Route guard wrapping protected AppShell pages; redirects to /login or /select-business when needed.
+ */
+export function ProtectedShellLayout() {
+  const { status } = useAuth();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  if (status === 'unauthenticated') {
+    if (pathname === '/login') {
+      return null;
+    }
+    const safeRedirect = isSafeInternalRedirectPath(pathname);
+    return (
+      <Navigate
+        to="/login"
+        search={safeRedirect ? { redirect: safeRedirect } : {}}
+        replace
+      />
+    );
+  }
+
+  if (status === 'tenant_selection_required') {
+    if (pathname === '/select-business') {
+      return null;
+    }
+    const safeRedirect = isSafeInternalRedirectPath(pathname);
+    return (
+      <Navigate
+        to="/select-business"
+        search={safeRedirect ? { redirect: safeRedirect } : {}}
+        replace
+      />
+    );
+  }
+
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
+}
+
+/**
+ * Guarded wrapper for /login so signed-in users without a pending join skip straight to their workspace.
+ */
+export function LoginRouteComponent() {
+  const { status, hasPendingJoinToken } = useAuth();
+  const searchParams = useSearch({ strict: false }) as { redirect?: string };
+  const safeRedirectPath = isSafeInternalRedirectPath(searchParams.redirect);
+
+  if (status === 'authenticated') {
+    return <Navigate to={hasPendingJoinToken ? '/join' : (safeRedirectPath ?? '/')} replace />;
+  }
+
+  if (status === 'tenant_selection_required') {
+    if (hasPendingJoinToken) {
+      return <Navigate to="/join" replace />;
+    }
+    return (
+      <Navigate
+        to="/select-business"
+        search={safeRedirectPath ? { redirect: safeRedirectPath } : {}}
+        replace
+      />
+    );
+  }
+
+  return <LoginPage />;
+}
+
+/**
+ * Guarded wrapper for /select-business ensuring only signed-in users can pick a tenant.
+ */
+export function SelectBusinessRouteComponent() {
+  const { status } = useAuth();
+
+  if (status === 'unauthenticated') {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <SelectBusinessPage />;
+}
+
+/**
+ * Guarded Dashboard route wrapper.
+ */
+export function DashboardRouteComponent() {
+  return (
+    <RequireAccess pageCode="DASHBOARD">
+      <DashboardPage />
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Users route wrapper.
+ */
+export function UsersRouteComponent() {
+  return (
+    <RequireAccess pageCode="USERS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyUsersPlaceholder />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Roles and access route wrapper.
+ */
+export function RolesRouteComponent() {
+  return (
+    <RequireAccess pageCode="ROLES_AND_ACCESS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyRolesPlaceholder />
+      </Suspense>
+    </RequireAccess>
+  );
+}

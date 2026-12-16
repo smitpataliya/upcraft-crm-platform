@@ -1,0 +1,74 @@
+/**
+ * Design tokens for Upcraft CRM.
+ * All theme colours, typography families, radii, and elevation values live here
+ * so per-tenant white-label branding can override CSS custom properties at runtime.
+ */
+:root {
+  /* Fonts */
+  --font-sans:
+    'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Neutral slate surfaces */
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-surface-hover: #e2e8f0;
+
+  /* Foreground text */
+  --color-foreground: #0f172a;
+  --color-muted-foreground: #475569;
+  --color-subtle-foreground: #64748b;
+
+  /* Borders & dividers */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Single primary brand accent (deep cobalt, >= 4.5:1 AA on white) */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-foreground: #ffffff;
+  --color-primary-subtle: #eff6ff;
+  --color-primary-subtle-foreground: #1e3a8a;
+
+  /* Focus ring */
+  --color-ring: #1d4ed8;
+  --color-ring-offset: #ffffff;
+
+  /* Semantic status pairs (always paired with icon or label) */
+  --color-success: #15803d;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-fg: #166534;
+
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-fg: #92400e;
+
+  --color-destructive: #dc2626;
+  --color-destructive-hover: #b91c1c;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-bg: #fef2f2;
+  --color-destructive-border: #fecaca;
+  --color-destructive-fg: #991b1b;
+
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-border: #cbd5e1;
+  --color-neutral-fg: #334155;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Subtle elevation */
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.04);
+
+  /* Layout metrics */
+  --sidebar-width: 15.5rem;
+  --header-height: 3.5rem;
+}
