@@ -142,6 +142,8 @@
     "forbiddenTitle": "Access restricted",
     "forbiddenDescription": "Your current role does not have permission to view this page.",
     "backToDashboard": "Back to Dashboard",
+    "goTo": "Go to {{page}}",
+    "noPagesAvailable": "Ask a business administrator to give your role access to a page.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you requested does not exist or has moved."
   },

@@ -9,6 +9,8 @@ type MemberDTO = components['schemas']['MemberResponseDTO'];
 type RoleSummaryDTO = components['schemas']['RoleSummaryResponseDTO'];
 type RoleDetailDTO = components['schemas']['RoleDetailResponseDTO'];
 
+export type MyAccessFixture = MyAccessDTO;
+
 export const TENANT_ALPHA: TenantSummaryDTO = {
   id: '11111111-1111-4111-8111-111111111111',
   name: 'Acme Industrial Ltd',

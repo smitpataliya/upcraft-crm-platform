@@ -19,56 +19,10 @@ import {
 import { Dialog, DialogClose, DialogTitle, DrawerContent } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUserQuery, useMyAccessQuery, usePagesQuery } from '@/features/access/useAccess';
+import { buildVisibleNavigationGroups } from '@/features/access/navigation';
 import { useAuth } from '@/features/auth/useAuth';
-import { BUILT_FEATURE_REGISTRY, isBuiltPageCode, type BuiltFeatureEntry } from '@/lib/permissions';
 import { getProblemMessage, getProblemTraceId } from '@/lib/problem';
 import { cn } from '@/lib/utils';
-
-interface NavigationGroup {
-  groupCode: string;
-  entries: BuiltFeatureEntry[];
-}
-
-/**
- * Builds grouped sidebar entries by intersecting GET /api/v1/pages with the built feature registry
- * and the caller's read permissions from GET /api/v1/me/access.
- */
-function buildVisibleNavigationGroups(
-  pages: { code: string; group: string }[] | undefined,
-  permissionsMap: Record<string, { read: boolean; write: boolean }> | undefined,
-): NavigationGroup[] {
-  if (!pages || !permissionsMap) {
-    return [];
-  }
-
-  const groupsByCode = new Map<string, BuiltFeatureEntry[]>();
-  const orderedGroupCodes: string[] = [];
-
-  for (const page of pages) {
-    if (!isBuiltPageCode(page.code)) {
-      continue;
-    }
-    const pagePermission = permissionsMap[page.code];
-    const hasReadAccess = Boolean(pagePermission?.read || pagePermission?.write);
-    if (!hasReadAccess) {
-      continue;
-    }
-
-    const featureEntry = BUILT_FEATURE_REGISTRY[page.code];
-    let groupEntries = groupsByCode.get(page.group);
-    if (!groupEntries) {
-      groupEntries = [];
-      groupsByCode.set(page.group, groupEntries);
-      orderedGroupCodes.push(page.group);
-    }
-    groupEntries.push(featureEntry);
-  }
-
-  return orderedGroupCodes.map((groupCode) => ({
-    groupCode,
-    entries: groupsByCode.get(groupCode) ?? [],
-  }));
-}
 
 /**
  * Props for the application shell layout.

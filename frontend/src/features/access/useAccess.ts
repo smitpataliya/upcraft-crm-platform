@@ -69,6 +69,7 @@ export interface PageAccessResult {
   isError: boolean;
   error: unknown;
   isSystemAdmin: boolean;
+  retry: () => void;
 }
 
 /**
@@ -88,5 +89,8 @@ export function useAccess(pageCode: string): PageAccessResult {
     isError: accessQuery.isError,
     error: accessQuery.error,
     isSystemAdmin: accessQuery.data?.role.system ?? false,
+    retry: () => {
+      void accessQuery.refetch();
+    },
   };
 }
