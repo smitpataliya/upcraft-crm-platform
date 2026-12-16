@@ -1,7 +1,7 @@
 # Upcraft CRM Platform - IAM Users and invitations Plan
 
 ## Task Level: T3 (tenant membership, lock-out risk, global accounts, new email path)
-## Status: Built and tested, 16-12-2026 (approved by the owner: "Approve, build it"). Not committed yet. Handoff note: the access-matrix step was already committed and pushed (`af4f90d`, `ad94d10`), so no commit step was needed. Deviation from the plan: the signed-in accept endpoint is `POST /api/v1/auth/accept-invitation/signed-in` (a path outside `/api/v1/auth/` needs a chosen business, which a person in several businesses has not made yet); sections 6 and 10 below still show the first name.
+## Status: Built and tested, 16-12-2026 (approved by the owner: "Approve, build it"). Committed in `ad1aa19` (16-12-2026). Handoff note: the access-matrix step was already committed and pushed (`af4f90d`, `ad94d10`), so no commit step was needed. Deviation from the plan: the signed-in accept endpoint is `POST /api/v1/auth/accept-invitation/signed-in` (a path outside `/api/v1/auth/` needs a chosen business, which a person in several businesses has not made yet); sections 6 and 10 below still show the first name.
 
 ## 1. Confirmed Understanding
 - Business goal: the Admin of a business invites people, changes their role, disables and re-enables them, and can resend or revoke an invitation. A business always keeps at least one active Admin (doc 10 rules 3, 9, 11; doc 05 `/members`).
@@ -176,7 +176,7 @@ Result of the regression column (added after the build): every test named above 
 - [x] Tests U-1 to U-21, then full `mvn test` (U-22): 157 tests, 0 failures
 - [x] `upcraft-security-review` (section 15)
 - [x] Update doc 05, doc 10, `AGENTS.md`, this plan's results
-- [ ] Commit approval (exact commands shown first)
+- [x] Commit approval (exact commands shown first): committed in `ad1aa19` (16-12-2026)
 
 ## 14. Not verified yet / known limits
 Verified by `mvn test` on a throwaway PostgreSQL 16 container: everything in section 6 (157 tests, 0 failures). Not verified:

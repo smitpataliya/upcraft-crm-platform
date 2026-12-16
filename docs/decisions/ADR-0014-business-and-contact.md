@@ -1,6 +1,6 @@
 # ADR-0014: Business and Contact (CRM organization and its people)
 
-- **Status:** Proposed (16-12-2026). Built on the recommended answers; the owner has not answered the six questions in the plan yet.
+- **Status:** Accepted (17-12-2026). Proposed 16-12-2026 and built on the recommended answers; the owner confirmed all six (C-D1 to C-D6) as recommended on 16-12-2026 and accepted the ADR with "Approve defaults" on 17-12-2026. The wording of C-D1 on the sign-in screen (rename to "Choose a workspace") is a separate frontend item, still waiting for the owner.
 - **Date:** 16-12-2026
 - **Deciders:** Owner, Architect
 

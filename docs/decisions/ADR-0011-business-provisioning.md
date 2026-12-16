@@ -1,6 +1,6 @@
 # ADR-0011: Business provisioning (command entry point, one privileged create function)
 
-- **Status:** Accepted 15-12-2026 (owner approved the plan and this ADR; implemented and tested, security review of the step still to do)
+- **Status:** Accepted 15-12-2026 (owner approved the plan and this ADR; implemented and tested; committed in `b807a51`; security review of the step done 15-12-2026 and its Medium and quick Low findings fixed 16-12-2026, see section 15 of the provisioning plan)
 - **Date:** 15-12-2026
 - **Deciders:** Owner, Architect
 
