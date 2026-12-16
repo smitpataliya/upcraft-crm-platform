@@ -80,6 +80,38 @@ export function DialogContent({
 }
 
 /**
+ * Left-anchored modal panel (navigation drawer) that traps focus, closes on Escape and
+ * returns focus to the control that opened it. Callers supply their own close control.
+ */
+export function DrawerContent({
+  className,
+  overlayClassName,
+  children,
+  ref,
+  ...restProps
+}: ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+  overlayClassName?: string;
+  ref?: Ref<HTMLDivElement>;
+}) {
+  return (
+    <DialogPortal>
+      <DialogOverlay className={overlayClassName} />
+      <DialogPrimitive.Content
+        ref={ref}
+        aria-describedby={undefined}
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-[var(--sidebar-width)] max-w-[85vw] flex-col border-r border-border bg-surface text-foreground shadow-md focus-visible:outline-none',
+          className,
+        )}
+        {...restProps}
+      >
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+}
+
+/**
  * Header layout for a Dialog.
  */
 export function DialogHeader({ className, ...restProps }: HTMLAttributes<HTMLDivElement>) {

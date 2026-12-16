@@ -1,7 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Building2, ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '@/app/ui-store';
 import { ErrorBoundary } from '@/components/kit/ErrorBoundary';
@@ -16,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogClose, DialogTitle, DrawerContent } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUserQuery, useMyAccessQuery, usePagesQuery } from '@/features/access/useAccess';
 import { useAuth } from '@/features/auth/useAuth';
@@ -90,8 +91,22 @@ export function AppShell({ children }: AppShellProps) {
 
   const isMobileSidebarOpen = useUiStore((state) => state.isMobileSidebarOpen);
   const setMobileSidebarOpen = useUiStore((state) => state.setMobileSidebarOpen);
+  const menuOpenerRef = useRef<HTMLButtonElement>(null);
   const [isSwitchingTenant, setIsSwitchingTenant] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+
+  // The drawer is for narrow screens only: close it when the viewport grows to the desktop layout
+  // so a hidden modal never keeps focus trapped.
+  useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileSidebarOpen(false);
+      }
+    };
+    desktopQuery.addEventListener('change', closeOnDesktop);
+    return () => desktopQuery.removeEventListener('change', closeOnDesktop);
+  }, [setMobileSidebarOpen]);
 
   const currentPathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -206,35 +221,34 @@ export function AppShell({ children }: AppShellProps) {
         {sidebarNavigationContent}
       </aside>
 
-      {/* Tablet / mobile slide-over sidebar */}
-      {isMobileSidebarOpen ? (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 bg-foreground/40"
-            onClick={() => setMobileSidebarOpen(false)}
-          />
-          <aside className="relative z-50 flex w-[var(--sidebar-width)] max-w-[85vw] flex-col border-r border-border bg-surface shadow-md">
-            <div className="flex h-[var(--header-height)] items-center justify-between border-b border-border px-4">
-              <span className="font-semibold tracking-tight">{translate('app.name')}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={translate('shell.closeMenu')}
-                onClick={() => setMobileSidebarOpen(false)}
-              >
+      {/* Tablet / mobile slide-over sidebar: a modal dialog (focus trap, Escape, focus return) */}
+      <Dialog open={isMobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+        <DrawerContent
+          className="lg:hidden"
+          overlayClassName="lg:hidden"
+          onCloseAutoFocus={(event) => {
+            // The opener is not a Dialog.Trigger, so Radix would drop focus: return it explicitly.
+            event.preventDefault();
+            menuOpenerRef.current?.focus();
+          }}
+        >
+          <div className="flex h-[var(--header-height)] items-center justify-between border-b border-border px-4">
+            <DialogTitle className="tracking-tight">{translate('app.name')}</DialogTitle>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" aria-label={translate('shell.closeMenu')}>
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
-            </div>
-            {sidebarNavigationContent}
-          </aside>
-        </div>
-      ) : null}
+            </DialogClose>
+          </div>
+          {sidebarNavigationContent}
+        </DrawerContent>
+      </Dialog>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[var(--header-height)] items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Button
+              ref={menuOpenerRef}
               variant="ghost"
               size="icon"
               className="lg:hidden"
