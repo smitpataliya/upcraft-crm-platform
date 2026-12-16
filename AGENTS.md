@@ -2,7 +2,7 @@
 
 A multi-tenant CRM and customer-engagement product that Upcraft sells to buyers, each buyer being a separate business (tenant). Pattern taken from the Market Access reference app: Business → Contacts → Inquiry / Lead / Deal, with follow-ups, communication logs and a history timeline on every record. upcraft.tech inquiries and support requests flow into it. `upcraft-crm-platform` is a placeholder name. It replaces the idea of redesigning `upcraft-agency-os`, which must not be changed.
 
-Status (15-12-2026): design approved (ADR-0001 to ADR-0010 accepted by the owner). The Phase 0 spike passed on Spring Boot 4.0.10 (`docs/plans/14-12-2026 - upcraft-crm-platform_phase0-spike-report.md`). The foundation build is in progress: `backend/` holds the tenancy core, the login (IAM) step (security-reviewed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-login_plan.md`) and the provisioning step (create a business and its Admin by command, accept an invitation; built and tested, security review pending, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-provisioning_plan.md`, ADR-0011); the page-access matrix, the Users screen and the CRM modules are not built. The design is in `docs/`; start with `docs/README.md`. The active plan is `docs/plans/14-12-2026 - upcraft-crm-platform_phase0-foundations_plan.md`.
+Status (15-12-2026): design approved (ADR-0001 to ADR-0010 accepted by the owner). The Phase 0 spike passed on Spring Boot 4.0.10 (`docs/plans/14-12-2026 - upcraft-crm-platform_phase0-spike-report.md`). The foundation build is in progress: `backend/` holds the tenancy core, the login (IAM) step (security-reviewed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-login_plan.md`) and the provisioning step (create a business and its Admin by command, accept an invitation; security-reviewed and committed, `docs/plans/15-12-2026 - upcraft-crm-platform_iam-provisioning_plan.md`, ADR-0011) and the page-access matrix step (roles, per-page read/write, `@RequiresAccess` enforcement, fail-closed start-up check, append-only audit log; built and tested 16-12-2026, security review and commit pending, `docs/plans/16-12-2026 - upcraft-crm-platform_iam-access-matrix_plan.md`, ADR-0012); the Users screen (with the last-admin guard) and the CRM modules are not built. The design is in `docs/`; start with `docs/README.md`. The active plan is `docs/plans/14-12-2026 - upcraft-crm-platform_phase0-foundations_plan.md`.
 
 ---
 
@@ -30,7 +30,7 @@ Status (15-12-2026): design approved (ADR-0001 to ADR-0010 accepted by the owner
 
 ## 3. Build, Run & Test Commands
 
-Run in `backend/`. `mvn compile` and `mvn test` were run on 15-12-2026 (70 tests passed on 16-12-2026).
+Run in `backend/`. `mvn compile` and `mvn test` were run on 16-12-2026 (116 tests passed).
 
 - **Compile**: `mvn compile` (Maven wrapper not generated yet; downloading it needs approval)
 - **Run tests**: `mvn test` (needs Docker Desktop running; starts a throwaway PostgreSQL 16 container, no `CRM_JWT_SECRET` needed)

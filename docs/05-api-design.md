@@ -92,6 +92,8 @@ Server-side behaviour: sanitise text, honeypot field check, CAPTCHA verification
 
 Each endpoint declares its page and level (for example `LEADS` + `WRITE`); a missing right returns `403` with code `ACCESS_DENIED`. The mapping is part of the OpenAPI document (`x-required-access`) and is verified by a generated test over all endpoints (doc 10 section 5).
 
+**As built (ADR-0012, 16-12-2026):** the declaration is `@RequiresAccess(page = PageCode.LEADS, level = AccessLevel.WRITE)` on the controller method. Every endpoint of the application must carry exactly one of `@RequiresAccess`, `@AnyAuthenticated` (any signed-in member, for example `GET /me`, `GET /me/access`) or `@PublicEndpoint` (login, refresh, logout, accept invitation); the application refuses to start otherwise. The `x-required-access` OpenAPI field is not generated yet. Role and page endpoints need the admin-only page ROLES_AND_ACCESS, so only the Admin role can call them. Error codes added: 400 `PAGE_NOT_GRANTABLE`, `INVALID_ACCESS_MATRIX`; 409 `ROLE_NAME_TAKEN`, `ROLE_IN_USE`, `ROLE_VERSION_CONFLICT`, `SYSTEM_ROLE_READ_ONLY`, `ROLE_LIMIT_REACHED`; 404 `RESOURCE_NOT_FOUND`. Editing a role or its matrix sends the role's `version`; a stale version is 409.
+
 ### Other public endpoints (phase 2)
 
 `POST /public/v1/leads`, `POST /public/v1/contacts` (upsert by email), webhook subscriptions (`inquiry.created`, `lead.converted`, `deal.won`, …) signed with HMAC-SHA256 (`X-Signature`, timestamp, replay window).

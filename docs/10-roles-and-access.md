@@ -50,13 +50,13 @@ Parked pages (Campaigns, Mail approvals, Planner, Reports) have **no rows**. Whe
 | 1 | **Admin is created with the business.** Provisioning creates the tenant, seeds masters/pipelines/templates, creates the system role **ADMIN** and an invited user holding it, with the buyer's email. The buyer sets a password from the invitation link. |
 | 2 | ADMIN has Read + Write on every page, including pages added in future. Its matrix cannot be edited or deleted. |
 | 3 | A business must always keep **at least one active Admin**: demoting, disabling or deleting the last Admin is refused. |
-| 4 | Only Admin (or a role the Admin gave Write on *Roles and access*) can create roles and edit matrices. Pages flagged `admin_only` (Roles and access, Users, API keys) can never be granted to others in the first release. |
+| 4 | Only the system **ADMIN** role can create roles and edit matrices. Pages flagged `admin_only` (Roles and access, Users, API keys) can never be granted to others in the first release. *(Decided 16-12-2026: the earlier wording that let a role with Write on Roles and access edit matrices contradicted this and would let a role grant itself every right.)* |
 | 5 | **Write implies Read.** Write covers create, edit, status change, convert, assign, complete and **soft delete** (recoverable by Admin). Permanent deletion and data erasure are Admin-only actions, not matrix cells. |
 | 6 | **Read without Write**: the page and its data are visible; every create/edit/delete control is hidden and the API answers 403. |
 | 7 | **No Read**: the page is absent from the menu, its URL shows "no access", and the API answers 403. |
 | 8 | Roles can be created from a blank matrix or **cloned** from another role. One-click starters **Manager** and **User** are offered at onboarding with sensible defaults; they are ordinary editable roles, not hidden system roles. |
 | 9 | A role in use cannot be deleted until its users are moved to another role. |
-| 10 | Changing a matrix takes effect on the user's **next request** (cache keyed by `role.access_version`; no matrix is stored in tokens). |
+| 10 | Changing a matrix takes effect **within 15 seconds** (at once on the server that saved it), the same short cache as the session check; the matrix is cached by `role.access_version` and is never stored in tokens. *(Decided 16-12-2026; replaces "next request", which costs an extra query on every request.)* |
 | 11 | Every change to roles, matrices, memberships and invitations is written to the audit log. |
 | 12 | Users can belong to several businesses with a different role in each; the active business is chosen at login or by "Switch business". |
 
