@@ -2,6 +2,9 @@ import { createRootRoute, createRoute, createRouter } from '@tanstack/react-rout
 import { ForbiddenPage } from '@/app/ForbiddenPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import {
+  BusinessDetailRouteComponent,
+  BusinessesRouteComponent,
+  ContactsRouteComponent,
   DashboardRouteComponent,
   LoginRouteComponent,
   ProtectedShellLayout,
@@ -79,6 +82,24 @@ const roleDetailRoute = createRoute({
   component: RoleDetailRouteComponent,
 });
 
+const businessesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/businesses',
+  component: BusinessesRouteComponent,
+});
+
+const businessDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/businesses/$businessId',
+  component: BusinessDetailRouteComponent,
+});
+
+const contactsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/contacts',
+  component: ContactsRouteComponent,
+});
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/forbidden',
@@ -92,6 +113,9 @@ const routeTree = rootRoute.addChildren([
   joinRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    businessesRoute,
+    businessDetailRoute,
+    contactsRoute,
     usersRoute,
     rolesRoute,
     roleDetailRoute,

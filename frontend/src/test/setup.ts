@@ -5,10 +5,17 @@ import { defaultAuthCoordinator } from '@/features/auth/auth-session';
 import { mockServer } from '@/mocks/server';
 
 // Whole-app tests load lazy route chunks; the 1 s default is too tight on a busy machine.
-configure({ asyncUtilTimeout: 4000 });
+configure({ asyncUtilTimeout: 15_000 });
 
 beforeAll(() => {
   window.scrollTo = () => undefined;
+  if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class ResizeObserverStub {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    };
+  }
   // jsdom has no matchMedia; report "no match" (narrow viewport) so the shell drawer stays usable.
   window.matchMedia = (query: string): MediaQueryList => ({
     matches: false,

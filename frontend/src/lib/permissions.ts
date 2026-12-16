@@ -1,15 +1,15 @@
-import { LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
+import { Building2, Contact, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /**
  * Page codes currently implemented in the frontend application.
  */
-export type BuiltPageCode = 'DASHBOARD' | 'USERS' | 'ROLES_AND_ACCESS';
+export type BuiltPageCode = 'DASHBOARD' | 'BUSINESSES' | 'CONTACTS' | 'USERS' | 'ROLES_AND_ACCESS';
 
 /**
  * Navigation route paths for built screens.
  */
-export type BuiltPagePath = '/' | '/users' | '/roles';
+export type BuiltPagePath = '/' | '/businesses' | '/contacts' | '/users' | '/roles';
 
 /**
  * Definition of a built screen in the frontend feature registry.
@@ -31,6 +31,18 @@ export const BUILT_FEATURE_REGISTRY: Readonly<Record<BuiltPageCode, BuiltFeature
     to: '/',
     labelKey: 'shell.pages.DASHBOARD',
     icon: LayoutDashboard,
+  },
+  BUSINESSES: {
+    pageCode: 'BUSINESSES',
+    to: '/businesses',
+    labelKey: 'shell.pages.BUSINESSES',
+    icon: Building2,
+  },
+  CONTACTS: {
+    pageCode: 'CONTACTS',
+    to: '/contacts',
+    labelKey: 'shell.pages.CONTACTS',
+    icon: Contact,
   },
   USERS: {
     pageCode: 'USERS',

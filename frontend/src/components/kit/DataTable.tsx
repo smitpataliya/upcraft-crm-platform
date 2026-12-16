@@ -54,6 +54,7 @@ export interface DataTableProps<TData extends RowData> {
   manualSorting?: boolean;
   manualPagination?: boolean;
   pageCount?: number;
+  totalCount?: number;
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
   pagination?: PaginationState;
@@ -87,6 +88,7 @@ export function DataTable<TData extends RowData>({
   manualSorting = false,
   manualPagination = false,
   pageCount,
+  totalCount,
   sorting: controlledSorting,
   onSortingChange,
   pagination: controlledPagination,
@@ -109,14 +111,14 @@ export function DataTable<TData extends RowData>({
   }, [searchValue]);
 
   useEffect(() => {
-    if (!onSearchChange) {
+    if (!onSearchChange || internalSearch === (searchValue ?? '')) {
       return;
     }
     const timerHandle = setTimeout(() => {
       onSearchChange(internalSearch);
     }, SERVER_SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timerHandle);
-  }, [internalSearch, onSearchChange]);
+  }, [internalSearch, searchValue, onSearchChange]);
 
   const activeSorting = controlledSorting ?? internalSorting;
   const activePagination = controlledPagination ?? internalPagination;
@@ -340,7 +342,9 @@ export function DataTable<TData extends RowData>({
         <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>
             {translate('common.rowsCount', {
-              count: manualPagination ? data.length : table.getFilteredRowModel().rows.length,
+              count: manualPagination
+                ? (totalCount ?? data.length)
+                : table.getFilteredRowModel().rows.length,
             })}
           </span>
           <div className="flex items-center gap-2">

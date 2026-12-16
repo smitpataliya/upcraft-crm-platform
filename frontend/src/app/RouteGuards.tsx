@@ -28,6 +28,24 @@ const LazyRoleDetailPage = lazy(() =>
   })),
 );
 
+const LazyBusinessesPage = lazy(() =>
+  import('@/features/businesses/BusinessesPage').then((module) => ({
+    default: module.BusinessesPage,
+  })),
+);
+
+const LazyBusinessDetailPage = lazy(() =>
+  import('@/features/businesses/BusinessDetailPage').then((module) => ({
+    default: module.BusinessDetailPage,
+  })),
+);
+
+const LazyContactsPage = lazy(() =>
+  import('@/features/contacts/ContactsPage').then((module) => ({
+    default: module.ContactsPage,
+  })),
+);
+
 /**
  * Root layout wrapping all routes in an ErrorBoundary.
  */
@@ -173,6 +191,45 @@ export function RoleDetailRouteComponent() {
     <RequireAccess pageCode="ROLES_AND_ACCESS">
       <Suspense fallback={<RouteChunkFallback />}>
         <LazyRoleDetailPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Businesses list route wrapper.
+ */
+export function BusinessesRouteComponent() {
+  return (
+    <RequireAccess pageCode="BUSINESSES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyBusinessesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Business detail route wrapper.
+ */
+export function BusinessDetailRouteComponent() {
+  return (
+    <RequireAccess pageCode="BUSINESSES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyBusinessDetailPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Contacts list route wrapper.
+ */
+export function ContactsRouteComponent() {
+  return (
+    <RequireAccess pageCode="CONTACTS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyContactsPage />
       </Suspense>
     </RequireAccess>
   );
