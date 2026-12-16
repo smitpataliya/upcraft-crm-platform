@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { fillSecret, gotoSecretLink } from './support';
 
 /**
@@ -33,17 +33,22 @@ async function signIn(page: Page, email: string, password: string): Promise<void
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-async function chooseBusinessIfAsked(page: Page): Promise<void> {
+async function chooseBusinessIfAsked(
+  page: Page,
+  landing: 'dashboard' | 'any' = 'dashboard',
+): Promise<void> {
   const dashboard = page.getByRole('heading', { name: 'Dashboard' });
   const chooser = page.getByRole('heading', { name: 'Choose a business' });
-  await expect(dashboard.or(chooser)).toBeVisible();
+  // A member whose role has no page access lands on "Access restricted" (a new role starts empty).
+  const restricted = page.getByRole('heading', { name: 'Access restricted' });
+  await expect(dashboard.or(chooser).or(landing === 'any' ? restricted : dashboard)).toBeVisible();
   if (await chooser.isVisible()) {
     const option = BUSINESS_NAME
       ? page.getByRole('button', { name: new RegExp(BUSINESS_NAME) })
       : page.getByRole('list').getByRole('button').first();
     await option.click();
   }
-  await expect(dashboard).toBeVisible();
+  await expect(landing === 'any' ? dashboard.or(restricted) : dashboard).toBeVisible();
 }
 
 async function signOut(page: Page): Promise<void> {
@@ -57,6 +62,23 @@ async function openFromMenu(page: Page, name: string): Promise<void> {
     .getByRole('navigation', { name: 'Primary navigation' })
     .getByRole('link', { name, exact: true })
     .click();
+}
+
+/**
+ * The role ids a test may pick. The Admin role is left out on purpose: making the test member an
+ * Admin would give the business a second Admin and hide the last-Admin lock for later steps.
+ * The business needs at least two other roles (create "Manager" and "User" first, see README).
+ */
+async function nonAdminRoleValues(select: Locator): Promise<string[]> {
+  const options = await select.locator('option').evaluateAll((all) =>
+    all.map((option) => ({
+      value: (option as HTMLOptionElement).value,
+      label: (option.textContent ?? '').trim(),
+    })),
+  );
+  return options
+    .filter((option) => option.value && !/^admin$/i.test(option.label))
+    .map((option) => option.value);
 }
 
 function memberRow(page: Page, email: string) {
@@ -101,11 +123,7 @@ test.describe('Admin session', () => {
     await dialog.getByLabel(/Email address/).fill(invitedEmail);
     await dialog.getByLabel(/Full name/).fill('Smoke Test Person');
     const roleSelect = dialog.getByLabel(/Role/);
-    const roleValues = await roleSelect
-      .locator('option')
-      .evaluateAll((options) =>
-        options.map((option) => (option as HTMLOptionElement).value).filter(Boolean),
-      );
+    const roleValues = await nonAdminRoleValues(roleSelect);
     expect(roleValues.length).toBeGreaterThan(1);
     await roleSelect.selectOption(roleValues[roleValues.length - 1]!);
     await dialog.getByRole('button', { name: 'Send invitation' }).click();
@@ -137,7 +155,11 @@ test.describe('Admin session', () => {
       .getByRole('button', { name: 'Revoke invitation' })
       .click();
     await expect(adminPage.getByText('Invitation revoked.')).toBeVisible();
-    await expect(memberRow(adminPage, invitedEmail)).toHaveCount(0);
+    // The backend keeps a revoked, never-accepted member as Disabled (ADR-0013); the person can be
+    // invited again with Resend but cannot be enabled.
+    await expect(row).toContainText('Disabled');
+    await expect(row.getByRole('button', { name: /^Resend invitation/ })).toBeVisible();
+    await expect(row.getByRole('button', { name: /^Enable member/ })).toHaveCount(0);
   });
 
   test('shows the Roles and access screen and a role matrix', async () => {
@@ -172,16 +194,14 @@ test.describe('Admin session', () => {
       expect(memberPage.url().includes('token')).toBe(false);
 
       await signIn(memberPage, MEMBER_EMAIL, memberPassword);
-      await chooseBusinessIfAsked(memberPage);
+      await chooseBusinessIfAsked(memberPage, 'any');
 
       await openFromMenu(adminPage, 'Users');
       const row = memberRow(adminPage, MEMBER_EMAIL);
       await expect(row).toContainText('Active');
 
       const roleChange = row.getByRole('combobox');
-      const options = await roleChange
-        .locator('option')
-        .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
+      const options = await nonAdminRoleValues(roleChange);
       const currentRole = await roleChange.inputValue();
       await roleChange.selectOption(options.find((value) => value !== currentRole)!);
       await expect(adminPage.getByText('Member role updated.')).toBeVisible();

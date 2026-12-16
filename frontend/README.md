@@ -78,9 +78,11 @@ Targets: keyboard-only use of every screen, dialogs that trap and return focus, 
 
 ## Smoke test (owner-run, real backend)
 
-This is the only check that uses the real backend. It has **not been run** against it yet; it was run only against a throwaway fake of the API to check the script itself.
+This is the only check that uses the real backend. It was run once against the real backend on 16-12-2026 by Claude (6 of 6 steps, see "What the real run showed" below), on a local PostgreSQL 16 instead of Docker and with a local mail catcher. **The owner should still run it on the owner's own set-up** (Docker database, real mail settings).
 
 What it does: signs in as the Admin, chooses the business, checks no token is in browser storage, reloads, invites a person, changes their role, resends and revokes the invitation, opens Roles and access and a matrix, and signs out. If you give it an invitation link it also accepts that invitation, signs the new member in, then as Admin changes the member's role, disables them (and checks they cannot sign in), enables them again.
+
+Before the first run, sign in as the Admin and create at least two roles besides Admin (for example Manager and User) on the Roles and access screen; the test needs two non-Admin roles to change between. A new role starts with no page access, so a member in it lands on "Access restricted" after signing in; the test expects that.
 
 ### 1. Start the backend
 
@@ -129,6 +131,13 @@ SMOKE_MEMBER_EMAIL=the.invited@address npm run smoke
 Without them that one test is reported as skipped, which is expected, not a pass.
 
 Traces, videos and screenshots are switched off because they would record the typed passwords. If a step fails, the console message names the step and the element it was waiting for.
+
+### What the real run showed (16-12-2026)
+
+- Passed: sign in, no token in storage, reload keeps the session (the refresh cookie works through the dev proxy), invite, role change, resend, revoke, Roles and access matrix, accept invitation, member sign-in, role change, disable (a disabled member cannot sign in), enable, sign out. Also checked by hand: wrong password and unknown email show the same message; disabling the last active Admin through the API answers 409 `LAST_ADMIN_REQUIRED`.
+- Found and fixed: revoking an invitation does **not** remove the member; the backend turns them into Disabled (ADR-0013). The mock and the smoke spec assumed the row disappears. Now both expect a Disabled row with Resend offered and no Enable.
+- Found and fixed in the spec: the role change picked the Admin role, which made the test member a second Admin and hid the last-Admin lock; the spec now skips Admin.
+- Not covered: the join page (existing account accepting an invitation in a second business), choosing between several businesses, throttling (429), an expired access token during real use.
 
 ## Known limits
 

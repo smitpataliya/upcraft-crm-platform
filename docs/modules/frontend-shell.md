@@ -54,7 +54,8 @@ typecheck, lint (zero warnings), format check, `api:check` and build pass; 157 t
 
 ## Not done / not verified
 
-- **The smoke test has not been run against the real backend (F-14, the owner's gate).** The spec was only run against a throwaway fake of the API (6 of 6 steps, accept step with a fake link). The accept step needs a real invitation link: the API never returns one and email is off by default.
+- **The smoke test (F-14) passed 6 of 6 against the real backend on 16-12-2026, run by Claude on a local PostgreSQL and a local mail catcher; the owner's run on the Docker database and real mail settings is still to do.** Not covered: join, several businesses, 429, expired token. The accept step needs a real invitation link: the API never returns one, it is emailed.
+- Backend finding from that run (not changed): the provisioning command prints the link but the process does not exit.
 - Not checked: screen readers, Firefox, Safari, 400% zoom. Colour contrast was checked in Chromium only.
 - Known limits (all in the README): English only; validation messages in `auth-schemas.ts` are plain English strings, not in `en.json`; the Roles screen does not list members of a role; `style-src` keeps `'unsafe-inline'` (narrowing was tried and breaks injected style elements); one harmless blocked `eval` probe in the console; plain http on a LAN address works but has no cross-tab refresh lock.
 - Any refresh failure signs the tab out, even a transient network error. Deliberate for now; a softer rule is the owner's design choice.

@@ -16,4 +16,4 @@ Date: 16-12-2026. Plan: `docs/plans/16-12-2026 - upcraft-crm-platform_frontend-s
 
 Result: 157 tests in 30 files pass; typecheck, lint, format check, `api:check` and build pass; 9 review findings fixed (3 important, 6 lower; one examined and kept).
 
-Not verified: the smoke test against the real backend (owner's gate F-14); screen reader, Firefox, Safari and 400% zoom. See `docs/handoffs/16-12-2026 - upcraft-crm-platform_frontend-shell_handoff.md`.
+Smoke test F-14: 6 of 6 against the real backend (Claude's local PostgreSQL and mail catcher); owner's run on the Docker set-up still to do. Not verified: screen reader, Firefox, Safari and 400% zoom. See `docs/handoffs/16-12-2026 - upcraft-crm-platform_frontend-shell_handoff.md`.

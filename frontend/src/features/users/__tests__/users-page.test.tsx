@@ -107,7 +107,11 @@ function useStatefulMembers() {
     }),
     http.delete('/api/v1/members/:id/invitation', ({ request, params }) => {
       requests.push({ method: 'DELETE', url: new URL(request.url).pathname, body: null });
-      members = members.filter((member) => member.id !== params.id);
+      // The real backend keeps the row: a revoked invitation turns the member DISABLED
+      // (ADR-0013, U-10). Found by the first run against the real backend, 16-12-2026.
+      members = members.map((member) =>
+        member.id === params.id ? { ...member, status: 'DISABLED' as const } : member,
+      );
       return new HttpResponse(null, { status: 204 });
     }),
   );
@@ -370,7 +374,7 @@ describe('Users screen (F-11)', () => {
     expect(await screen.findByText(/Wait 2 minutes before resending/)).toBeInTheDocument();
   });
 
-  it('asks before revoking an invitation, then revokes it and removes the row', async () => {
+  it('asks before revoking an invitation, then shows the member as Disabled with Resend offered and no Enable', async () => {
     signIn();
     useStatefulMembers();
     const user = userEvent.setup();
@@ -387,7 +391,17 @@ describe('Users screen (F-11)', () => {
       method: 'DELETE',
       url: `/api/v1/members/${INVITED_ID}/invitation`,
     });
-    await waitFor(() => expect(screen.queryByText('newcomer@acme.test')).not.toBeInTheDocument());
+    await waitFor(() => expect(rowFor('newcomer@acme.test')).toHaveTextContent('Disabled'));
+    const row = rowFor('newcomer@acme.test');
+    expect(
+      within(row).getByRole('button', { name: 'Resend invitation: newcomer@acme.test' }),
+    ).toBeInTheDocument();
+    expect(
+      within(row).queryByRole('button', { name: 'Enable member: newcomer@acme.test' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(row).queryByRole('button', { name: 'Revoke invitation: newcomer@acme.test' }),
+    ).not.toBeInTheDocument();
   });
 
   it('locks the only active Admin, and unlocks it when a second active Admin exists', async () => {

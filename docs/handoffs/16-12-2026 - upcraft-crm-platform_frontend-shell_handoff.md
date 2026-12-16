@@ -6,7 +6,11 @@ Branch `feat/development` (pushed, last commit `bca6904`). Module page: `docs/mo
 
 S0 to S7 are built, tested and pushed. S8 is done except the owner's smoke test: the code review and the security review were run and every finding fixed, and the final docs are written. `backend/` was not changed by this work.
 
-## What the owner has to do (the F-14 gate)
+## Smoke test result (16-12-2026, run by Claude)
+
+Run once against the real backend: 6 of 6 steps pass (sign in, reload, invite / role change / resend / revoke, Roles matrix, accept / member sign-in / role change / disable / enable, sign out). Set-up was not the owner's: the backend jar on a local PostgreSQL 16.15 (the container has no Docker) and a local mail catcher with STARTTLS and login switched off by environment overrides, so the Docker init script, the real SMTP settings and the TLS mail path are still unproven. Findings: revoke leaves the member Disabled (frontend mock, test and spec corrected); the smoke spec made the test member a second Admin (fixed); **the provisioning command prints its link but the process does not exit** (a non-daemon thread `pool-2-thread-1` keeps the JVM alive; backend, not changed here, suggested as a separate task). Details: `frontend/README.md`, "What the real run showed".
+
+## What the owner has to do (the F-14 gate, on the owner's own set-up)
 
 1. Start the database and the backend as in `AGENTS.md` section 3 (`docker compose up -d` needs the owner's approval each time and has never been run; the init script `docker/postgres/init/01-roles-and-database.sh` is unverified).
 2. Set `CRM_INVITATION_ACCEPT_URL=http://localhost:5173/accept-invitation` and `CRM_INVITATION_JOIN_URL=http://localhost:5173/join` in the git-ignored `.env`.
@@ -14,7 +18,7 @@ S0 to S7 are built, tested and pushed. S8 is done except the owner's smoke test:
 4. In `frontend/`, set `SMOKE_ADMIN_EMAIL` and `SMOKE_ADMIN_PASSWORD` in the shell (optional: `SMOKE_BUSINESS_NAME`; for the accept step also `SMOKE_ACCEPT_LINK` and `SMOKE_MEMBER_EMAIL` from a fresh invitation created for a new person) and run `npm run smoke`. Full steps: `frontend/README.md`, "Smoke test".
 5. Tell Claude the result, or paste the failure output (passwords and the link are masked in it). Record it in F-14 of the plan and tick the S8 box.
 
-Nothing in the tests proves the real backend and the frontend agree on edge behaviour (cookie, 429 `Retry-After`, last-Admin guard); this run is the check.
+Not covered by any run so far: the join page (existing account), several businesses, 429 `Retry-After`, an expired access token in real use. Before the run, create two roles besides Admin (the test needs them; see the README).
 
 ## Decisions waiting for the owner
 

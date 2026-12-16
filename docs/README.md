@@ -47,7 +47,7 @@ A new, multi-tenant, sellable CRM and customer-engagement platform, replacing th
 
 ## Not done / not verified
 
-- Documents 01 to 10 are design documents written before the build; where a built module differs, the module page and the plan say so. **The Support page is not live and no ticket exists yet**; nothing in upcraft.tech or any other project was changed. The frontend smoke test has not been run against the real backend.
+- Documents 01 to 10 are design documents written before the build; where a built module differs, the module page and the plan say so. **The Support page is not live and no ticket exists yet**; nothing in upcraft.tech or any other project was changed. The frontend smoke test passed once against the real backend (16-12-2026, Claude's local set-up); the owner's run on the Docker database is still to do.
 - Market Access backend behaviour is inferred from the UI only; the Dashboard, Reports, Support Tickets, Archived Deals and campaign wizard were not opened.
 - Version numbers (Spring Boot, PostgreSQL, libraries) must be re-checked when the project is scaffolded.
 - Project folder scaffolding required by the workspace rules (`AGENTS.md`, `.agents/`, etc.) has not been created yet; run the `project-setup` skill once you approve this plan.
