@@ -197,6 +197,22 @@
     "revokeConfirmTitle": "Revoke invitation for {{email}}?",
     "revokeConfirmDescription": "Their pending invitation link will stop working immediately.",
     "revokeConfirmButton": "Revoke invitation",
+    "roleSelectLabel": "Role for {{email}}",
+    "chooseRole": "Choose a role",
+    "emailLabel": "Email address",
+    "statusFilterLabel": "Filter by status",
+    "lastAdminHint": "The only active Admin. Make someone else an Admin first.",
+    "rolesLoadFailed": "Roles could not be loaded, so inviting people and changing roles is unavailable until they load.",
+    "rowActionLabel": "{{action}}: {{email}}",
+    "emailNotSentNotice": "Invitation for {{email}} was created.",
+    "validation": {
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailTooLong": "Email must be 254 characters or fewer.",
+      "nameRequired": "Enter the person's full name.",
+      "nameTooLong": "Name must be 150 characters or fewer.",
+      "roleRequired": "Choose a role."
+    },
     "emptyTitle": "No team members match",
     "emptyDescription": "Invite a colleague or clear the active search and status filters."
   },

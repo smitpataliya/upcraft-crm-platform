@@ -10,9 +10,9 @@ import { SelectBusinessPage } from '@/features/auth/pages/SelectBusinessPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { isSafeInternalRedirectPath } from '@/lib/utils';
 
-const LazyUsersPlaceholder = lazy(() =>
-  import('@/features/users/UsersPagePlaceholder').then((module) => ({
-    default: module.UsersPagePlaceholder,
+const LazyUsersPage = lazy(() =>
+  import('@/features/users/UsersPage').then((module) => ({
+    default: module.UsersPage,
   })),
 );
 
@@ -140,7 +140,7 @@ export function UsersRouteComponent() {
   return (
     <RequireAccess pageCode="USERS">
       <Suspense fallback={<RouteChunkFallback />}>
-        <LazyUsersPlaceholder />
+        <LazyUsersPage />
       </Suspense>
     </RequireAccess>
   );

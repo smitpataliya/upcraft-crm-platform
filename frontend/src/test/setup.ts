@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { defaultAuthCoordinator } from '@/features/auth/auth-session';
 import { mockServer } from '@/mocks/server';
+
+// Whole-app tests load lazy route chunks; the 1 s default is too tight on a busy machine.
+configure({ asyncUtilTimeout: 4000 });
 
 beforeAll(() => {
   window.scrollTo = () => undefined;
