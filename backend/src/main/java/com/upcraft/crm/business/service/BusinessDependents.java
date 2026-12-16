@@ -2,11 +2,14 @@ package com.upcraft.crm.business.service;
 
 import java.util.UUID;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * What depends on a business, answered by the modules that own those records. It lets the business module refuse a
  * delete and show counts without depending on the contact module (which already depends on this one). Implemented by
  * the contact module now; leads and deals add their own later.
  */
+@NamedInterface("api")
 public interface BusinessDependents {
 
     /**

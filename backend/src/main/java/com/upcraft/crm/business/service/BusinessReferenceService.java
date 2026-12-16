@@ -4,11 +4,14 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * What other modules (contacts now; leads, deals and tickets later) may ask about a business without knowing how it
  * is stored. Every method must run inside a transaction of the current workspace, so a business of another
  * workspace is never found.
  */
+@NamedInterface("api")
 public interface BusinessReferenceService {
 
     /**
@@ -44,6 +47,7 @@ public interface BusinessReferenceService {
      * @param id the business id
      * @param name the business name
      */
+    @NamedInterface("api")
     record BusinessReference(UUID id, String name) {
     }
 }

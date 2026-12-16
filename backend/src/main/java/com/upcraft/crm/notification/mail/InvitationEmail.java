@@ -2,6 +2,8 @@ package com.upcraft.crm.notification.mail;
 
 import java.time.Instant;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * Everything one invitation email needs. The link holds the secret token, so this record hides it from its text
  * form and must never be logged.
@@ -13,6 +15,7 @@ import java.time.Instant;
  * @param existingAccount true when the invitee already has an account and signs in to accept; false when they
  *         set a first password
  */
+@NamedInterface("api")
 public record InvitationEmail(String toAddress, String businessName, String link, Instant expiresAt,
         boolean existingAccount) {
 

@@ -1,9 +1,12 @@
 package com.upcraft.crm.audit.enums;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * What happened, as stored in {@code audit_log.action}. The constant's name is the stored value, so a
  * recorded history never changes meaning when code is renamed: add constants, never rename them.
  */
+@NamedInterface("api")
 public enum AuditAction {
     BUSINESS_PROVISIONED,
     INVITATION_RENEWED,
