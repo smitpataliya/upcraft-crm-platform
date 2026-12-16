@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
  * Registers the settings of the provisioning step (invitation link and the command's inputs).
  */
 @Configuration
-@EnableConfigurationProperties({CrmInvitationProperties.class, ProvisioningProperties.class})
+@EnableConfigurationProperties({CrmInvitationProperties.class, ProvisioningProperties.class,
+        CrmMemberProperties.class})
 public class ProvisioningConfig {
 }

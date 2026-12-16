@@ -94,6 +94,11 @@
             <artifactId>bcprov-jdk18on</artifactId>
             <version>${bouncycastle.version}</version>
         </dependency>
+        <!-- Invitation email (owner approval 16-12-2026, ADR-0013); version managed by the Spring Boot BOM. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
         <!-- Approved standard libraries (build-resilience rule). -->
         <dependency>
             <groupId>org.mapstruct</groupId>

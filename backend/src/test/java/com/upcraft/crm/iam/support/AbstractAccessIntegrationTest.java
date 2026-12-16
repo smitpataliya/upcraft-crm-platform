@@ -6,6 +6,8 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -23,6 +25,17 @@ public abstract class AbstractAccessIntegrationTest extends AbstractTenancyInteg
 
     // A new test class instance is created per test method, so every test gets its own address.
     private final String clientAddress = randomAddress();
+
+    /**
+     * Gives the invitation links an address, so the member tests can read the token from the recorded emails.
+     *
+     * @param dynamicPropertyRegistry registry that receives the settings
+     */
+    @DynamicPropertySource
+    static void registerInvitationLinkProperties(DynamicPropertyRegistry dynamicPropertyRegistry) {
+        dynamicPropertyRegistry.add("crm.invitation.accept-url", () -> "https://crm.example.test/accept");
+        dynamicPropertyRegistry.add("crm.members.join-url", () -> "https://crm.example.test/join");
+    }
 
     /**
      * Creates a business with one active Admin account and returns the business id.

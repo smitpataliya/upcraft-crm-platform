@@ -85,6 +85,18 @@ public class SessionValidityCache {
     }
 
     /**
+     * Forgets every remembered session of one business, called when a member of that business is disabled or
+     * changes role on this server. The next request of each session is checked against the database again.
+     *
+     * @param tenantId the business whose remembered sessions are dropped
+     */
+    public void forgetBusiness(UUID tenantId) {
+        synchronized (cacheLock) {
+            validSessions.values().removeIf(cachedSession -> Objects.equals(cachedSession.tenantId(), tenantId));
+        }
+    }
+
+    /**
      * One remembered answer.
      *
      * @param tenantId the business the answer was for

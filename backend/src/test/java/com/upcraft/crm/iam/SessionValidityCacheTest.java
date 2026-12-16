@@ -66,6 +66,21 @@ class SessionValidityCacheTest {
         assertThat(sessionValidityCache.isKnownValid(sessionId, tenantId)).isFalse();
     }
 
+    // Users step, review finding 2: disabling or re-roling a member drops every remembered session of that business only.
+    @Test
+    void forgetBusiness_whenMemberChanged_removesOnlyThatBusinesssSessions() {
+        SessionValidityCache sessionValidityCache = buildCache(TTL);
+        UUID otherSessionId = UUID.randomUUID();
+        UUID otherTenantId = UUID.randomUUID();
+        sessionValidityCache.remember(sessionId, tenantId);
+        sessionValidityCache.remember(otherSessionId, otherTenantId);
+
+        sessionValidityCache.forgetBusiness(tenantId);
+
+        assertThat(sessionValidityCache.isKnownValid(sessionId, tenantId)).isFalse();
+        assertThat(sessionValidityCache.isKnownValid(otherSessionId, otherTenantId)).isTrue();
+    }
+
     // With a lifetime of zero nothing is ever remembered.
     @Test
     void remember_whenLifetimeIsZero_remembersNothing() {

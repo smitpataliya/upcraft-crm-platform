@@ -56,4 +56,30 @@ public interface InvitationRepository extends JpaRepository<InvitationEntity, UU
             + "where invitation.id = :invitationId and invitation.acceptedAt is null "
             + "and invitation.revokedAt is null and invitation.expiresAt > :now")
     int markAccepted(@Param("invitationId") UUID invitationId, @Param("now") Instant now);
+
+    /**
+     * Counts the invitations the current business created since a point in time (the daily invitation limit).
+     *
+     * @param since the start of the window
+     * @return how many invitations were created in it
+     */
+    long countByCreatedAtAfter(Instant since);
+
+    /**
+     * Tells whether any invitation of the membership was accepted, i.e. the person once joined.
+     *
+     * @param membershipId the membership
+     * @return true when an accepted invitation exists
+     */
+    boolean existsByMembershipIdAndAcceptedAtIsNotNull(UUID membershipId);
+
+    /**
+     * Finds when the newest invitation of a membership was created (the resend cooldown).
+     *
+     * @param membershipId the membership
+     * @return the time, or empty when the membership has no invitation
+     */
+    @Query("select max(invitation.createdAt) from InvitationEntity invitation "
+            + "where invitation.membershipId = :membershipId")
+    Optional<Instant> findLatestCreatedAt(@Param("membershipId") UUID membershipId);
 }

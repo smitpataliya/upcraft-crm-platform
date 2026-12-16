@@ -35,7 +35,7 @@ public class TenantMembershipEntity extends AuditableEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "role_id", nullable = false, updatable = false)
+    @Column(name = "role_id", nullable = false)
     private UUID roleId;
 
     @Enumerated(EnumType.STRING)

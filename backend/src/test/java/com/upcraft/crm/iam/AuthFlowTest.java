@@ -296,7 +296,10 @@ class AuthFlowTest extends AbstractTenancyIntegrationTest {
     void accessToken_afterMembershipRemoved_isRefused() throws Exception {
         String email = uniqueEmail();
         UUID userId = createUserFixture(email, PASSWORD);
-        createMembershipFixture(createTenantFixture("Removed Co"), userId);
+        UUID removedTenantId = createTenantFixture("Removed Co");
+        createMembershipFixture(removedTenantId, userId);
+        // A business must keep one active Admin (V6 trigger), so another Admin stays when this member is removed.
+        createMembershipFixture(removedTenantId, createUserFixture(uniqueEmail(), PASSWORD));
         MvcResult loginResult = mockMvc.perform(loginRequest(email, PASSWORD)).andReturn();
         mockMvc.perform(get("/api/v1/test-probe/visible-tenants").header(HttpHeaders.AUTHORIZATION, bearer(loginResult)))
                 .andExpect(status().isOk());

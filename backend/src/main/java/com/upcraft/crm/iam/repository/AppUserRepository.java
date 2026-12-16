@@ -104,4 +104,19 @@ public interface AppUserRepository extends JpaRepository<AppUserEntity, UUID> {
     int activateInvitedAccount(@Param("userId") UUID userId, @Param("passwordHash") String passwordHash,
             @Param("invitedStatus") AccountStatus invitedStatus, @Param("activeStatus") AccountStatus activeStatus,
             @Param("now") Instant now);
+
+    /**
+     * Creates the password-less INVITED account of a new member, or finds the existing account of that email, through
+     * the database function (the runtime role has no INSERT on this table). The function refuses to run unless a
+     * business is bound to the transaction, and never changes an existing account.
+     *
+     * @param userId the id to give a new account
+     * @param email the member's email (the function lower-cases it)
+     * @param fullName the name to give a new account; ignored when the email already has an account
+     * @return the account id, whether it was created, and its status
+     */
+    @Query(value = "select user_id as \"userId\", was_created as \"wasCreated\", account_status as \"accountStatus\" "
+            + "from create_invited_account(:userId, :email, :fullName)", nativeQuery = true)
+    InvitedAccountProjection createInvitedAccount(@Param("userId") UUID userId, @Param("email") String email,
+            @Param("fullName") String fullName);
 }

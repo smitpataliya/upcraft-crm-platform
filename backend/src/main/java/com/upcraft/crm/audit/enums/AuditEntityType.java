@@ -6,5 +6,6 @@ package com.upcraft.crm.audit.enums;
 public enum AuditEntityType {
     TENANT,
     INVITATION,
-    ROLE
+    ROLE,
+    MEMBERSHIP
 }

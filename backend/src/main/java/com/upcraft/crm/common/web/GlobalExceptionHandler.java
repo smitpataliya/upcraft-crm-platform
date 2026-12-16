@@ -135,7 +135,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Request throttled. reason={}", tooManyRequestsException.getMessage());
         HttpHeaders retryHeaders = new HttpHeaders();
         retryHeaders.set(HttpHeaders.RETRY_AFTER, Long.toString(tooManyRequestsException.getRetryAfterSeconds()));
-        return buildResponse(ErrorCode.TOO_MANY_REQUESTS, HttpStatus.TOO_MANY_REQUESTS, retryHeaders, List.of());
+        return buildResponse(tooManyRequestsException.getErrorCode(), HttpStatus.TOO_MANY_REQUESTS, retryHeaders,
+                List.of());
     }
 
     /**

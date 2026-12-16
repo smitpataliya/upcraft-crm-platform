@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +19,7 @@ import com.upcraft.crm.common.enums.ErrorCode;
 import com.upcraft.crm.common.exception.BadRequestException;
 import com.upcraft.crm.common.util.TokenHasher;
 import com.upcraft.crm.iam.dto.request.AcceptInvitationRequestDTO;
+import com.upcraft.crm.iam.dto.request.AcceptSignedInInvitationRequestDTO;
 import com.upcraft.crm.iam.enums.AccountStatus;
 import com.upcraft.crm.iam.enums.MembershipStatus;
 import com.upcraft.crm.iam.repository.AppUserRepository;
@@ -106,6 +108,51 @@ public class InvitationServiceImpl implements InvitationService {
         }
         log.info("Invitation accepted. userId={}, tenantId={}", usableInvitation.getUserId(),
                 usableInvitation.getTenantId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void acceptInvitationAsSignedInUser(AcceptSignedInInvitationRequestDTO acceptSignedInInvitationRequestDTO,
+            UUID signedInUserId, String clientAddress) {
+        Instant now = applicationClock.instant();
+        loginAttemptLimiter.assertAddressAllowed(clientAddress, now);
+        String tokenHash = TokenHasher.sha256Hex(acceptSignedInInvitationRequestDTO.token());
+        Optional<UsableInvitationProjection> foundInvitation = readOnlyTransactionTemplate.execute(
+                transactionStatus -> invitationRepository.findUsableByTokenHash(tokenHash));
+        UsableInvitationProjection usableInvitation = foundInvitation.orElseThrow(
+                () -> refuse(clientAddress, now, "Unknown, used, revoked or expired invitation token"));
+        if (!usableInvitation.getUserId().equals(signedInUserId)) {
+            throw refuse(clientAddress, now, "Invitation belongs to another account, invitationId="
+                    + usableInvitation.getInvitationId());
+        }
+        try (TenantScope tenantScope = TenantScope.open(usableInvitation.getTenantId())) {
+            writeTransactionTemplate.executeWithoutResult(transactionStatus ->
+                    activateMembershipOnly(usableInvitation, clientAddress, now));
+        }
+        log.info("Invitation accepted by signed-in account. userId={}, tenantId={}", usableInvitation.getUserId(),
+                usableInvitation.getTenantId());
+    }
+
+    /**
+     * Inside one transaction: use the invitation (the single UPDATE that decides a race) and activate the membership.
+     * A step that changes no row means the invitation was not usable after all, and everything is rolled back.
+     */
+    private void activateMembershipOnly(UsableInvitationProjection usableInvitation, String clientAddress,
+            Instant now) {
+        if (invitationRepository.markAccepted(usableInvitation.getInvitationId(), now) != 1) {
+            throw refuse(clientAddress, now, "Invitation already used when accepting invitationId="
+                    + usableInvitation.getInvitationId());
+        }
+        if (tenantMembershipRepository.activateInvitedMembership(usableInvitation.getMembershipId(),
+                MembershipStatus.INVITED, MembershipStatus.ACTIVE, now) != 1) {
+            throw refuse(clientAddress, now, "Invitation does not match an invited membership, invitationId="
+                    + usableInvitation.getInvitationId());
+        }
+        auditLogService.record(usableInvitation.getTenantId(), usableInvitation.getUserId(),
+                AuditAction.INVITATION_ACCEPTED, AuditEntityType.INVITATION, usableInvitation.getInvitationId(),
+                Map.of("membershipId", usableInvitation.getMembershipId().toString()));
     }
 
     /**
