@@ -43,8 +43,8 @@ ADR-0004 (stack) covers the technology. The browser session rules in section 8 a
 ## 5. Acceptance criteria
 | ID | Criterion (Given / When / Then) | Basis | Verified by | Result |
 |---|---|---|---|---|
-| F-1 | Given a fresh clone and the committed snapshot, when `npm ci` (owner-approved), `npm run api:gen`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` run, then all pass with zero warnings treated as errors where the tool supports it | Confirmed | the commands | Not run |
-| F-2 | Given the OpenAPI snapshot, when the generated types are out of date, then `npm run api:check` fails; no hand-written type duplicates a generated one (the problem+json error type is the one hand-written exception, because the snapshot has no error responses) | Confirmed | `api:check` | Not run |
+| F-1 | Given a fresh clone and the committed snapshot, when `npm ci` (owner-approved), `npm run api:gen`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` run, then all pass with zero warnings treated as errors where the tool supports it | Confirmed | the commands | PARTIAL (reviewed 16-12-2026): `api:gen`, `lint`, `test`, `build` pass. **`npm run typecheck` is vacuous** (root `tsconfig.json` has `files: []`, so `tsc --noEmit` checks no source) and a real `tsc --noEmit -p tsconfig.app.json` FAILS (DataTable vs `@tanstack/react-table` v9 types, two test files, and `onUnhandledRequest` in `src/test/setup.ts`, which MSW 3 renamed to `onUnhandledFrame`). `format:check` flags `src/app/RouteGuards.tsx`. `npm ci` on a fresh clone not run |
+| F-2 | Given the OpenAPI snapshot, when the generated types are out of date, then `npm run api:check` fails; no hand-written type duplicates a generated one (the problem+json error type is the one hand-written exception, because the snapshot has no error responses) | Confirmed | `api:check` | S1 partial pass (`api:check` passed in sync; stale-mismatch fail path not yet triggered) |
 | F-3 | Given valid credentials for a one-business user, when signing in, then the shell opens on the Dashboard and the access token is in memory only (nothing in `localStorage` / `sessionStorage` / cookies written by scripts) | Confirmed | `auth.login.test`, `storage.test` | Not run |
 | F-4 | Given a user with several businesses, when signing in, then the choose-business page lists them, choosing calls `POST /auth/select-tenant`, and the business switcher in the shell does the same later | Confirmed | `select-business.test` | Not run |
 | F-5 | Given wrong credentials, a locked account, a throttled address (429 with `Retry-After`) and an account with no active business (403 `NO_ACTIVE_BUSINESS`), then each shows its own clear message and none reveals which of email or password was wrong | Confirmed | `login-errors.test` | Not run |
@@ -128,7 +128,7 @@ Nothing is deployed. Rollback is deleting the `frontend/` folder. Production nee
 ## 12. Implementation checklist
 - [ ] Owner confirms or changes the defaults in section 2
 - [x] S0 OpenAPI snapshot (Claude), 16-12-2026
-- [ ] S1 Scaffold and pipeline
+- [ ] S1 Scaffold and pipeline (built 16-12-2026; reopened after review: fix the `typecheck` script and the type errors it hides, fix `onUnhandledFrame`, fonts not loaded)
 - [ ] S2 Kit and shell
 - [ ] S3 Auth and session
 - [ ] S4 Access-aware menu
