@@ -29,10 +29,12 @@ ADR-0003 chose a polymorphic parent reference. It did not say how the engine fin
 7. **Not in this slice:** attachments (needs an object-storage decision), reminders by email, the `message` compose flow, and ancestor timeline.
 8. **Integrity:** on write, the resolver rejects a missing parent or one that is soft-deleted or in another tenant (it cannot see it). A read-only integrity query that reports orphans exists as a test helper now; the scheduled job is later work.
 
+9. **Contact names in engagement responses (owner decision 17-12-2026: accept):** follow-up and communication responses include the names of the linked contacts, and they are shown to any role that may read the parent's page, even a role without Read on the Contacts page. The names are not hidden or re-checked per response. The contact must still belong to the same business and tenant (composite foreign key, `EngagementContactReferenceTest`). Only the name is returned; no email, phone or other contact field.
+
 ## Consequences
-- **Positive:** one implementation for every parent; the start-up access guard still sees a static annotation on every endpoint; no module cycle.
-- **Negative / trade-offs:** doc 05's flat follow-up paths change (doc 05 is updated with this plan); one thin controller per parent type, so adding Lead means one more small class and a lookup bean. No database foreign key to the parent (ADR-0003).
-- **Would change if:** orphans appear in practice (then per-parent foreign keys, same API).
+- **Positive:** one implementation for every parent; the start-up access guard still sees a static annotation on every endpoint; no module cycle; no extra permission check or lookup on each follow-up and communication response.
+- **Negative / trade-offs:** doc 05's flat follow-up paths change (doc 05 is updated with this plan); one thin controller per parent type, so adding Lead means one more small class and a lookup bean. No database foreign key to the parent (ADR-0003). A role with access to a parent but not to Contacts can read the names of the contacts linked to that parent's follow-ups and communications (decision 9).
+- **Would change if:** orphans appear in practice (then per-parent foreign keys, same API); or a role that can read a parent but must not learn contact names is introduced (then hide the names for roles without Contacts read, which adds a check per response).
 
 ## Follow-up & Verification
 `EngagementParentResolverTest`, `EngagementIsolationTest` (tenant and parent), `EngagementAccessTest` (Read-only role cannot write, no-Read role gets 403), `TimelinePagingTest`, `HistoryAppendOnlyTest`, `ModularityTest`.
