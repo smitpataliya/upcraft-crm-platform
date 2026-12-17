@@ -1,7 +1,7 @@
 # Upcraft CRM Platform - Business and Contacts Plan
 
 ## Task Level: T3 (first CRM module, sets the pattern for every later one; personal data of the buyer's customers; new tenant tables)
-## Status: BACKEND BUILT AND TESTED, 16-12-2026 (192 backend tests pass with Docker, `mvn test`, BUILD SUCCESS). Frontend not started. The owner answered section 2 on 16-12-2026: all six recommended answers (C-D1 to C-D6) are confirmed, which is what the backend was built with. Security-reviewed 16-12-2026 (section 6b); ADR-0014 is Proposed.
+## Status: BACKEND + FRONTEND IMPLEMENTED AND VERIFIED LOCALLY, 17-12-2026 (backend: 199 tests, 0 failures on Docker 17-12-2026, 196 before `ModularityTest`; frontend committed in `9018d3f` plus completion fixes: `33` frontend test files / `197` tests, `typecheck`, `lint`, `api:check`, `build`, and changed-file `prettier --check` pass). The owner answered section 2 on 16-12-2026: all six recommended answers (C-D1 to C-D6) are confirmed. Security-reviewed backend 16-12-2026 (section 6b); ADR-0014 is Accepted (17-12-2026); `npm run smoke`, `C-D1` workspace wording confirmation, and the completion-fix commit remain.
 
 Deviations from the text below (all found while building):
 - `PATCH` carries every editable field plus `version` (an empty optional field is cleared), the same convention as the role update, not a partial update. Reason: JSON cannot tell "leave" from "clear" without extra machinery.
@@ -132,8 +132,11 @@ Top-level packages `com.upcraft.crm.business` and `com.upcraft.crm.contact` with
 | BC-13 | Pass | `ContactPrivacyTest` (logs and audit rows hold no name, email, phone, address or remarks) |
 | BC-14 | Pass | `BusinessContactLimitsTest` |
 | BC-15 | Pass | `OpenApiDocumentTest` lists the 14 new operations; snapshot copied to `frontend/openapi/openapi.json`, types regenerated, `npm run api:check` passes |
-| BC-16 to BC-19 | Not started | frontend |
-| BC-20 | Partly | 192 backend tests and the six frontend gates pass locally; `mvn test` with Docker still to run on the owner's machine |
+| BC-16 | Pass | `businesses-page.test.tsx` (`gates Contacts tab Add, Edit, and Delete buttons on CONTACTS write permission (BC-16)`): Add/Edit/Delete work with Write and are absent without Write |
+| BC-17 | Pass | `businesses-page.test.tsx` (`renders unsafe stored website schemes...`) and `contacts-page.test.tsx` (`renders unsafe LinkedIn URL...`): `toSafeHttpUrl` renders `javascript:` URLs as plain text, not `<a>` |
+| BC-18 | Pass | `businesses-page.test.tsx` and `contacts-page.test.tsx` tenant-switch tests: switching tenant clears previous-tenant rows from screen under tenant-scoped query keys |
+| BC-19 | Pass | `businesses-page.test.tsx` and `contacts-page.test.tsx` `axe-core` checks pass (`color-contrast` disabled in JSDOM), keyboard/label/alert checks pass; manual screen-reader check stays with the owner |
+| BC-20 | Partly | Frontend `typecheck`, `lint`, `api:check`, `test` (`33` files, `197` tests), `build`, and `prettier --check` on changed `src/` files (`--end-of-line auto` on `e2e/smoke.spec.ts`) pass; repo-wide `format:check` warns only on untouched CRLF-checked-out files; `mvn test` with Docker and browser/smoke pass remain with the owner |
 
 ## 6b. Security review of the backend (16-12-2026, read-only review, then fixes)
 No cross-tenant or access finding. Five findings, all fixed in code or documented; the sixth item is a decision for the owner.
@@ -151,7 +154,7 @@ Also noted: `emailUnsubscribed` is not enforced until the bulk-mail step; the fr
 1. Owner answers section 2.
 2. DONE. Backend Business: migration, entity, endpoints, tests BC-1, 2, 4 to 7, 9, 11, 14. Review and commit.
 3. DONE. Backend Contact: migration part, endpoints, tests BC-3, 5, 8, 9 to 13, 14. Review and commit. Regenerate the OpenAPI snapshot.
-4. Frontend: types, API layer, Businesses pages, then Contacts pages and the business Contacts tab; tests BC-16 to 19.
+4. DONE. Frontend: types, API layer, Businesses pages, Contacts pages, business Contacts tab, and tests BC-16 to 19.
 5. Security and code review, module doc `docs/modules/business-and-contacts.md`, ADR-0014 (Proposed, then Accepted by the owner), handoff, completed-task log, AGENTS.md status line.
 6. Next module: Inquiry (needs the master engine decision for query types, and the outbox for the notification email).
 

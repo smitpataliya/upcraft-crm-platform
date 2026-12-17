@@ -1,6 +1,6 @@
-# Business and Contacts (backend)
+# Business and Contacts
 
-Status: built and tested 16-12-2026; frontend not started. Plan: `docs/plans/16-12-2026 - upcraft-crm-platform_business-and-contacts_plan.md`. Decision: `docs/decisions/ADR-0014-business-and-contact.md` (Proposed).
+Status: backend and frontend built and verified locally 17-12-2026 (`9018d3f` pushed plus frontend completion fixes; Docker `mvn test` run 17-12-2026: 199 tests, 0 failures; `npm run smoke` and the `C-D1` workspace rename remain). Plans: `docs/plans/16-12-2026 - upcraft-crm-platform_business-and-contacts_plan.md`, `docs/plans/16-12-2026 - upcraft-crm-platform_business-and-contacts-frontend-completion_plan.md`. Decision: `docs/decisions/ADR-0014-business-and-contact.md` (Accepted 17-12-2026).
 
 **Glossary.** *Tenant* or *workspace* is the buyer's own company (the sign-in "business"). *Business* here is a CRM organization the workspace sells to. A *contact* is a person at one business.
 
@@ -42,4 +42,19 @@ Errors: `VALIDATION_FAILED` (400), `RESOURCE_NOT_FOUND` (404, also for another w
 - Adding a contact holds a shared lock on its business, and deleting a business holds an exclusive one; creates take a per-workspace advisory lock at the limit check. Both last until the transaction ends.
 - Contact answers carry the business name, and the business summary carries the contact count, so a role with only one of the two pages sees that much of the other.
 - `emailUnsubscribed` is stored and editable but nothing enforces it yet; the bulk-mail step must.
-- Tests ran against a local PostgreSQL, not Docker; run `mvn test` once with Docker.
+- Backend tests: the first runs (16-12-2026) used a local PostgreSQL; the full suite then ran on Docker (Testcontainers, `postgres:16-alpine`) on 17-12-2026 with 199 tests and 0 failures. The module boundary of business and contact is checked by `ModularityTest` (ADR-0015).
+
+## Frontend (`frontend/src/`)
+
+| Path | Content |
+|---|---|
+| `features/businesses/` | `businesses-api.ts` (Zod schemas + API calls), `business-form-schema.ts` (OpenAPI-aligned form limits), `useBusinesses.ts` (tenant-scoped queries & mutations, invalidating contact list scopes on update), `BusinessesPage.tsx` (`/businesses`), `BusinessDetailPage.tsx` (`/businesses/$businessId`, Overview + Contacts tabs with WAI-ARIA keyboard nav and cap notice), `BusinessFormDialog.tsx`, `BusinessPicker.tsx` (debounced search picker, 50 matches per page), `__tests__/businesses-page.test.tsx`. |
+| `features/contacts/` | `contact-traits.ts` (`CONTACT_TRAITS` single source of truth), `contact-form-schema.ts` (OpenAPI-aligned form limits), `contacts-api.ts` (Zod schemas with tolerant trait string parse + API calls), `useContacts.ts`, `ContactsPage.tsx` (`/contacts`), `ContactFormDialog.tsx` (`BusinessPicker` on create, locked business on edit per `C-D5`, working-hours pair/order check, 8 traits + raw unknown-trait badges), `__tests__/contacts-page.test.tsx`. |
+| `lib/safe-url.ts` | `toSafeHttpUrl` restricts external links (`website`, `linkedinUrl`) to credential-free `http://` / `https://`; unsafe values render as plain text. |
+| `app/RouteGuards.tsx`, `app/router.tsx`, `lib/permissions.ts` | Registers `BUSINESSES` and `CONTACTS` in `BUILT_FEATURE_REGISTRY` and gates routes with `<RequireAccess>`. |
+| `e2e/smoke.spec.ts` | Owner-run Playwright smoke scenario (`Business and Contacts` serial suite) covering create business, add/edit/delete contact, deactivate/activate, delete business, and no browser token storage. |
+
+- Business picker on `/contacts` and Contact create uses `BusinessPicker.tsx`: debounced server search (`q`) capped at `50` matches per query (`size=50`), active-only when creating a contact, and requires `BUSINESSES` read access (`New contact` on `/contacts` is hidden without `BUSINESSES` read).
+- The Business detail `Contacts` tab shows at most 200 contacts from `GET /businesses/{id}/contacts`; when `summary.contactCount` exceeds the loaded list, an inline status notice shows `Showing {{shown}} of {{total}} contacts.` while the tab label keeps the full total.
+- Unknown server contact traits are accepted at runtime in `contacts-api.ts` and displayed as raw-text badges in `ContactFormDialog.tsx` without failing page load; only the 8 known `CONTACT_TRAITS` can be toggled/submitted.
+- Run frontend checks in `frontend/`: `npm run typecheck`, `npm run lint`, `npm run api:check`, `npm test` (`33` files, `197` tests), `npm run build`, and `prettier --check` on changed files (leaving untouched CRLF files unformatted).
