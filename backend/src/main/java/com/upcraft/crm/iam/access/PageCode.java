@@ -3,6 +3,8 @@ package com.upcraft.crm.iam.access;
 import java.util.Arrays;
 import java.util.Optional;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * Every page a role can be given access to (doc 10 section 3.1), as a compile-time list so an endpoint
  * names its page with a constant, not a string. The same list is stored in the {@code page} table (it is the
@@ -10,6 +12,7 @@ import java.util.Optional;
  * Adding a page means adding a constant here and a row in a migration. Parked pages (Campaigns, Mail approvals,
  * Planner, Reports) have no constant.
  */
+@NamedInterface("api")
 public enum PageCode {
 
     DASHBOARD(PageGroup.CRM, "Dashboard", "Summary figures and follow-ups due", 10, false),

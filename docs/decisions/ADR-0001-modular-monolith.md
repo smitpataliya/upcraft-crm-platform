@@ -1,6 +1,6 @@
 # ADR-0001 — Modular monolith on Spring Boot
 
-- Status: Accepted by the owner, 14-12-2026
+- Status: Accepted by the owner, 14-12-2026. Refined by ADR-0015 (17-12-2026): how the public `api` of a module is declared and checked.
 - Date: 2026-12-14
 
 ## Context

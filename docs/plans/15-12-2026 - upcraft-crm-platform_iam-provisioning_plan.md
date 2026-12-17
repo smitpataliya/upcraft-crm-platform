@@ -1,7 +1,7 @@
 # Upcraft CRM Platform - IAM provisioning (create a business and its Admin) Plan
 
 ## Task Level: T3 (creates tenants and accounts, issues credentials, adds a privileged database path)
-## Status: Built and tested 15-12-2026 (owner approved the plan and ADR-0011 the same day); not yet security-reviewed, not committed. 61 tests pass (42 before this step).
+## Status: Built and tested 15-12-2026 (owner approved the plan and ADR-0011 the same day); security-reviewed 15-12-2026 (section 15) and the fixes made 16-12-2026 (70 tests then); committed in `b807a51`. 61 tests passed when built (42 before this step); the whole backend suite is 199 tests on 17-12-2026.
 
 Parent plans: `14-12-2026 - upcraft-crm-platform_phase0-foundations_plan.md`, `15-12-2026 - upcraft-crm-platform_iam-login_plan.md`. Design sources: `docs/10-roles-and-access.md` (rules 1 to 3, section 7), ADR-0006, ADR-0008, ADR-0009. Decision record: `docs/decisions/ADR-0011-business-provisioning.md`.
 
@@ -128,7 +128,7 @@ Nothing is deployed, so V4 is applied on a fresh database. Flyway migrations are
 - [x] Tests P-1 to P-12, then full `mvn test`: 61 tests, 0 failures, BUILD SUCCESS (first run had 2 failures caused by the tests themselves, a boolean read back as "t"; fixed in the tests, no code change)
 - [x] `upcraft-security-review` of this step (section 15): 0 High, 1 Medium, 6 Low, none fixed yet
 - [x] Owner chose to fix the Medium and the quick Lows (16-12-2026): findings 1, 2, 3, 6, 7 fixed (section 15 "Fix status"); full `mvn test`: 70 tests, 0 failures, BUILD SUCCESS
-- [ ] Commit approval
+- [x] Commit approval: committed in `b807a51` (16-12-2026)
 
 ## 15. Security review (15-12-2026, read-only, by reading the code and the passed tests; no scanner, no load test)
 Result: no High finding, 1 Medium, 6 Low. Nothing was changed by the review. Checked and found sound: all queries are parameterized (no string-built SQL; the two database functions use no dynamic SQL); the request body is a dedicated DTO with size limits (no mass assignment); the public endpoint ignores the Authorization header and is covered by the 4 KB body filter; every unusable token gets one identical body and counts against the address; the invitation is used by one UPDATE that decides a race; the account is activated only when it is still INVITED with no password, so an invitation can never overwrite a working password; a DISABLED membership or account refuses acceptance; INVITED and DISABLED memberships cannot sign in or keep a session (the per-request session check uses the ACTIVE-only function); both new functions pin the search path, are revoked from PUBLIC and are covered by the guard test; the runtime role cannot insert into `tenant` or `app_user` or delete roles; no token, password or buyer email appears in logs, in exception messages or in the captured test output (only the intended link line); invited accounts answer a login with the same 401 as an unknown email.

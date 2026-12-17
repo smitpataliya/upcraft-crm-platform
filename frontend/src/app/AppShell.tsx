@@ -22,6 +22,7 @@ import { useCurrentUserQuery, useMyAccessQuery, usePagesQuery } from '@/features
 import { buildVisibleNavigationGroups } from '@/features/access/navigation';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSignOut } from '@/features/auth/useSignOut';
+import { SIGNED_IN_NAVIGATION_GROUPS } from '@/lib/permissions';
 import { getProblemMessage, getProblemTraceId } from '@/lib/problem';
 import { cn } from '@/lib/utils';
 
@@ -90,6 +91,39 @@ export function AppShell({ children }: AppShellProps) {
 
   const sidebarNavigationContent = (
     <nav aria-label={translate('shell.navigationLabel')} className="flex-1 space-y-5 px-3 py-4">
+      {SIGNED_IN_NAVIGATION_GROUPS.map((group) => (
+        <div key={group.groupCode} className="space-y-1">
+          <p className="px-2.5 text-xs font-semibold text-subtle-foreground">
+            {translate(`shell.groups.${group.groupCode}`, { defaultValue: group.groupCode })}
+          </p>
+          <ul className="space-y-0.5">
+            {group.entries.map((entry) => {
+              const IconComponent = entry.icon;
+              const isActive =
+                currentPathname === entry.to || currentPathname.startsWith(`${entry.to}/`);
+              return (
+                <li key={entry.id}>
+                  <Link
+                    to={entry.to}
+                    onClick={() => setMobileSidebarOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      isActive
+                        ? 'bg-primary-subtle text-primary-subtle-foreground'
+                        : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+                    )}
+                  >
+                    <IconComponent className="h-4 w-4 shrink-0" aria-hidden={true} />
+                    <span>{translate(entry.labelKey)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+
       {isNavLoading ? (
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-4 w-20" />

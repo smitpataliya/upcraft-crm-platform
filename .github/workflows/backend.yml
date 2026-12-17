@@ -1,0 +1,79 @@
+# Backend gates (carry-over steps BP-4 and BP-5): `mvn test` on the real PostgreSQL 16 (Testcontainers needs Docker,
+# which the GitHub-hosted Ubuntu runner has), then a check that the OpenAPI snapshot the frontend uses is the one the
+# backend generates now (Phase 0 acceptance AC-14). The secret scan runs in its own workflow (secret-scan.yml) so
+# it also covers pull requests that touch only the frontend or the docs.
+#
+# Actions are pinned by commit, not by tag, so a moved tag cannot change what runs. The version is in the comment;
+# Dependabot can raise it (BP-7).
+name: Backend
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/openapi/**"
+      - ".github/workflows/backend.yml"
+  push:
+    branches:
+      - main
+      - feat/development
+    paths:
+      - "backend/**"
+      - "frontend/openapi/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests on PostgreSQL 16 and OpenAPI snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Run all backend tests (no retries)
+        run: mvn --batch-mode --no-transfer-progress --file backend/pom.xml test
+
+      - name: OpenAPI snapshot matches the document the backend generates
+        run: |
+          generated_file="backend/target/openapi/openapi.json"
+          snapshot_file="frontend/openapi/openapi.json"
+          if [ ! -f "$generated_file" ]; then
+            echo "::error::$generated_file was not written. OpenApiDocumentTest must run and pass."
+            exit 1
+          fi
+          # Line endings are ignored: the test writes the operating system's separator.
+          tr -d '\r' < "$generated_file" > "$RUNNER_TEMP/generated-openapi.json"
+          tr -d '\r' < "$snapshot_file" > "$RUNNER_TEMP/snapshot-openapi.json"
+          if ! diff -u "$RUNNER_TEMP/snapshot-openapi.json" "$RUNNER_TEMP/generated-openapi.json" > "$RUNNER_TEMP/openapi.diff"; then
+            head -n 120 "$RUNNER_TEMP/openapi.diff"
+            echo "::error::$snapshot_file is out of date with what the backend generates. To refresh it, run 'mvn -f backend/pom.xml test -Dtest=OpenApiDocumentTest', copy backend/target/openapi/openapi.json to frontend/openapi/openapi.json, then run 'npm run api:gen' in frontend/ and commit both."
+            exit 1
+          fi
+          echo "OpenAPI snapshot is up to date."
+
+      - name: Keep the test reports when something failed
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports
+          retention-days: 7
+          if-no-files-found: ignore

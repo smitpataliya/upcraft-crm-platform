@@ -29,6 +29,9 @@ public class PlatformProvisioningRepository {
     private static final String FIND_BUSINESS_BY_SLUG_SQL =
             "select id from tenant where slug = ?1 and deleted_at is null";
 
+    private static final String FIND_ACTIVE_BUSINESS_IDS_SQL =
+            "select id from tenant where deleted_at is null and lifecycle_status <> 'SUSPENDED' order by id";
+
     private final EntityManager entityManager;
 
     /**
@@ -52,6 +55,17 @@ public class PlatformProvisioningRepository {
                 .setParameter(1, businessSlug)
                 .getResultList();
         return foundIds.isEmpty() ? Optional.empty() : Optional.of((UUID) foundIds.get(0));
+    }
+
+    /**
+     * Lists the ids of the businesses that are not deleted and not suspended, in a stable order. The business table
+     * is global and readable by the runtime role; nothing else about the businesses is returned.
+     *
+     * @return the business ids; empty when there are none
+     */
+    public List<UUID> findActiveBusinessIds() {
+        List<?> foundIds = entityManager.createNativeQuery(FIND_ACTIVE_BUSINESS_IDS_SQL, UUID.class).getResultList();
+        return foundIds.stream().map(UUID.class::cast).toList();
     }
 
     /**

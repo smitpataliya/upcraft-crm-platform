@@ -1,7 +1,7 @@
 # Upcraft CRM Platform - IAM access matrix (roles, page access, enforcement) Plan
 
 ## Task Level: T3 (authorization, tenant isolation, new privileged data)
-## Status: Built and tested on 16-12-2026 (116 tests pass). Security review and commit approval still to come (section 12). Owner approved the plan and ADR-0012 with "Approve, build it".
+## Status: Built and tested on 16-12-2026 (116 tests pass). Security review done (section 14) and committed in `af4f90d` and `ad94d10` (16-12-2026). Owner approved the plan and ADR-0012 with "Approve, build it".
 
 ## 1. Confirmed Understanding
 - Business goal: the buyer's Admin creates roles and sets Read / Write per page; every endpoint refuses a caller who lacks the right; the front end can ask what the caller may do (doc 10).
@@ -110,7 +110,7 @@ Forward-only migration V5; no data change to existing rows. Rolling back the app
 - [x] Audit log
 - [x] Tests, full `mvn test` (115 pass)
 - [x] `upcraft-security-review` of this step (section 14: 0 High, 0 Medium, 4 Low; finding 3 fixed, 1 and 4 accepted, 2 belongs to the Users step)
-- [ ] Commit approval (exact commands shown first)
+- [x] Commit approval (exact commands shown first): committed in `af4f90d` and `ad94d10` (16-12-2026)
 
 ## 13. Not verified yet / known limits
 - Method security runs after the request body is read and validated, so an unauthorized caller who also sends an invalid body may get 400 instead of 403. No data is exposed; the fix is a pre-check in the filter chain, not built.

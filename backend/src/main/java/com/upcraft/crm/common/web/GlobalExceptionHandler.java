@@ -1,5 +1,6 @@
 package com.upcraft.crm.common.web;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +40,7 @@ import com.upcraft.crm.common.exception.UnauthorizedException;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String NO_STORE_CACHE_CONTROL = "no-store";
+    private static final int MAXIMUM_CAUSE_DEPTH = 10;
 
     /**
      * Handles failed authentication (wrong credentials, bad refresh token).
@@ -198,15 +200,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * Catches everything else so no stack trace or class name ever reaches the client.
+     * Catches everything else so no stack trace or class name ever reaches the client. A failure that comes from
+     * the database is logged by exception class and SQLState only: PostgreSQL puts the values of the failing row
+     * (for example a contact's name, email and phone) into its error text, and personal data must not reach the logs.
+     * The trace id on the log line leads to the database's own log for the detail.
      *
      * @param unexpectedException the unexpected failure
      * @return a generic 500 problem response
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnexpected(Exception unexpectedException) {
-        log.error("Unexpected error.", unexpectedException);
+        String sqlState = findSqlState(unexpectedException);
+        if (sqlState == null) {
+            log.error("Unexpected error.", unexpectedException);
+        } else {
+            log.error("Database error. exception={}, sqlState={}", unexpectedException.getClass().getSimpleName(),
+                    sqlState);
+        }
         return buildResponse(ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR, new HttpHeaders(), List.of());
+    }
+
+    /**
+     * Looks through the cause chain for a database error and returns its SQLState, so the handler can tell a database
+     * failure (whose text may hold row values) from any other failure.
+     *
+     * @param failure the failure to inspect
+     * @return the SQLState of the first SQL exception in the chain, an empty text when it has none, or null when the
+     *         chain holds no SQL exception
+     */
+    private String findSqlState(Throwable failure) {
+        Throwable current = failure;
+        int depth = 0;
+        while (current != null && depth < MAXIMUM_CAUSE_DEPTH) {
+            if (current instanceof SQLException sqlException) {
+                return sqlException.getSQLState() == null ? "" : sqlException.getSQLState();
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return null;
     }
 
     /**

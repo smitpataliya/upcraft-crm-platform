@@ -3,6 +3,7 @@ target/
 build/
 dist/
 node_modules/
+*.tsbuildinfo
 
 # Environment and credential files: never tracked (only .env.example is)
 .env

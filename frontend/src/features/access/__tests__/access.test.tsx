@@ -4,8 +4,11 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { apiClient, unwrapJsonResponse } from '@/lib/api/client';
 import {
+  BUSINESS_ACME_ID,
   SAMPLE_ACCESS_ADMIN,
   SAMPLE_ACCESS_STANDARD_USER,
+  SAMPLE_BUSINESS_ACME,
+  SAMPLE_PAGES_WITH_CRM,
   SAMPLE_SESSION_SINGLE_TENANT,
   type MyAccessFixture,
 } from '@/mocks/fixtures';
@@ -144,5 +147,90 @@ describe('Access-aware routes and menu (F-8, F-13)', () => {
       expect(within(navigation).queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
     });
     expect(accessRequests).toBe(2);
+  });
+
+  it('shows 403 and hides Businesses and Contacts menu entries without calling CRM APIs when access is missing (FC-3)', async () => {
+    let crmRequests = 0;
+    signInWithAccess(SAMPLE_ACCESS_STANDARD_USER);
+    mockServer.use(
+      http.get('/api/v1/pages', () => HttpResponse.json(SAMPLE_PAGES_WITH_CRM)),
+      http.get('/api/v1/businesses', () => {
+        crmRequests += 1;
+        return HttpResponse.json([]);
+      }),
+      http.get('/api/v1/businesses/:businessId', () => {
+        crmRequests += 1;
+        return HttpResponse.json(SAMPLE_BUSINESS_ACME);
+      }),
+      http.get('/api/v1/businesses/:businessId/summary', () => {
+        crmRequests += 1;
+        return HttpResponse.json({ contactCount: 0 });
+      }),
+      http.get('/api/v1/businesses/:businessId/contacts', () => {
+        crmRequests += 1;
+        return HttpResponse.json([]);
+      }),
+      http.get('/api/v1/contacts', () => {
+        crmRequests += 1;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    const { router } = renderAppAtUrl('/businesses');
+    expect(await screen.findByRole('heading', { name: 'Access restricted' })).toBeInTheDocument();
+
+    const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
+    expect(within(navigation).queryByRole('link', { name: 'Businesses' })).not.toBeInTheDocument();
+    expect(within(navigation).queryByRole('link', { name: 'Contacts' })).not.toBeInTheDocument();
+
+    await router.navigate({
+      to: '/businesses/$businessId',
+      params: { businessId: BUSINESS_ACME_ID },
+    });
+    expect(await screen.findByRole('heading', { name: 'Access restricted' })).toBeInTheDocument();
+
+    await router.navigate({ to: '/contacts' });
+    expect(await screen.findByRole('heading', { name: 'Access restricted' })).toBeInTheDocument();
+
+    expect(crmRequests).toBe(0);
+  });
+
+  it('hides the Contacts tab and makes no contacts request on Business detail when CONTACTS read is missing (FC-3)', async () => {
+    let contactsRequests = 0;
+    signInWithAccess({
+      ...SAMPLE_ACCESS_STANDARD_USER,
+      pages: {
+        ...SAMPLE_ACCESS_STANDARD_USER.pages,
+        BUSINESSES: { read: true, write: false },
+        CONTACTS: { read: false, write: false },
+      },
+    });
+    mockServer.use(
+      http.get('/api/v1/pages', () => HttpResponse.json(SAMPLE_PAGES_WITH_CRM)),
+      http.get(`/api/v1/businesses/${BUSINESS_ACME_ID}`, () =>
+        HttpResponse.json(SAMPLE_BUSINESS_ACME),
+      ),
+      http.get(`/api/v1/businesses/${BUSINESS_ACME_ID}/summary`, () =>
+        HttpResponse.json({ contactCount: 2 }),
+      ),
+      http.get(`/api/v1/businesses/${BUSINESS_ACME_ID}/contacts`, () => {
+        contactsRequests += 1;
+        return HttpResponse.json([]);
+      }),
+      http.get('/api/v1/contacts', () => {
+        contactsRequests += 1;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    renderAppAtUrl(`/businesses/${BUSINESS_ACME_ID}`);
+    expect(await screen.findByRole('heading', { name: 'Acme Industrial Ltd' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Contacts/i })).not.toBeInTheDocument();
+
+    const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
+    expect(within(navigation).getByRole('link', { name: 'Businesses' })).toBeInTheDocument();
+    expect(within(navigation).queryByRole('link', { name: 'Contacts' })).not.toBeInTheDocument();
+    expect(contactsRequests).toBe(0);
   });
 });

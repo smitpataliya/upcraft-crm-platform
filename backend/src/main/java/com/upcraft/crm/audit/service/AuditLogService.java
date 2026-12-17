@@ -3,6 +3,8 @@ package com.upcraft.crm.audit.service;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.modulith.NamedInterface;
+
 import com.upcraft.crm.audit.enums.AuditAction;
 import com.upcraft.crm.audit.enums.AuditEntityType;
 
@@ -11,6 +13,7 @@ import com.upcraft.crm.audit.enums.AuditEntityType;
  * and what changed. Each entry is written in the same transaction as the change, so a change without its entry
  * (or an entry without its change) cannot exist.
  */
+@NamedInterface("api")
 public interface AuditLogService {
 
     /**

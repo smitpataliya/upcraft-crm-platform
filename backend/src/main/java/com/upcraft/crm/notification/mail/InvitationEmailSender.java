@@ -1,9 +1,12 @@
 package com.upcraft.crm.notification.mail;
 
+import org.springframework.modulith.NamedInterface;
+
 /**
  * Delivers an invitation email. The member service depends only on this interface, so the provider (SMTP today)
  * can change without touching it (ADR-0013).
  */
+@NamedInterface("api")
 public interface InvitationEmailSender {
 
     /**

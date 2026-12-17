@@ -29,7 +29,8 @@ function linesMatching(pattern: RegExp): string[] {
       .split('\n')
       .forEach((line, index) => {
         if (pattern.test(line)) {
-          hits.push(`${path.relative(FRONTEND_ROOT, file)}:${index + 1}: ${line.trim()}`);
+          const relativePath = path.relative(FRONTEND_ROOT, file).replace(/\\/g, '/');
+          hits.push(`${relativePath}:${index + 1}: ${line.trim()}`);
         }
       });
   }

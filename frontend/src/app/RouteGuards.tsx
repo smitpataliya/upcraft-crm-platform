@@ -28,6 +28,54 @@ const LazyRoleDetailPage = lazy(() =>
   })),
 );
 
+const LazyBusinessesPage = lazy(() =>
+  import('@/features/businesses/BusinessesPage').then((module) => ({
+    default: module.BusinessesPage,
+  })),
+);
+
+const LazyBusinessDetailPage = lazy(() =>
+  import('@/features/businesses/BusinessDetailPage').then((module) => ({
+    default: module.BusinessDetailPage,
+  })),
+);
+
+const LazyContactsPage = lazy(() =>
+  import('@/features/contacts/ContactsPage').then((module) => ({
+    default: module.ContactsPage,
+  })),
+);
+
+const LazyQueryTypesPage = lazy(() =>
+  import('@/features/master/QueryTypesPage').then((module) => ({
+    default: module.QueryTypesPage,
+  })),
+);
+
+const LazyFollowUpListsPage = lazy(() =>
+  import('@/features/master/FollowUpListsPage').then((module) => ({
+    default: module.FollowUpListsPage,
+  })),
+);
+
+const LazyFollowUpsPage = lazy(() =>
+  import('@/features/follow-ups/FollowUpsPage').then((module) => ({
+    default: module.FollowUpsPage,
+  })),
+);
+
+const LazyInquiriesPage = lazy(() =>
+  import('@/features/inquiries/InquiriesPage').then((module) => ({
+    default: module.InquiriesPage,
+  })),
+);
+
+const LazyInquiryDetailPage = lazy(() =>
+  import('@/features/inquiries/InquiryDetailPage').then((module) => ({
+    default: module.InquiryDetailPage,
+  })),
+);
+
 /**
  * Root layout wrapping all routes in an ErrorBoundary.
  */
@@ -173,6 +221,108 @@ export function RoleDetailRouteComponent() {
     <RequireAccess pageCode="ROLES_AND_ACCESS">
       <Suspense fallback={<RouteChunkFallback />}>
         <LazyRoleDetailPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Businesses list route wrapper.
+ */
+export function BusinessesRouteComponent() {
+  return (
+    <RequireAccess pageCode="BUSINESSES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyBusinessesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Business detail route wrapper.
+ */
+export function BusinessDetailRouteComponent() {
+  return (
+    <RequireAccess pageCode="BUSINESSES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyBusinessDetailPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Contacts list route wrapper.
+ */
+export function ContactsRouteComponent() {
+  return (
+    <RequireAccess pageCode="CONTACTS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyContactsPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Query types master lists route wrapper.
+ */
+export function QueryTypesRouteComponent() {
+  return (
+    <RequireAccess pageCode="QUERY_TYPES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyQueryTypesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Follow-up lists master route wrapper.
+ */
+export function FollowUpListsRouteComponent() {
+  return (
+    <RequireAccess pageCode="FOLLOW_UP_LISTS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyFollowUpListsPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Signed-in lazy route wrapper for the My follow-ups queue (available to all signed-in members without a PageCode).
+ */
+export function FollowUpsRouteComponent() {
+  return (
+    <Suspense fallback={<RouteChunkFallback />}>
+      <LazyFollowUpsPage />
+    </Suspense>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Inquiries list route wrapper.
+ */
+export function InquiriesRouteComponent() {
+  return (
+    <RequireAccess pageCode="INQUIRIES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyInquiriesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Inquiry detail route wrapper.
+ */
+export function InquiryDetailRouteComponent() {
+  return (
+    <RequireAccess pageCode="INQUIRIES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyInquiryDetailPage />
       </Suspense>
     </RequireAccess>
   );

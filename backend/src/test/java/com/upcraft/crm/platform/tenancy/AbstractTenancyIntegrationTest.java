@@ -78,6 +78,9 @@ public abstract class AbstractTenancyIntegrationTest {
         dynamicPropertyRegistry.add("crm.security.session-validity-cache-ttl", () -> "0s");
         // Same for page rights: a changed matrix is seen on the very next request (a dedicated test turns it on).
         dynamicPropertyRegistry.add("crm.security.access-cache-ttl", () -> "0s");
+        // The start-up backfill of the master lists would add rows to the workspaces of other test classes; the
+        // backfill tests call the service themselves.
+        dynamicPropertyRegistry.add("crm.master.backfill-on-startup", () -> "false");
         // One connection, so tests can prove a pooled connection is reused across tenants.
         dynamicPropertyRegistry.add("spring.datasource.hikari.maximum-pool-size", () -> MAXIMUM_POOL_SIZE_FOR_TESTS);
     }

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { http, HttpResponse } from 'msw';
@@ -6,8 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   MANAGER_ROLE_ID,
   SAMPLE_ACCESS_ADMIN,
+  SAMPLE_ACCESS_MASTER_ADMIN,
+  SAMPLE_ACCESS_NO_PAGES,
   SAMPLE_ACCESS_STANDARD_USER,
   SAMPLE_MANAGER_ROLE_DETAIL,
+  SAMPLE_PAGES_WITH_MASTER,
   SAMPLE_SESSION_MULTI_TENANT_UNSELECTED,
   SAMPLE_SESSION_SINGLE_TENANT,
 } from '@/mocks/fixtures';
@@ -127,6 +130,39 @@ describe('Accessibility of every screen (F-15)', () => {
     await expectNoAccessibilityViolations();
     await user.click(screen.getByRole('switch', { name: 'Write: Support tickets' }));
     await screen.findByRole('region', { name: 'Unsaved permission changes' });
+    await expectNoAccessibilityViolations();
+  });
+
+  it('master data pages (Query types and Follow-up lists) and item dialog', async () => {
+    signIn(SAMPLE_ACCESS_MASTER_ADMIN);
+    mockServer.use(http.get('/api/v1/pages', () => HttpResponse.json(SAMPLE_PAGES_WITH_MASTER)));
+    const user = userEvent.setup();
+    const { router } = renderAppAtUrl('/master/query-types');
+    await screen.findByText('New');
+    await expectNoAccessibilityViolations();
+
+    await user.click(screen.getByRole('button', { name: 'New item' }));
+    await screen.findByRole('dialog');
+    await expectNoAccessibilityViolations();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await router.navigate({ to: '/master/follow-up-lists' });
+    await screen.findByText('Call');
+    await expectNoAccessibilityViolations();
+  });
+
+  it('my follow-ups queue page for zero-rights user and admin with assignee picker', async () => {
+    signIn(SAMPLE_ACCESS_NO_PAGES);
+    renderAppAtUrl('/follow-ups');
+    await screen.findByText('Confirm enterprise pricing quote');
+    await expectNoAccessibilityViolations();
+
+    cleanup();
+    signIn(SAMPLE_ACCESS_ADMIN);
+    renderAppAtUrl('/follow-ups');
+    const assigneeSelect = await screen.findByLabelText('Team member');
+    await within(assigneeSelect).findByText('Priya Nair');
     await expectNoAccessibilityViolations();
   });
 });

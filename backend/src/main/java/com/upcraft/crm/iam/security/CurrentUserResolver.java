@@ -2,6 +2,7 @@ package com.upcraft.crm.iam.security;
 
 import java.util.UUID;
 
+import org.springframework.modulith.NamedInterface;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -15,6 +16,7 @@ import com.upcraft.crm.common.exception.UnauthorizedException;
  * The single place that reads identity claims out of the verified access token of the current request.
  */
 @Component
+@NamedInterface("api")
 public class CurrentUserResolver {
 
     /**
