@@ -1,10 +1,15 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
+import type { FollowUpQueuePageResponse } from '@/features/follow-ups/follow-ups-api';
+import type { components } from '@/lib/api/schema.generated';
 import type { ProblemDetail } from '@/lib/problem';
 import {
   SAMPLE_ACCESS_ADMIN,
   SAMPLE_BUSINESS_SUMMARY,
   SAMPLE_BUSINESSES,
   SAMPLE_CONTACTS,
+  SAMPLE_FOLLOW_UPS,
+  SAMPLE_MASTER_ITEMS_BY_TYPE,
+  SAMPLE_MASTER_TYPES,
   SAMPLE_ME_ADMIN,
   SAMPLE_MEMBERS,
   SAMPLE_PAGES,
@@ -233,5 +238,159 @@ export const defaultMockHandlers: HttpHandler[] = [
   }),
   http.delete('/api/v1/contacts/:contactId', () => {
     return new HttpResponse(null, { status: 204 });
+  }),
+  http.get('/api/v1/master-types', () => {
+    return HttpResponse.json(SAMPLE_MASTER_TYPES);
+  }),
+  http.get('/api/v1/masters/:typeCode/items', ({ params, request }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const items = SAMPLE_MASTER_ITEMS_BY_TYPE[typeCode] ?? [];
+    const activeFilter = new URL(request.url).searchParams.get('active');
+    const filteredItems = items.filter((masterItem) => {
+      if (activeFilter === 'true') {
+        return masterItem.active;
+      }
+      if (activeFilter === 'false') {
+        return !masterItem.active;
+      }
+      return true;
+    });
+    return HttpResponse.json(filteredItems);
+  }),
+  http.post('/api/v1/masters/:typeCode/items', async ({ params, request }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const payload = (await request.json()) as {
+      code?: string;
+      label: string;
+      category?: string;
+      color?: string;
+      sortOrder?: number;
+    };
+    const generatedCode =
+      payload.code ??
+      payload.label
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_');
+    return HttpResponse.json({
+      id: 'aaaa1111-1111-4111-8111-111111111199',
+      typeCode,
+      code: generatedCode,
+      label: payload.label,
+      category: payload.category ?? null,
+      color: payload.color ?? null,
+      sortOrder: payload.sortOrder ?? 100,
+      system: false,
+      active: true,
+      createdAt: '2026-12-17T08:10:00Z',
+      updatedAt: '2026-12-17T08:10:00Z',
+      version: 0,
+    });
+  }),
+  http.patch('/api/v1/masters/:typeCode/items/:itemId', async ({ params, request }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const itemId = String(params.itemId ?? '');
+    const payload = (await request.json()) as {
+      code: string;
+      label: string;
+      category?: string;
+      color?: string;
+      sortOrder: number;
+      version: number;
+    };
+    const existing = (SAMPLE_MASTER_ITEMS_BY_TYPE[typeCode] ?? []).find(
+      (masterItem) => masterItem.id === itemId,
+    );
+    return HttpResponse.json({
+      ...(existing ?? {
+        id: itemId,
+        typeCode,
+        system: false,
+        active: true,
+        createdAt: '2026-12-17T08:00:00Z',
+      }),
+      code: payload.code,
+      label: payload.label,
+      category: payload.category ?? null,
+      color: payload.color ?? null,
+      sortOrder: payload.sortOrder,
+      updatedAt: '2026-12-17T08:15:00Z',
+      version: payload.version + 1,
+    });
+  }),
+  http.post('/api/v1/masters/:typeCode/items/:itemId/deactivate', ({ params }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const itemId = String(params.itemId ?? '');
+    const existing = (SAMPLE_MASTER_ITEMS_BY_TYPE[typeCode] ?? [])[0];
+    return HttpResponse.json({
+      ...existing,
+      id: itemId,
+      active: false,
+      version: (existing?.version ?? 0) + 1,
+    });
+  }),
+  http.post('/api/v1/masters/:typeCode/items/:itemId/reactivate', ({ params }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const itemId = String(params.itemId ?? '');
+    const existing = (SAMPLE_MASTER_ITEMS_BY_TYPE[typeCode] ?? [])[0];
+    return HttpResponse.json({
+      ...existing,
+      id: itemId,
+      active: true,
+      version: (existing?.version ?? 0) + 1,
+    });
+  }),
+  http.post('/api/v1/masters/:typeCode/reorder', async ({ params, request }) => {
+    const typeCode = String(params.typeCode ?? '');
+    const payload = (await request.json()) as { orderedItemIds: string[] };
+    const items = SAMPLE_MASTER_ITEMS_BY_TYPE[typeCode] ?? [];
+    const itemsById = new Map(items.map((masterItem) => [masterItem.id, masterItem]));
+    const reordered = payload.orderedItemIds
+      .map((itemId, index) => {
+        const matched = itemsById.get(itemId);
+        return matched ? { ...matched, sortOrder: (index + 1) * 10 } : null;
+      })
+      .filter((masterItem) => masterItem !== null);
+    return HttpResponse.json(reordered);
+  }),
+  http.delete('/api/v1/masters/:typeCode/items/:itemId', () => {
+    return new HttpResponse(null, { status: 200 });
+  }),
+  http.get('/api/v1/follow-ups', ({ request }) => {
+    const requestUrl = new URL(request.url);
+    const bucketParam = requestUrl.searchParams.get('bucket')?.toLowerCase();
+    const assigneeIdParam = requestUrl.searchParams.get('assigneeId');
+    const pageNumber = Number(requestUrl.searchParams.get('page') ?? '0');
+    const pageSize = Number(requestUrl.searchParams.get('size') ?? '20');
+
+    const matchingItems = SAMPLE_FOLLOW_UPS.filter((followUpItem) => {
+      if (assigneeIdParam && followUpItem.assigneeUserId !== assigneeIdParam) {
+        return false;
+      }
+      if (bucketParam === 'overdue') {
+        return followUpItem.overdue;
+      }
+      if (bucketParam === 'today') {
+        return !followUpItem.overdue && followUpItem.id.endsWith('02');
+      }
+      if (bucketParam === 'upcoming') {
+        return !followUpItem.overdue && followUpItem.id.endsWith('03');
+      }
+      return true;
+    });
+
+    const startOffset = pageNumber * pageSize;
+    const pagedContent = matchingItems.slice(startOffset, startOffset + pageSize);
+    const payload: FollowUpQueuePageResponse = {
+      content: pagedContent,
+      totalElements: matchingItems.length,
+      totalPages: Math.max(1, Math.ceil(matchingItems.length / pageSize)),
+      currentPage: pageNumber,
+      pageSize,
+    };
+
+    return HttpResponse.json(
+      payload as unknown as components['schemas']['PageResponseDTOFollowUpResponseDTO'],
+    );
   }),
 ];

@@ -492,6 +492,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessId}/summary": {
         parameters: {
             query?: never;
@@ -863,6 +879,59 @@ export interface components {
             pageCode: string;
             /** Format: int32 */
             sortOrder: number;
+        };
+        ContactSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+        };
+        FollowUpResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            parentType: string;
+            /** Format: uuid */
+            parentId: string;
+            subject: string;
+            description: string;
+            mode: components["schemas"]["MasterItemSummaryDTO"];
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            followUpStatus: "SCHEDULED" | "COMPLETED" | "RESCHEDULED" | "CANCELLED";
+            overdue: boolean;
+            /** Format: uuid */
+            assigneeUserId: string;
+            outcome: components["schemas"]["MasterItemSummaryDTO"];
+            /** Format: date-time */
+            completedAt: string;
+            /** Format: uuid */
+            completedByUserId: string;
+            completionNote: string;
+            /** Format: uuid */
+            previousFollowUpId: string;
+            contacts: components["schemas"]["ContactSummaryDTO"][];
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MasterItemSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            active: boolean;
+        };
+        PageResponseDTOFollowUpResponseDTO: {
+            content: components["schemas"]["FollowUpResponseDTO"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         PageResponseDTOContactResponseDTO: {
             content: components["schemas"]["ContactResponseDTO"][];
@@ -1815,6 +1884,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MasterTypeResponseDTO"][];
+                };
+            };
+        };
+    };
+    readQueue: {
+        parameters: {
+            query?: {
+                bucket?: string;
+                assigneeId?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOFollowUpResponseDTO"];
                 };
             };
         };

@@ -46,6 +46,24 @@ const LazyContactsPage = lazy(() =>
   })),
 );
 
+const LazyQueryTypesPage = lazy(() =>
+  import('@/features/master/QueryTypesPage').then((module) => ({
+    default: module.QueryTypesPage,
+  })),
+);
+
+const LazyFollowUpListsPage = lazy(() =>
+  import('@/features/master/FollowUpListsPage').then((module) => ({
+    default: module.FollowUpListsPage,
+  })),
+);
+
+const LazyFollowUpsPage = lazy(() =>
+  import('@/features/follow-ups/FollowUpsPage').then((module) => ({
+    default: module.FollowUpsPage,
+  })),
+);
+
 /**
  * Root layout wrapping all routes in an ErrorBoundary.
  */
@@ -232,5 +250,42 @@ export function ContactsRouteComponent() {
         <LazyContactsPage />
       </Suspense>
     </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Query types master lists route wrapper.
+ */
+export function QueryTypesRouteComponent() {
+  return (
+    <RequireAccess pageCode="QUERY_TYPES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyQueryTypesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Follow-up lists master route wrapper.
+ */
+export function FollowUpListsRouteComponent() {
+  return (
+    <RequireAccess pageCode="FOLLOW_UP_LISTS">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyFollowUpListsPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Signed-in lazy route wrapper for the My follow-ups queue (available to all signed-in members without a PageCode).
+ */
+export function FollowUpsRouteComponent() {
+  return (
+    <Suspense fallback={<RouteChunkFallback />}>
+      <LazyFollowUpsPage />
+    </Suspense>
   );
 }

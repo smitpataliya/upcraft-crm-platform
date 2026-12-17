@@ -1,15 +1,38 @@
-import { Building2, Contact, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
+import {
+  Building2,
+  CalendarCheck,
+  Contact,
+  LayoutDashboard,
+  ListChecks,
+  ListOrdered,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /**
  * Page codes currently implemented in the frontend application.
  */
-export type BuiltPageCode = 'DASHBOARD' | 'BUSINESSES' | 'CONTACTS' | 'USERS' | 'ROLES_AND_ACCESS';
+export type BuiltPageCode =
+  | 'DASHBOARD'
+  | 'BUSINESSES'
+  | 'CONTACTS'
+  | 'QUERY_TYPES'
+  | 'FOLLOW_UP_LISTS'
+  | 'USERS'
+  | 'ROLES_AND_ACCESS';
 
 /**
  * Navigation route paths for built screens.
  */
-export type BuiltPagePath = '/' | '/businesses' | '/contacts' | '/users' | '/roles';
+export type BuiltPagePath =
+  | '/'
+  | '/businesses'
+  | '/contacts'
+  | '/master/query-types'
+  | '/master/follow-up-lists'
+  | '/users'
+  | '/roles';
 
 /**
  * Definition of a built screen in the frontend feature registry.
@@ -44,6 +67,18 @@ export const BUILT_FEATURE_REGISTRY: Readonly<Record<BuiltPageCode, BuiltFeature
     labelKey: 'shell.pages.CONTACTS',
     icon: Contact,
   },
+  QUERY_TYPES: {
+    pageCode: 'QUERY_TYPES',
+    to: '/master/query-types',
+    labelKey: 'shell.pages.QUERY_TYPES',
+    icon: ListChecks,
+  },
+  FOLLOW_UP_LISTS: {
+    pageCode: 'FOLLOW_UP_LISTS',
+    to: '/master/follow-up-lists',
+    labelKey: 'shell.pages.FOLLOW_UP_LISTS',
+    icon: ListOrdered,
+  },
   USERS: {
     pageCode: 'USERS',
     to: '/users',
@@ -57,6 +92,41 @@ export const BUILT_FEATURE_REGISTRY: Readonly<Record<BuiltPageCode, BuiltFeature
     icon: ShieldCheck,
   },
 };
+
+/**
+ * Built screen entry that is available to every signed-in tenant member without a PageCode right.
+ */
+export interface SignedInNavigationEntry {
+  id: string;
+  to: '/follow-ups';
+  labelKey: string;
+  icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+}
+
+/**
+ * Navigation group available to all signed-in members above page-permission groups.
+ */
+export interface SignedInNavigationGroup {
+  groupCode: 'MY_WORK';
+  entries: SignedInNavigationEntry[];
+}
+
+/**
+ * Personal workspace navigation entries that have no page code in GET /api/v1/pages.
+ */
+export const SIGNED_IN_NAVIGATION_GROUPS: readonly SignedInNavigationGroup[] = [
+  {
+    groupCode: 'MY_WORK',
+    entries: [
+      {
+        id: 'MY_FOLLOW_UPS',
+        to: '/follow-ups',
+        labelKey: 'shell.myFollowUps',
+        icon: CalendarCheck,
+      },
+    ],
+  },
+];
 
 /**
  * Checks whether a page code from GET /api/v1/pages corresponds to a built frontend screen.

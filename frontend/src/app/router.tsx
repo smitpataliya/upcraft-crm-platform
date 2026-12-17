@@ -6,8 +6,11 @@ import {
   BusinessesRouteComponent,
   ContactsRouteComponent,
   DashboardRouteComponent,
+  FollowUpListsRouteComponent,
+  FollowUpsRouteComponent,
   LoginRouteComponent,
   ProtectedShellLayout,
+  QueryTypesRouteComponent,
   RoleDetailRouteComponent,
   RolesRouteComponent,
   RootRouteLayout,
@@ -100,6 +103,28 @@ const contactsRoute = createRoute({
   component: ContactsRouteComponent,
 });
 
+const queryTypesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/master/query-types',
+  component: QueryTypesRouteComponent,
+});
+
+const followUpListsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/master/follow-up-lists',
+  component: FollowUpListsRouteComponent,
+});
+
+const followUpsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/follow-ups',
+  validateSearch: (search: Record<string, unknown>): { bucket?: string; assigneeId?: string } => ({
+    bucket: typeof search.bucket === 'string' ? search.bucket : undefined,
+    assigneeId: typeof search.assigneeId === 'string' ? search.assigneeId : undefined,
+  }),
+  component: FollowUpsRouteComponent,
+});
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/forbidden',
@@ -116,6 +141,9 @@ const routeTree = rootRoute.addChildren([
     businessesRoute,
     businessDetailRoute,
     contactsRoute,
+    followUpsRoute,
+    queryTypesRoute,
+    followUpListsRoute,
     usersRoute,
     rolesRoute,
     roleDetailRoute,

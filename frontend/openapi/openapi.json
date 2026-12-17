@@ -1223,6 +1223,58 @@
         }
       }
     },
+    "/api/v1/follow-ups" : {
+      "get" : {
+        "tags" : [ "follow-up-queue-controller" ],
+        "operationId" : "readQueue",
+        "parameters" : [ {
+          "name" : "bucket",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "assigneeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDTOFollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{businessId}/summary" : {
       "get" : {
         "tags" : [ "Businesses" ],
@@ -2309,6 +2361,139 @@
           }
         },
         "required" : [ "categories", "categoryRequired", "code", "name", "pageCode", "sortOrder", "supportsColor" ]
+      },
+      "ContactSummaryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fullName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id" ]
+      },
+      "FollowUpResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "parentType" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "scheduledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "followUpStatus" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "RESCHEDULED", "CANCELLED" ]
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "outcome" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedByUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "completionNote" : {
+            "type" : "string"
+          },
+          "previousFollowUpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContactSummaryDTO"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "assigneeUserId", "completedAt", "completedByUserId", "completionNote", "contacts", "createdAt", "description", "followUpStatus", "id", "mode", "outcome", "overdue", "parentId", "parentType", "previousFollowUpId", "scheduledAt", "subject", "version" ]
+      },
+      "MasterItemSummaryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "code", "id", "label" ]
+      },
+      "PageResponseDTOFollowUpResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FollowUpResponseDTO"
+            }
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "content", "currentPage", "pageSize", "totalElements", "totalPages" ]
       },
       "PageResponseDTOContactResponseDTO" : {
         "type" : "object",

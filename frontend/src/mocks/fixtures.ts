@@ -1,3 +1,4 @@
+import type { FollowUpItem } from '@/features/follow-ups/follow-ups-api';
 import type { components } from '@/lib/api/schema.generated';
 
 type TenantSummaryDTO = components['schemas']['TenantSummaryResponseDTO'];
@@ -11,6 +12,8 @@ type RoleDetailDTO = components['schemas']['RoleDetailResponseDTO'];
 type BusinessDTO = components['schemas']['BusinessResponseDTO'];
 type BusinessSummaryDTO = components['schemas']['BusinessSummaryResponseDTO'];
 type ContactDTO = components['schemas']['ContactResponseDTO'];
+type MasterTypeDTO = components['schemas']['MasterTypeResponseDTO'];
+type MasterItemDTO = components['schemas']['MasterItemResponseDTO'];
 
 export type MyAccessFixture = MyAccessDTO;
 
@@ -164,6 +167,15 @@ export const SAMPLE_ACCESS_STANDARD_USER: MyAccessDTO = {
     ROLES_AND_ACCESS: { read: false, write: false },
     BUSINESS_SETTINGS: { read: false, write: false },
   },
+};
+
+export const SAMPLE_ACCESS_NO_PAGES: MyAccessDTO = {
+  role: {
+    id: USER_ROLE_ID,
+    name: 'Restricted member',
+    system: false,
+  },
+  pages: {},
 };
 
 export const SAMPLE_MEMBERS: MemberDTO[] = [
@@ -384,3 +396,313 @@ export const SAMPLE_CONTACT_ROHAN: ContactDTO = {
 };
 
 export const SAMPLE_CONTACTS: ContactDTO[] = [SAMPLE_CONTACT_MAYA, SAMPLE_CONTACT_ROHAN];
+
+export const SAMPLE_PAGES_WITH_MASTER: AccessPageDTO[] = [
+  ...SAMPLE_PAGES_WITH_CRM,
+  {
+    code: 'QUERY_TYPES',
+    group: 'MASTER_DATA',
+    name: 'Query types',
+    description: 'Master list of inquiry query types',
+    adminOnly: false,
+  },
+  {
+    code: 'FOLLOW_UP_LISTS',
+    group: 'MASTER_DATA',
+    name: 'Follow-up and communication lists',
+    description: 'Follow-up modes and communication lists',
+    adminOnly: false,
+  },
+];
+
+export const SAMPLE_ACCESS_MASTER_ADMIN: MyAccessDTO = {
+  ...SAMPLE_ACCESS_CRM_ADMIN,
+  pages: {
+    ...SAMPLE_ACCESS_CRM_ADMIN.pages,
+    QUERY_TYPES: { read: true, write: true },
+    FOLLOW_UP_LISTS: { read: true, write: true },
+  },
+};
+
+export const SAMPLE_ACCESS_MASTER_READ_ONLY: MyAccessDTO = {
+  ...SAMPLE_ACCESS_CRM_READ_ONLY,
+  pages: {
+    ...SAMPLE_ACCESS_CRM_READ_ONLY.pages,
+    QUERY_TYPES: { read: true, write: false },
+    FOLLOW_UP_LISTS: { read: true, write: false },
+  },
+};
+
+export const SAMPLE_MASTER_TYPES: MasterTypeDTO[] = [
+  {
+    code: 'INQUIRY_STATUS',
+    name: 'Inquiry statuses',
+    categoryRequired: true,
+    categories: ['OPEN', 'ACTIVE', 'CONVERTED', 'CLOSED'],
+    supportsColor: true,
+    pageCode: 'QUERY_TYPES',
+    sortOrder: 10,
+  },
+  {
+    code: 'INQUIRY_QUERY_TYPE',
+    name: 'Inquiry query types',
+    categoryRequired: false,
+    categories: [],
+    supportsColor: false,
+    pageCode: 'QUERY_TYPES',
+    sortOrder: 20,
+  },
+  {
+    code: 'FOLLOW_UP_MODE',
+    name: 'Follow-up modes',
+    categoryRequired: true,
+    categories: ['EMAIL', 'WHATSAPP', 'SMS', 'CALL', 'MEETING', 'VISIT'],
+    supportsColor: false,
+    pageCode: 'FOLLOW_UP_LISTS',
+    sortOrder: 30,
+  },
+  {
+    code: 'COMMUNICATION_TYPE',
+    name: 'Communication types',
+    categoryRequired: true,
+    categories: ['EMAIL', 'WHATSAPP', 'SMS', 'CALL', 'MEETING', 'VISIT'],
+    supportsColor: false,
+    pageCode: 'FOLLOW_UP_LISTS',
+    sortOrder: 40,
+  },
+  {
+    code: 'COMMUNICATION_OUTCOME',
+    name: 'Communication outcomes',
+    categoryRequired: true,
+    categories: ['POSITIVE', 'NEUTRAL', 'NEGATIVE'],
+    supportsColor: false,
+    pageCode: 'FOLLOW_UP_LISTS',
+    sortOrder: 50,
+  },
+];
+
+export const MASTER_STATUS_NEW_ID = 'aaaa1111-1111-4111-8111-111111111101';
+export const MASTER_STATUS_ASSIGNED_ID = 'aaaa1111-1111-4111-8111-111111111102';
+export const MASTER_STATUS_CUSTOM_ID = 'aaaa1111-1111-4111-8111-111111111103';
+export const MASTER_STATUS_ARCHIVED_CUSTOM_ID = 'aaaa1111-1111-4111-8111-111111111104';
+
+export const SAMPLE_MASTER_ITEMS_BY_TYPE: Record<string, MasterItemDTO[]> = {
+  INQUIRY_STATUS: [
+    {
+      id: MASTER_STATUS_NEW_ID,
+      typeCode: 'INQUIRY_STATUS',
+      code: 'NEW',
+      label: 'New',
+      category: 'OPEN',
+      color: '#2563EB',
+      sortOrder: 10,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+    {
+      id: MASTER_STATUS_ASSIGNED_ID,
+      typeCode: 'INQUIRY_STATUS',
+      code: 'ASSIGNED',
+      label: 'Assigned',
+      category: 'ACTIVE',
+      color: '#7C3AED',
+      sortOrder: 20,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+    {
+      id: MASTER_STATUS_CUSTOM_ID,
+      typeCode: 'INQUIRY_STATUS',
+      code: 'QUALIFYING',
+      label: 'Qualifying',
+      category: 'ACTIVE',
+      color: '#0EA5E9',
+      sortOrder: 30,
+      system: false,
+      active: true,
+      createdAt: '2026-12-17T08:05:00Z',
+      updatedAt: '2026-12-17T08:05:00Z',
+      version: 1,
+    },
+    {
+      id: MASTER_STATUS_ARCHIVED_CUSTOM_ID,
+      typeCode: 'INQUIRY_STATUS',
+      code: 'PAUSED',
+      label: 'Paused',
+      category: 'ACTIVE',
+      color: '#6B7280',
+      sortOrder: 40,
+      system: false,
+      active: false,
+      createdAt: '2026-12-17T08:06:00Z',
+      updatedAt: '2026-12-17T08:06:00Z',
+      version: 0,
+    },
+  ],
+  INQUIRY_QUERY_TYPE: [
+    {
+      id: 'bbbb1111-1111-4111-8111-111111111101',
+      typeCode: 'INQUIRY_QUERY_TYPE',
+      code: 'GENERAL',
+      label: 'General',
+      category: null,
+      color: null,
+      sortOrder: 10,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+    {
+      id: 'bbbb1111-1111-4111-8111-111111111102',
+      typeCode: 'INQUIRY_QUERY_TYPE',
+      code: 'PRICING',
+      label: 'Pricing',
+      category: null,
+      color: null,
+      sortOrder: 20,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+  ],
+  FOLLOW_UP_MODE: [
+    {
+      id: 'cccc1111-1111-4111-8111-111111111101',
+      typeCode: 'FOLLOW_UP_MODE',
+      code: 'CALL',
+      label: 'Call',
+      category: 'CALL',
+      color: null,
+      sortOrder: 10,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+  ],
+  COMMUNICATION_TYPE: [
+    {
+      id: 'dddd1111-1111-4111-8111-111111111101',
+      typeCode: 'COMMUNICATION_TYPE',
+      code: 'EMAIL',
+      label: 'Email',
+      category: 'EMAIL',
+      color: null,
+      sortOrder: 10,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+  ],
+  COMMUNICATION_OUTCOME: [
+    {
+      id: 'eeee1111-1111-4111-8111-111111111101',
+      typeCode: 'COMMUNICATION_OUTCOME',
+      code: 'CONNECTED',
+      label: 'Connected',
+      category: 'POSITIVE',
+      color: null,
+      sortOrder: 10,
+      system: true,
+      active: true,
+      createdAt: '2026-12-17T08:00:00Z',
+      updatedAt: '2026-12-17T08:00:00Z',
+      version: 0,
+    },
+  ],
+};
+
+export const SAMPLE_FOLLOW_UPS: FollowUpItem[] = [
+  {
+    id: 'ffff1111-1111-4111-8111-111111111101',
+    parentType: 'INQUIRY',
+    parentId: '99991111-1111-4111-8111-111111111101',
+    subject: 'Confirm enterprise pricing quote',
+    description: 'Walk through volume tier discounts before renewal deadline.',
+    mode: {
+      id: 'cccc1111-1111-4111-8111-111111111101',
+      code: 'CALL',
+      label: 'Call',
+      active: true,
+    },
+    scheduledAt: '2026-12-15T09:30:00Z',
+    followUpStatus: 'SCHEDULED',
+    overdue: true,
+    assigneeUserId: '66666666-6666-4666-8666-666666666661',
+    outcome: null,
+    completedAt: null,
+    completedByUserId: null,
+    completionNote: null,
+    previousFollowUpId: null,
+    contacts: [
+      { id: '77771111-1111-4111-8111-111111111101', fullName: 'Aarav Mehta' },
+      { id: '77771111-1111-4111-8111-111111111102', fullName: 'Divya Shah' },
+      { id: '77771111-1111-4111-8111-111111111103', fullName: 'Rohan Joshi' },
+    ],
+    version: 0,
+    createdAt: '2026-12-14T08:00:00Z',
+  },
+  {
+    id: 'ffff1111-1111-4111-8111-111111111102',
+    parentType: 'LEAD',
+    parentId: '99991111-1111-4111-8111-111111111102',
+    subject: 'Send revised onboarding checklist',
+    description: null,
+    mode: {
+      id: 'cccc1111-1111-4111-8111-111111111102',
+      code: 'EMAIL',
+      label: 'Email',
+      active: false,
+    },
+    scheduledAt: '2020-01-10T11:00:00Z',
+    followUpStatus: 'SCHEDULED',
+    overdue: false,
+    assigneeUserId: '66666666-6666-4666-8666-666666666661',
+    outcome: null,
+    completedAt: null,
+    completedByUserId: null,
+    completionNote: null,
+    previousFollowUpId: null,
+    contacts: [{ id: '77771111-1111-4111-8111-111111111104', fullName: 'Kiran Patel' }],
+    version: 1,
+    createdAt: '2026-12-16T07:00:00Z',
+  },
+  {
+    id: 'ffff1111-1111-4111-8111-111111111103',
+    parentType: 'CUSTOM_RECORD',
+    parentId: '99991111-1111-4111-8111-111111111103',
+    subject: 'Quarterly compliance check-in',
+    description: 'Confirm warehouse audit readiness.',
+    mode: {
+      id: 'cccc1111-1111-4111-8111-111111111103',
+      code: 'MEETING',
+      label: 'Meeting',
+      active: true,
+    },
+    scheduledAt: '2030-01-20T14:00:00Z',
+    followUpStatus: 'RESCHEDULED',
+    overdue: false,
+    assigneeUserId: '66666666-6666-4666-8666-666666666662',
+    outcome: null,
+    completedAt: null,
+    completedByUserId: null,
+    completionNote: null,
+    previousFollowUpId: null,
+    contacts: [],
+    version: 0,
+    createdAt: '2026-12-17T06:00:00Z',
+  },
+];

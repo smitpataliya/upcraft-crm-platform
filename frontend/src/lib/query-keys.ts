@@ -18,6 +18,13 @@ export interface ContactsQueryFilters {
   sortDirection: string;
 }
 
+export interface FollowUpsQueryFilters {
+  bucket?: string;
+  assigneeId?: string;
+  page: number;
+  size: number;
+}
+
 /**
  * Centralized TanStack Query keys for the application.
  * Keys never include access tokens, invitation tokens, passwords, or email addresses.
@@ -45,4 +52,13 @@ export const queryKeys = {
     ['contacts', tenantId, 'list', filters] as const,
   contactDetail: (tenantId: string, contactId: string) =>
     ['contacts', tenantId, 'detail', contactId] as const,
+  masterTypes: () => ['master', 'types'] as const,
+  masterItemsScope: (tenantId: string) => ['master', tenantId, 'items'] as const,
+  masterItemsTypeScope: (tenantId: string, typeCode: string) =>
+    ['master', tenantId, 'items', typeCode] as const,
+  masterItems: (tenantId: string, typeCode: string, active?: boolean) =>
+    ['master', tenantId, 'items', typeCode, { active: active ?? null }] as const,
+  followUpsScope: (tenantId: string) => ['follow-ups', tenantId] as const,
+  followUpsQueue: (tenantId: string, filters: FollowUpsQueryFilters) =>
+    ['follow-ups', tenantId, 'queue', filters] as const,
 } as const;

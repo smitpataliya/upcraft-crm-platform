@@ -71,6 +71,13 @@
       "BUSINESS_INACTIVE": "Contacts cannot be added to an inactive business. Reactivate it first.",
       "BUSINESS_LIMIT_REACHED": "This workspace has reached its maximum number of businesses.",
       "CONTACT_LIMIT_REACHED": "This workspace has reached its maximum number of contacts.",
+      "MASTER_ITEM_VERSION_CONFLICT": "This item was changed by someone else. The latest data has been reloaded.",
+      "MASTER_ITEM_CODE_TAKEN": "An item with this code already exists in this list.",
+      "MASTER_ITEM_IN_USE": "This item is currently in use and cannot be deleted. Deactivate it instead.",
+      "MASTER_ITEM_LAST_IN_CATEGORY": "This is the last active item in its category and cannot be deactivated or moved.",
+      "MASTER_ITEM_LIMIT_REACHED": "This list has reached its maximum of 200 items.",
+      "MASTER_ITEM_SYSTEM_LOCKED": "System default items cannot be deleted and keep their code and category.",
+      "MASTER_TYPE_NOT_FOUND": "This master list could not be found.",
       "RESOURCE_NOT_FOUND": "The requested item could not be found.",
       "METHOD_NOT_ALLOWED": "This action is not supported.",
       "TOO_MANY_REQUESTS": "Too many attempts. Wait {{wait}} and try again.",
@@ -123,16 +130,20 @@
     "currentBusiness": "Active business",
     "userMenuLabel": "Account menu",
     "groups": {
+      "MY_WORK": "My work",
       "CRM": "CRM",
       "SUPPORT": "Support",
       "MESSAGING": "Messaging",
       "MASTER_DATA": "Master data",
       "SETTINGS": "Settings"
     },
+    "myFollowUps": "My follow-ups",
     "pages": {
       "DASHBOARD": "Dashboard",
       "BUSINESSES": "Businesses",
       "CONTACTS": "Contacts",
+      "QUERY_TYPES": "Query types",
+      "FOLLOW_UP_LISTS": "Follow-up lists",
       "USERS": "Users",
       "ROLES_AND_ACCESS": "Roles and access"
     },
@@ -468,5 +479,130 @@
     "searchPlaceholder": "Type to search businesses...",
     "loadFailed": "Businesses could not be loaded. Try typing again.",
     "moreResults": "Showing the first {{count}} matches. Type to narrow the list."
+  },
+  "master": {
+    "pages": {
+      "queryTypes": {
+        "title": "Query types",
+        "subtitle": "Configure inquiry statuses and inquiry query types for your workspace."
+      },
+      "followUpLists": {
+        "title": "Follow-up lists",
+        "subtitle": "Manage follow-up modes, communication types, and communication outcomes."
+      }
+    },
+    "addButton": "New item",
+    "editButton": "Edit",
+    "deactivateButton": "Deactivate",
+    "reactivateButton": "Reactivate",
+    "deleteButton": "Delete",
+    "moveUpButton": "Move up",
+    "moveDownButton": "Move down",
+    "defaultBadge": "Default",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "filterAll": "All",
+    "filterActiveOnly": "Active only",
+    "statusFilterLabel": "Filter master items by status",
+    "searchPlaceholder": "Search by label, code, or category...",
+    "reorderHint": "Use Move up and Move down to set display order. System defaults keep their code and category and cannot be deleted.",
+    "columns": {
+      "label": "Label",
+      "code": "Code",
+      "category": "Category",
+      "color": "Colour",
+      "status": "Status"
+    },
+    "form": {
+      "createTitle": "New item in {{listName}}",
+      "editTitle": "Edit {{label}}",
+      "labelLabel": "Label",
+      "codeLabel": "Code",
+      "codeCreateHint": "Optional UPPER_SNAKE_CASE code (max 60). Leave blank to generate from the label.",
+      "codeEditHint": "UPPER_SNAKE_CASE identifier (letters, digits, underscores; max 60).",
+      "codeSystemHint": "System default item codes cannot be changed.",
+      "categoryLabel": "Category",
+      "categorySystemHint": "System default item categories cannot be changed.",
+      "chooseCategory": "Choose a category",
+      "colorLabel": "Colour",
+      "colorHint": "Optional 6-digit hex colour, such as #2563EB.",
+      "sortOrderLabel": "Sort order",
+      "sortOrderHint": "Optional position (0 to 100000). Leave blank to place at the end.",
+      "createSubmit": "Create item",
+      "saveSubmit": "Save changes",
+      "saving": "Saving..."
+    },
+    "validation": {
+      "labelRequired": "Enter an item label.",
+      "labelTooLong": "Label must be 120 characters or fewer.",
+      "codeRequired": "Enter an item code.",
+      "codeTooLong": "Code must be 60 characters or fewer.",
+      "codeFormat": "Use uppercase letters, digits, and underscores starting with a letter (for example, NEW_STATUS).",
+      "categoryRequired": "Choose a category.",
+      "categoryTooLong": "Category must be 40 characters or fewer.",
+      "invalidColor": "Enter a 6-digit hex colour such as #2563EB.",
+      "invalidSortOrder": "Enter a whole number between 0 and 100000."
+    },
+    "deleteConfirmTitle": "Delete {{label}}?",
+    "deleteConfirmDescription": "This removes the item from active lists. Items currently in use cannot be deleted.",
+    "deleteConfirmButton": "Delete item",
+    "createdToast": "Master item created.",
+    "updatedToast": "Master item updated.",
+    "deactivatedToast": "Master item deactivated.",
+    "reactivatedToast": "Master item reactivated.",
+    "reorderedToast": "List order updated.",
+    "deletedToast": "Master item deleted.",
+    "emptyTitle": "No items found",
+    "emptyDescription": "Add a custom item or adjust the active filter.",
+    "noTypesTitle": "No master lists configured",
+    "noTypesDescription": "No reference lists are assigned to this page."
+  },
+  "followUps": {
+    "title": "My follow-ups",
+    "assigneeHeading": "Follow-ups of {{name}}",
+    "subtitle": "Scheduled follow-ups ordered soonest first across your active workspace.",
+    "bucketFilterLabel": "Follow-up timeframe",
+    "buckets": {
+      "all": "All",
+      "overdue": "Overdue",
+      "today": "Today",
+      "upcoming": "Upcoming"
+    },
+    "assigneeFilterLabel": "Team member",
+    "myFollowUpsOption": "My follow-ups",
+    "unknownMember": "Unknown member",
+    "overdueBadge": "Overdue",
+    "moreContactsCount": "+{{count}}",
+    "columns": {
+      "subject": "Follow-up",
+      "mode": "Mode",
+      "dueAt": "Due",
+      "status": "Status",
+      "contacts": "Contacts",
+      "recordType": "Record"
+    },
+    "statuses": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "RESCHEDULED": "Rescheduled",
+      "CANCELLED": "Cancelled"
+    },
+    "parentTypes": {
+      "INQUIRY": "Inquiry",
+      "LEAD": "Lead",
+      "DEAL": "Deal",
+      "SUPPORT_TICKET": "Support ticket",
+      "CONTACT": "Contact",
+      "BUSINESS": "Business"
+    },
+    "emptyAllTitle": "You have no open follow-ups",
+    "emptyAllDescription": "Follow-ups are created from a record, such as an inquiry.",
+    "emptyOverdueTitle": "Nothing overdue",
+    "emptyOverdueDescription": "You are caught up on overdue follow-ups.",
+    "emptyTodayTitle": "Nothing due today",
+    "emptyTodayDescription": "No scheduled follow-ups are due today.",
+    "emptyUpcomingTitle": "Nothing upcoming",
+    "emptyUpcomingDescription": "No future follow-ups are scheduled yet.",
+    "liveStatus": "{{bucket}} follow-ups: {{count}} total, page {{current}} of {{total}}."
   }
 }
