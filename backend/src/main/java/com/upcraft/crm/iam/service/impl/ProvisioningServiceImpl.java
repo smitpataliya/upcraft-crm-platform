@@ -14,6 +14,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -31,6 +32,7 @@ import com.upcraft.crm.iam.entity.RoleEntity;
 import com.upcraft.crm.iam.entity.TenantMembershipEntity;
 import com.upcraft.crm.iam.enums.MembershipStatus;
 import com.upcraft.crm.iam.enums.SystemRole;
+import com.upcraft.crm.iam.model.BusinessProvisionedEvent;
 import com.upcraft.crm.iam.model.ProvisionBusinessRequest;
 import com.upcraft.crm.iam.model.ProvisionedBusiness;
 import com.upcraft.crm.iam.repository.InvitationRepository;
@@ -61,6 +63,7 @@ public class ProvisioningServiceImpl implements ProvisioningService {
     private final CrmInvitationProperties crmInvitationProperties;
     private final Clock applicationClock;
     private final Validator validator;
+    private final ApplicationEventPublisher applicationEventPublisher;
     private final TransactionTemplate writeTransactionTemplate;
 
     /**
@@ -74,12 +77,14 @@ public class ProvisioningServiceImpl implements ProvisioningService {
      * @param crmInvitationProperties holds how long an invitation is valid
      * @param applicationClock the application clock
      * @param validator checks the input
+     * @param applicationEventPublisher tells other modules that a business was created, inside the transaction
      * @param platformTransactionManager the tenant-aware transaction manager
      */
     public ProvisioningServiceImpl(PlatformProvisioningRepository platformProvisioningRepository,
             RoleRepository roleRepository, TenantMembershipRepository tenantMembershipRepository,
             InvitationRepository invitationRepository, AuditLogService auditLogService,
             CrmInvitationProperties crmInvitationProperties, Clock applicationClock, Validator validator,
+            ApplicationEventPublisher applicationEventPublisher,
             PlatformTransactionManager platformTransactionManager) {
         this.platformProvisioningRepository = platformProvisioningRepository;
         this.roleRepository = roleRepository;
@@ -89,6 +94,7 @@ public class ProvisioningServiceImpl implements ProvisioningService {
         this.crmInvitationProperties = crmInvitationProperties;
         this.applicationClock = applicationClock;
         this.validator = validator;
+        this.applicationEventPublisher = applicationEventPublisher;
         this.writeTransactionTemplate = new TransactionTemplate(platformTransactionManager);
     }
 
@@ -155,6 +161,8 @@ public class ProvisioningServiceImpl implements ProvisioningService {
         saveInvitation(tenantMembershipEntity.getId(), userId, tokenHash, invitationExpiresAt);
         auditLogService.record(tenantId, null, AuditAction.BUSINESS_PROVISIONED, AuditEntityType.TENANT, tenantId,
                 Map.of("slug", businessSlug, "adminUserId", userId.toString()));
+        // Synchronous: listeners (for example the master lists) run in this transaction; a failure rolls it back.
+        applicationEventPublisher.publishEvent(new BusinessProvisionedEvent(tenantId));
         return tenantMembershipEntity.getId();
     }
 

@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 
 import com.upcraft.crm.iam.security.AuthenticatedUser;
@@ -16,6 +17,7 @@ import com.upcraft.crm.iam.security.CurrentUserResolver;
  * page or level, or any doubt means "no".
  */
 @Slf4j
+@NamedInterface("api")
 @Component("accessGuard")
 @RequiredArgsConstructor
 public class AccessGuard {
