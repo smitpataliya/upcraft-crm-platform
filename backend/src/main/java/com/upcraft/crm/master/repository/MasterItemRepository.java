@@ -69,6 +69,15 @@ public interface MasterItemRepository extends JpaRepository<MasterItemEntity, UU
     long countByTypeCodeAndCategoryAndActiveTrue(String typeCode, String category);
 
     /**
+     * Lists the items of one category of one list, active and inactive.
+     *
+     * @param typeCode the list
+     * @param category the workflow category
+     * @return the items
+     */
+    List<MasterItemEntity> findByTypeCodeAndCategory(String typeCode, String category);
+
+    /**
      * Finds the highest display order used in one list.
      *
      * @param typeCode the list

@@ -1,7 +1,7 @@
 # upcraft-crm-platform - Inquiry (internal, M3) Plan
 
 ## Task Level: T2 (new tenant table, new module, new endpoints and access rules; no public endpoint, no background job). It sits inside the approved T3 slice, so ADR-0016 and ADR-0017 already cover its main decisions and no new ADR is needed. Two small decisions are recorded here (section 7).
-## Status: Draft. Waiting for the owner's answers to the five questions in section 2. Nothing is written or run yet.
+## Status: In progress. 17-12-2026: the owner told Claude to implement M3 ("please implement the thing you have to implement") without answering the five questions in section 2, so the **default answer to each question is used**. Any answer can still be changed before the commits.
 
 Parent plan: `17-12-2026 - upcraft-crm-platform_inquiry-vertical-slice_plan.md` (approved 17-12-2026; M1 and M2 done and committed). This plan details step M3 and refines its checklist items M3.1 and M3.2. Where the two differ, the differences are listed in section 2 and need the owner's yes.
 
@@ -44,7 +44,7 @@ Sources read for this plan: the parent plan, ADR-0017, docs 04, 05, 09 and 02 (i
 - **Weakest link:** the engagement endpoints are many (notes, assignments, follow-ups with four actions, communications with four actions, timeline), so one forgotten `@RequiresAccess` or a wrong page on one of them is the most likely defect. The start-up guard `EndpointAccessGuardTest` catches a missing annotation but not a wrong level or page. Prevention: one access test that walks every `/inquiries/{id}/...` route with three roles (no access, Read only, Write) and checks 403 / read-only / success (IQ-10).
 - **Likeliest failures in six months:**
   1. **Cross-tenant read through the new native `assignment` condition or through `inquiry` queries.** Prevention: Row-Level Security on `inquiry` and `inquiry_number_seq`, `tenant_id` first in every index, and two-tenant tests for the list, the summary, the assignee filter and the number sequence.
-  2. **Slow list or search at large volume** (doc 02 targets p95 under 300 ms at 1 M rows per business). A contains search on name and subject cannot use a normal index. Prevention: filters by status, assignee and date use indexes; the text search is measured on a seeded large table before M3 is called done; a trigram index (`pg_trgm`, needs a database extension decision) is the escape, not built now. **Not measured yet.**
+  2. **Slow list or search at large volume** (doc 02 targets p95 under 300 ms at 1 M rows per business). A contains search on name and subject cannot use a normal index. Prevention: filters by status, assignee and date use indexes; the text search is measured on a seeded large table before M3 is called done; a trigram index (`pg_trgm`, needs a database extension decision) is the escape, not built now. **Measured 17-12-2026 at 100,000 rows (see section 14): the target is met for the list, the filters and the summary and missed by the text search. Decision on the search needed from the owner.**
   3. **Number sequence contention or gaps** under parallel creates. Prevention: one row-locked upsert per business in the same transaction as the insert, a 20-parallel test (IQ-1); a rollback gives the number back, so numbers stay gap-free.
 - **Hidden requirements noted:** optimistic locking on edits (`version`), soft delete columns (kept for consistency; no delete endpoint), a business that is deactivated after linking (old link stays, new link refused), the requester's email and phone never in logs or errors (IQ-8), page-size cap and sort allow-list, `Cache-Control: no-store` on responses like the Business controller, time stored in UTC.
 - **Rollback:** M3 adds a table and endpoints only. Reverting the commit and leaving `V11` in place is safe (forward-only, the table is unused). No flag is needed because nothing else calls it yet.
@@ -141,11 +141,37 @@ All under `/api/v1`, problem+json errors, DTOs only, no entity returned, page si
 
 ## 13. Implementation Checklist
 - [ ] 0. Read the Java, entity, SQL, API, testing, security and performance rule files from `CLAUDE.md`; `git status`; run the baseline `mvn test` and record the count; confirm `V11` is free; read `AssignmentServiceImpl` transaction behaviour and `BusinessRepository` search style (two assumptions in section 2)
-- [ ] M3.1 `V11`, entity, repository, number allocation, DTOs, mapper, `InquiryService` (create, list, detail, change, summary, status, assign, close), lookup and usage counters; tests IQ-1 to IQ-5, IQ-7 to IQ-9, IQ-12, IQ-13, `InquiryQueryCountTest`
-- [ ] M3.2 `InquiryController` and `InquiryEngagementController`; tests IQ-6, IQ-10, IQ-11, `EndpointAccessGuardTest`
-- [ ] M3.3 Large-table list and search measurement (seed about 100k rows in a test, record time and plan; do not claim a 1 M figure)
-- [ ] M3.4 `upcraft-code-review` and `upcraft-security-review`; fix findings; OpenAPI snapshot (owner approval); docs (doc 05, doc 04, module page, `AGENTS.md`, ADR-0017 line, parent plan checklist)
+- [ ] M3.1 `V11`, entity, repository, number allocation, DTOs, mapper, `InquiryService` (create, list, detail, change, summary, status, assign, close), lookup and usage counters; tests IQ-1 to IQ-5, IQ-7 to IQ-9, IQ-12, IQ-13, `InquiryQueryCountTest`. **Done 17-12-2026 (the migration is `V12`; `V11` was taken). The 13 `Inquiry*Test` classes pass (56 tests); the full suite passed (368 tests) before `InquiryQueryCountTest` (2 tests, pass) and the measurement test were added. `InquiryQueryCountTest` proves a page of 5 and a page of 50 take the same number of statements (no query per row); its upper limits (7 for a list page, 5 for the summary) are my estimates, not the observed counts, so they are loose.**
+- [x] M3.2 `InquiryController` and `InquiryEngagementController`; tests IQ-6, IQ-10, IQ-11, `EndpointAccessGuardTest` (17-12-2026, passing)
+- [x] M3.3 Large-table list and search measurement (seed about 100k rows in a test, record time and plan; do not claim a 1 M figure). Done 17-12-2026 with `InquiryLargeTableMeasurementTest` (runs only with `-Dinquiry.measure=true`); the query plan was not captured (see section 14)
+- [ ] M3.4 `upcraft-code-review` and `upcraft-security-review`; fix findings; OpenAPI snapshot (owner approval); docs (doc 05, doc 04, module page, `AGENTS.md`, ADR-0017 line, parent plan checklist). **Review by reading done 17-12-2026 (no defect needing a code change; three low items); OpenAPI snapshot copied 17-12-2026; docs go to Gemini (GP-7) and are not done; the search decision below is open.**
 - [ ] M3.5 Owner approves commits; definition-of-done report (what ran, what did not, remaining risks)
 
-## 14. Not Verified by This Plan
-Nothing here has run. Specifically: the `AssignmentServiceImpl` transaction behaviour, the Business search pattern, every statement count and timing, the search speed at volume, whether the existing `ErrorCode` values already cover the new cases, and whether `ModularityTest` accepts the planned dependencies. Effort is my estimate, not a measurement: about one to two weeks for one experienced developer for M3.1 to M3.5 including the review.
+## 14. Measured on 17-12-2026 (100,000 inquiries, one workspace)
+`InquiryLargeTableMeasurementTest`, run with `mvn test -Dtest=InquiryLargeTableMeasurementTest -Dinquiry.measure=true`. One SQL statement seeded 100,000 rows as the database owner (20,000 `ASSIGNED`, 80,000 `NEW`, 2,000 with one assignee), then `ANALYZE`. Requests ran one at a time through MockMvc with a real sign-in token, a throw-away Postgres container, 3 warm-up runs and 20 timed runs, page size 20. These are test-machine figures, not production figures, and include MockMvc and the access check.
+
+| Scenario | median | p95 | statements | matches |
+|---|---|---|---|---|
+| list, first page | 90 ms | 115 ms | 9 | 100,000 |
+| list, last page (offset 99,980) | 135 ms | 146 ms | 9 | 100,000 |
+| filter by status | 74 ms | 91 ms | 9 | 20,000 |
+| filter by category OPEN | 75 ms | 85 ms | 10 | 80,000 |
+| filter by assignee | 92 ms | 118 ms | 9 | 2,000 |
+| sort by requester name | 137 ms | 154 ms | 9 | 100,000 |
+| search text that matches every row | 109 ms | 147 ms | 9 | 100,000 |
+| **search, rare name text** | **279 ms** | **358 ms** | 8 | 11 |
+| **search, number prefix** | **265 ms** | **319 ms** | 9 | 100 |
+| **search, email prefix** | **276 ms** | **287 ms** | 8 | 1 |
+| summary | 65 ms | 75 ms | 8 | n/a |
+
+Reading:
+- **Met (p95 under 300 ms):** list, deep page, status, category, assignee, sort, summary.
+- **Missed:** a search that matches few rows takes about 270 ms median and 320 to 360 ms p95. A search that matches every row is fast (109 ms). Time does not depend on how many rows match, and it is the same for the number and email searches, which are prefix searches. This fits one pass over all 100,000 rows of the workspace, because the condition ORs five columns, so no index can serve any of them. **This is inferred from the timings; the query plan was not captured.**
+- **Consequence:** at 1,000,000 rows the same search would take about ten times longer if the pattern holds (not measured). The email index `idx_inquiry_tenant_email` is probably never used by the search for the same reason (inferred), and as written it could not serve `LIKE 'abc%'` under a non-C collation.
+- **Statements per request are 8 to 10 and do not grow with the data or the page** (no per-row query). They include the sign-in and access lookups of the test path, so they are not the endpoint's own count; `InquiryQueryCountTest` at service level is still to write.
+- **Not measured:** 1,000,000 rows, several users at once, a cold cache, a production-sized database, the query plans.
+
+**Open decision (owner):** (A) accept the search as is for now and re-measure when a workspace nears 100k inquiries; (B) change the search so a number-like or email-like text uses only prefix conditions and add prefix-capable indexes (smaller change, keeps name search slow); (C) add `pg_trgm` and trigram indexes (fixes name, subject and company search; needs a decision about the database extension and who may create it). **Decision (owner, 17-12-2026): A.** The search is accepted as it is; this table is the recorded limit; re-measure when a workspace nears 100,000 inquiries. Risk accepted: a few-match search is slow (about 270 ms median at 100k rows) and grows with the workspace. B and C stay open for later; both change the search indexes in a new migration, not in the committed `V12`.
+
+## 15. Not Verified by This Plan
+Updated 17-12-2026: the list, filters, search and summary were measured at 100,000 rows (section 14). Still not verified: the query plans, anything above 100,000 rows, concurrent load, and the points below that were not re-checked. Original note: nothing here had run. Specifically: the `AssignmentServiceImpl` transaction behaviour, the Business search pattern, every statement count and timing, the search speed at volume, whether the existing `ErrorCode` values already cover the new cases, and whether `ModularityTest` accepts the planned dependencies. Effort is my estimate, not a measurement: about one to two weeks for one experienced developer for M3.1 to M3.5 including the review.

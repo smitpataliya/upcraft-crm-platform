@@ -28,6 +28,18 @@ public class EngagementParentResolver {
 
     private static final String PARENT_LOCK_PURPOSE_PREFIX = "crm.engagement.parent.";
 
+    /**
+     * Names the lock that makes the writes of one parent take turns. The parent's own module takes the same lock when it
+     * changes whether the parent is open, so a note cannot be added while the parent is being closed.
+     *
+     * @param parentType the kind of parent
+     * @param parentId the parent
+     * @return the lock name
+     */
+    static String parentLockPurpose(String parentType, UUID parentId) {
+        return PARENT_LOCK_PURPOSE_PREFIX + parentType + "." + parentId;
+    }
+
     private final Map<String, EngagementParentLookup> lookupsByParentType = new HashMap<>();
     private final TenantAdvisoryLockRepository tenantAdvisoryLockRepository;
 
@@ -93,8 +105,7 @@ public class EngagementParentResolver {
      * @throws ConflictException when the parent is closed
      */
     public EngagementParentReference requireOpenParentForWrite(String parentType, UUID parentId, UUID tenantId) {
-        tenantAdvisoryLockRepository.acquireUntilTransactionEnds(
-                PARENT_LOCK_PURPOSE_PREFIX + parentType + "." + parentId, tenantId);
+        tenantAdvisoryLockRepository.acquireUntilTransactionEnds(parentLockPurpose(parentType, parentId), tenantId);
         EngagementParentReference engagementParentReference = requireParent(parentType, parentId);
         if (!engagementParentReference.open()) {
             throw new ConflictException(ErrorCode.ENGAGEMENT_PARENT_CLOSED,

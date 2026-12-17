@@ -13,5 +13,6 @@ public enum AuditEntityType {
     MEMBERSHIP,
     CRM_BUSINESS,
     CONTACT,
-    MASTER_ITEM
+    MASTER_ITEM,
+    INQUIRY
 }

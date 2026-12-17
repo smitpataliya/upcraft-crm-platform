@@ -1,6 +1,7 @@
 package com.upcraft.crm.master.service;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,4 +34,23 @@ public interface MasterItemReferenceService {
      * @return item id to item; ids that do not exist in this workspace are missing from the map
      */
     Map<UUID, MasterItemReference> findItems(Collection<UUID> itemIds);
+
+    /**
+     * Finds an item of a list by its code, active or not. Used for system items (their codes are locked), which the
+     * code itself must be able to set, for example a new inquiry's first status.
+     *
+     * @param typeCode the list the item must belong to
+     * @param itemCode the item's code
+     * @return the item, or empty when the list has no item with this code in the current workspace
+     */
+    Optional<MasterItemReference> findItemByCode(String typeCode, String itemCode);
+
+    /**
+     * Lists the ids of the items of one group of a list, active or not, so a screen can filter by group.
+     *
+     * @param typeCode the list
+     * @param category the group, for example OPEN
+     * @return the item ids; empty when the group has no items
+     */
+    List<UUID> findItemIdsByCategory(String typeCode, String category);
 }

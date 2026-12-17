@@ -2,6 +2,7 @@ package com.upcraft.crm.master.service.impl;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,10 +57,27 @@ public class MasterItemReferenceServiceImpl implements MasterItemReferenceServic
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<MasterItemReference> findItemByCode(String typeCode, String itemCode) {
+        return masterItemRepository.findByTypeCodeAndCode(typeCode, itemCode).map(this::toReference);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<UUID> findItemIdsByCategory(String typeCode, String category) {
+        return masterItemRepository.findByTypeCodeAndCategory(typeCode, category).stream()
+                .map(MasterItemEntity::getId).toList();
+    }
+
+    /**
      * Converts a stored item into what other modules see.
      */
     private MasterItemReference toReference(MasterItemEntity masterItemEntity) {
         return new MasterItemReference(masterItemEntity.getId(), masterItemEntity.getCode(),
-                masterItemEntity.getLabel(), masterItemEntity.isActive());
+                masterItemEntity.getLabel(), masterItemEntity.getCategory(), masterItemEntity.isActive());
     }
 }
