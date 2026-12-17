@@ -18,15 +18,15 @@
 ## 2. Acceptance Criteria
 
 ### GP-1: Repair six partial indexes (`V11` + `PartialIndexPredicateGuardTest`)
-- [ ] **GP1-1** Given migrations have run, when `pg_indexes` / `pg_get_indexdef` is read, then each of `idx_business_tenant_name`, `idx_business_tenant_active_created`, `idx_contact_tenant_business`, `idx_contact_tenant_email`, `idx_contact_tenant_name`, and `idx_master_item_tenant_type_order` exists, contains `status <> 9`, and does not contain `deleted_at`.
-- [ ] **GP1-2** Given the same database, then no index on `business`, `contact`, `master_item`, `follow_up`, `communication_log`, `note`, `assignment`, `history_event` has `deleted_at` in its predicate unless it is a `UNIQUE` index (`uq_master_item_tenant_type_code`).
-- [ ] **GP1-3** Given a business, contacts, and master items, when the application's list query for each table runs through `EXPLAIN` inside a transaction with `SET LOCAL enable_seqscan = off`, then the plan uses the repaired index.
-- [ ] **GP1-4** Given the full backend suite, then `mvn test` passes with 0 failures.
+- [x] **GP1-1** Given migrations have run, when `pg_indexes` / `pg_get_indexdef` is read, then each of `idx_business_tenant_name`, `idx_business_tenant_active_created`, `idx_contact_tenant_business`, `idx_contact_tenant_email`, `idx_contact_tenant_name`, and `idx_master_item_tenant_type_order` exists, contains `status <> 9`, and does not contain `deleted_at`. Verified by `PartialIndexPredicateGuardTest.repairedPartialIndexes_afterMigrations_useStatusPredicateWithoutDeletedAt`.
+- [x] **GP1-2** Given the same database, then no index on `business`, `contact`, `master_item`, `follow_up`, `communication_log`, `note`, `assignment`, `history_event` has `deleted_at` in its predicate unless it is a `UNIQUE` index (`uq_master_item_tenant_type_code`). Verified by `PartialIndexPredicateGuardTest.guardedTables_whenCatalogChecked_haveNoNonUniqueDeletedAtPartialIndex`.
+- [x] **GP1-3** Given a business, contacts, and master items, when the application's list query for each table runs through `EXPLAIN` inside a transaction with `SET LOCAL enable_seqscan = off`, then the plan uses the repaired index. Verified by `PartialIndexPredicateGuardTest.listQueries_withSeqScanOff_useRepairedPartialIndexes` (`idx_business_tenant_active_created`, `idx_contact_tenant_name` / `contact` repaired indexes, `idx_master_item_tenant_type_order`).
+- [x] **GP1-4** Given the full backend suite, then `mvn test` passes with 0 failures (`Tests run: 312, Failures: 0, Errors: 0, Skipped: 0`).
 
 ### GP-2: Start-up master backfill runner test (`MasterBackfillRunnerTest`)
-- [ ] **GP2-1** Given `backfillOnStartup` is `true`, when `MasterBackfillRunner.run` executes, then `masterBackfillService.backfillAllBusinesses()` is called once.
-- [ ] **GP2-2** Given `backfillOnStartup` is `false`, when `MasterBackfillRunner.run` executes, then `masterBackfillService` is never called.
-- [ ] **GP2-3** Given `MasterBackfillRunner.class`, then it carries `@Profile("!provision")`.
+- [x] **GP2-1** Given `backfillOnStartup` is `true`, when `MasterBackfillRunner.run` executes, then `masterBackfillService.backfillAllBusinesses()` is called once. Verified by `MasterBackfillRunnerTest.run_whenBackfillOnStartupTrue_callsBackfillAllBusinessesOnce`.
+- [x] **GP2-2** Given `backfillOnStartup` is `false`, when `MasterBackfillRunner.run` executes, then `masterBackfillService` is never called. Verified by `MasterBackfillRunnerTest.run_whenBackfillOnStartupFalse_neverCallsBackfillService`.
+- [x] **GP2-3** Given `MasterBackfillRunner.class`, then it carries `@Profile("!provision")`. Verified by `MasterBackfillRunnerTest.classAnnotations_includeExcludedProvisionProfile`.
 
 ## 3. Files Created
 - `backend/src/main/resources/db/migration/V11__repair_partial_indexes_status_predicate.sql`
