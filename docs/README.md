@@ -20,7 +20,7 @@ A new, multi-tenant, sellable CRM and customer-engagement platform, replacing th
 | 08 | [Support page and ticketing](08-support-and-ticketing.md) | upcraft.tech Support page → ticket in this platform |
 | 09 | [Master data](09-master-data.md) | The 22 reference lists and their admin pages |
 | 10 | [Roles and access](10-roles-and-access.md) | Admin at purchase, roles, Read/Write per page |
-| — | [Decisions (ADRs)](decisions/) | Hard-to-reverse decisions with options and consequences (ADR-0001 to ADR-0013) |
+| — | [Decisions (ADRs)](decisions/) | Hard-to-reverse decisions with options and consequences (ADR-0001 to ADR-0018; ADR-0016 to ADR-0018 are Accepted 17-12-2026, see the Inquiry slice plan) |
 | — | [Plans](plans/) | Implementation plans, the Phase 0 spike report and review reports |
 | — | [Modules](modules/) | What is built, per module: [Frontend shell](modules/frontend-shell.md) |
 | — | [Handoffs](handoffs/) | Where things stand and what the owner must do next: [Frontend shell, 16-12-2026](handoffs/16-12-2026%20-%20upcraft-crm-platform_frontend-shell_handoff.md) |

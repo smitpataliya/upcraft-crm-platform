@@ -1,0 +1,40 @@
+# ADR-0018: Outbox worker, API-key authentication and the public inquiry intake
+
+- **Status:** Accepted (17-12-2026, owner approved the Inquiry slice plan).
+- **Date:** 17-12-2026
+- **Deciders:** Owner, Architect
+- **Refines:** ADR-0005 (transactional outbox, scoped publishable key, idempotency). It does not replace it.
+
+## Context
+ADR-0005 chose a PostgreSQL outbox claimed with `FOR UPDATE SKIP LOCKED` and a scoped publishable key. Under the tenancy design (ADR-0002, ADR-0008) the worker has no tenant until it reads the row, but every tenant table forces Row-Level Security, so a plain `SELECT` by the worker returns nothing. Holding a row lock across an SMTP call is also unsafe. The public endpoint has no user, so the page-access system does not apply, and a browser preflight cannot carry the key. `api_key` and `resolve_api_key_tenant()` already exist (V1, V3) but nothing uses them.
+
+## Decision Drivers
+- A website submission must never fail or be lost because SMTP is slow or down (ADR-0005).
+- A compromised runtime role must not be able to read other tenants' outbox rows.
+- No new dependency without approval (Bucket4j, Caffeine, JobRunr are not in `pom.xml`).
+- The public endpoint is the one place where anonymous traffic reaches the database.
+
+## Options Considered
+1. **Worker connects as a role that bypasses RLS.** Rejected: a second connection pool and a standing cross-tenant credential.
+2. **Policy that opens the table when a session setting is on.** Rejected: `app_runtime` can set any setting itself, so it could read every tenant's rows.
+3. **(Selected) Role-specific policy plus a lease-based claim function.** A `SECURITY DEFINER` function owned by `app_migrator` claims due rows. A second policy on `outbox_event` applies only `TO app_migrator`, and inside the function `current_user` is `app_migrator`; `app_runtime` can never become that role. The function does not hold locks while mailing: it marks rows `PROCESSING` with a lease and returns them; each event is then handled in its own transaction **bound to the event's tenant** (`TenantTaskRunner`), which marks it `DONE` or schedules a retry. An expired lease makes a row claimable again.
+4. **JobRunr or db-scheduler.** Not now: unverified with PostgreSQL storage (ADR-0008 open item) and a new dependency. A small `@Scheduled` poller is enough for one worker loop.
+
+## Decision
+1. **Outbox:** `outbox_event(id, tenant_id, aggregate_type, aggregate_id, event_type, payload jsonb, status PENDING|PROCESSING|DONE|FAILED, attempts, next_attempt_at, lease_until, last_error)`. Written in the same transaction as the business change. Retry delay doubles from 30 seconds to a one-hour cap; after a configured number of attempts (default 8) the row becomes `FAILED` (dead letter) and stays visible. Delivery is **at least once**, so handlers must be idempotent (the handler checks for an existing `message` row for the event id).
+2. **Module shape:** `outbox` is a low-level module (depends on `common` and `platform` only). It defines `OutboxPublisher` (write) and `OutboxEventHandler` (handle). `inquiry` publishes; `notification` implements a handler and carries what it needs in the event payload, so it does not import `inquiry`. The worker (`OutboxRelay`) is off by default (`crm.outbox.enabled=false`) until the owner turns it on.
+3. **API key:** format `<8-character public prefix>.<43-character secret>` from a secure random source, shown once, stored as a SHA-256 hex hash (the secret has 256 bits of entropy, so a slow hash is not needed). A new `SECURITY DEFINER` function `resolve_api_key(hash)` returns key id, tenant id, scopes and allowed origins for an active, unexpired, unrevoked key (the same hardening as V3: fixed `search_path`, schema-qualified names, `EXECUTE` only to `app_runtime`). `last_used_at` is updated at most once a minute per key. Key management (create, list, revoke) is Admin-only on the `API_KEYS` page.
+4. **Public chain:** `/public/v1/**` has its own security filter chain: no session, no CORS wildcard, request body capped at 16 KB. A new marker `@ApiKeyEndpoint(scope = ...)` joins `@RequiresAccess`, `@AnyAuthenticated` and `@PublicEndpoint`; the start-up guard accepts it and refuses an unmarked endpoint as today. The tenant is taken from the key, never from the body; the request then runs inside `TenantScope`.
+5. **Origins and CORS:** a browser preflight carries no key, so the preflight answer allows the requested origin and only the headers `X-Api-Key`, `Idempotency-Key`, `X-Captcha-Token`, `Content-Type`. The real request is accepted only if its `Origin` is in the key's `allowed_origins`; the response carries `Access-Control-Allow-Origin` only then. `Origin` is a browser rule, not a security boundary (any script can omit it), so rate limit and CAPTCHA do the real work.
+6. **Idempotency and duplicates:** `Idempotency-Key` plus a hash of the normalised body are stored on the `inquiry` row (unique per tenant and key). Same key and same body returns the original result with `200`; same key and a different body returns `409`. The same email and message within 10 minutes without a key is also answered as a replay (assumption A6).
+7. **Abuse controls:** (a) honeypot field `hp`: if filled, answer `201` with a synthetic id and store nothing (assumption A4); (b) a fixed-window in-process rate limiter per key and per client address, modelled on `LoginAttemptLimiter`, answering `429` with `Retry-After` (single instance only; Redis when there are several instances, a documented limit); (c) `CaptchaVerifier` interface with a disabled default and a Cloudflare Turnstile implementation using the JDK HTTP client, secret from an environment variable; when configured and verification fails or the provider is unreachable, the request is refused (fail closed, assumption A5); (d) trusted proxy handling for the client address is configuration, not guessed.
+8. **Email:** plain text only, built by code (no template engine, no HTML), subject and addresses stripped of line breaks, visitor text length-capped. Sender is the environment-configured SMTP (owner answer, 17-12-2026). Recipients come from `notification_rule` rows per business, limited to 5 recipients per rule, and a per-business daily cap on notification mail like the existing invitation cap, so a rule cannot turn the system into a mail relay.
+9. **Privacy:** consent flag and time are stored with the inquiry; the client address is stored only as a salted hash; no visitor value is logged or put in an error message; email and phone are never part of an outbox error text.
+
+## Consequences
+- **Positive:** the website call depends only on one database transaction. The worker can read other tenants' outbox rows only through one audited function. No new dependency.
+- **Negative / trade-offs:** at-least-once delivery means a rare duplicate notification email; the in-process rate limiter is per instance; `notification` now imports `outbox::api` (ADR-0015 said it imports nothing; this is recorded here and in `package-info.java`); the role-specific policy and `current_user` behaviour inside `SECURITY DEFINER` functions are **not yet verified** and must pass `OutboxRlsRelayPolicyTest` before anything else builds on them. If that test shows the policy does not apply as designed, stop and revise this ADR before continuing; the fallback to evaluate is a dedicated worker role that can only `SELECT` and `UPDATE` `outbox_event` (nothing else), which costs a second connection pool.
+- **Open:** Gmail daily sending limits (risk R4) apply; the number must be read from current Google documentation at BP-11, not from memory. Per-tenant sender accounts (encrypted secrets) are later.
+
+## Follow-up & Verification
+`OutboxRlsRelayPolicyTest`, `OutboxRelayTest` (claim, lease expiry, retry, dead letter, two workers), `OutboxTenantBindingTest`, `ApiKeyAuthTest`, `PublicIntakeEndpointTest`, `PublicIntakeAbuseTest`, `InquiryEmailInjectionTest`, `SecurityDefinerGuardTest`, `EndpointAccessGuardTest`, `RlsCatalogGuardTest`, `ModularityTest`.
