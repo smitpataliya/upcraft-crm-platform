@@ -211,6 +211,188 @@
         }
       }
     },
+    "/api/v1/masters/{typeCode}/reorder" : {
+      "post" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Reorder the items of a master list",
+        "operationId" : "reorderItems",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderMasterItemsRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/masters/{typeCode}/items" : {
+      "get" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "List the items of one master list",
+        "operationId" : "listItems",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Add an item to a master list",
+        "operationId" : "createItem",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMasterItemRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/masters/{typeCode}/items/{itemId}/reactivate" : {
+      "post" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Reactivate an item of a master list",
+        "operationId" : "reactivateItem",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/masters/{typeCode}/items/{itemId}/deactivate" : {
+      "post" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Deactivate an item of a master list",
+        "operationId" : "deactivateItem",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/contacts" : {
       "get" : {
         "tags" : [ "Contacts" ],
@@ -722,6 +904,77 @@
         }
       }
     },
+    "/api/v1/masters/{typeCode}/items/{itemId}" : {
+      "delete" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Delete an item of a master list",
+        "operationId" : "deleteItem",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "Change an item of a master list",
+        "operationId" : "updateItem",
+        "parameters" : [ {
+          "name" : "typeCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateMasterItemRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MasterItemResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/contacts/{contactId}" : {
       "get" : {
         "tags" : [ "Contacts" ],
@@ -941,6 +1194,28 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MyAccessResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-types" : {
+      "get" : {
+        "tags" : [ "Master lists" ],
+        "summary" : "List the master list definitions",
+        "operationId" : "listTypes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MasterTypeResponseDTO"
+                  }
                 }
               }
             }
@@ -1201,6 +1476,100 @@
           }
         },
         "required" : [ "email", "id", "roleId", "roleName", "status", "version" ]
+      },
+      "ReorderMasterItemsRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "orderedItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "orderedItemIds" ]
+      },
+      "MasterItemResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeCode" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : [ "string", "null" ]
+          },
+          "color" : {
+            "type" : [ "string", "null" ]
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "system" : {
+            "type" : "boolean"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "code", "createdAt", "id", "label", "sortOrder", "system", "typeCode", "updatedAt", "version" ]
+      },
+      "CreateMasterItemRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[A-Z][A-Z0-9_]*$"
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "label" ]
       },
       "CreateContactRequestDTO" : {
         "type" : "object",
@@ -1615,6 +1984,42 @@
         },
         "required" : [ "version" ]
       },
+      "UpdateMasterItemRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[A-Z][A-Z0-9_]*$"
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "code", "label", "sortOrder", "version" ]
+      },
       "UpdateContactRequestDTO" : {
         "type" : "object",
         "properties" : {
@@ -1873,6 +2278,37 @@
           }
         },
         "required" : [ "id", "name", "system" ]
+      },
+      "MasterTypeResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "categoryRequired" : {
+            "type" : "boolean"
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "supportsColor" : {
+            "type" : "boolean"
+          },
+          "pageCode" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "categories", "categoryRequired", "code", "name", "pageCode", "sortOrder", "supportsColor" ]
       },
       "PageResponseDTOContactResponseDTO" : {
         "type" : "object",

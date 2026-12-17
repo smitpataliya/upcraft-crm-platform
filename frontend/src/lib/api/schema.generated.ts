@@ -91,6 +91,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/masters/{typeCode}/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder the items of a master list */
+        post: operations["reorderItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/masters/{typeCode}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the items of one master list */
+        get: operations["listItems"];
+        put?: never;
+        /** Add an item to a master list */
+        post: operations["createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/masters/{typeCode}/items/{itemId}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate an item of a master list */
+        post: operations["reactivateItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/masters/{typeCode}/items/{itemId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate an item of a master list */
+        post: operations["deactivateItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts": {
         parameters: {
             query?: never;
@@ -299,6 +368,24 @@ export interface paths {
         patch: operations["updateMember"];
         trace?: never;
     };
+    "/api/v1/masters/{typeCode}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an item of a master list */
+        delete: operations["deleteItem"];
+        options?: never;
+        head?: never;
+        /** Change an item of a master list */
+        patch: operations["updateItem"];
+        trace?: never;
+    };
     "/api/v1/contacts/{contactId}": {
         parameters: {
             query?: never;
@@ -380,6 +467,23 @@ export interface paths {
         };
         /** What may I do in this business */
         get: operations["getMyAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/master-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the master list definitions */
+        get: operations["listTypes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -501,6 +605,36 @@ export interface components {
             lastLoginAt?: string | null;
             /** Format: int64 */
             version: number;
+        };
+        ReorderMasterItemsRequestDTO: {
+            orderedItemIds: string[];
+        };
+        MasterItemResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            typeCode: string;
+            code: string;
+            label: string;
+            category?: string | null;
+            color?: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            system: boolean;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CreateMasterItemRequestDTO: {
+            code?: string;
+            label: string;
+            category?: string;
+            color?: string;
+            /** Format: int32 */
+            sortOrder?: number;
         };
         CreateContactRequestDTO: {
             /** Format: uuid */
@@ -632,6 +766,16 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        UpdateMasterItemRequestDTO: {
+            code: string;
+            label: string;
+            category?: string;
+            color?: string;
+            /** Format: int32 */
+            sortOrder: number;
+            /** Format: int64 */
+            version: number;
+        };
         UpdateContactRequestDTO: {
             fullName: string;
             title: string;
@@ -709,6 +853,16 @@ export interface components {
             id: string;
             name: string;
             system: boolean;
+        };
+        MasterTypeResponseDTO: {
+            code: string;
+            name: string;
+            categoryRequired: boolean;
+            categories: string[];
+            supportsColor: boolean;
+            pageCode: string;
+            /** Format: int32 */
+            sortOrder: number;
         };
         PageResponseDTOContactResponseDTO: {
             content: components["schemas"]["ContactResponseDTO"][];
@@ -903,6 +1057,128 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MemberInvitationResponseDTO"];
+                };
+            };
+        };
+    };
+    reorderItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderMasterItemsRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"][];
+                };
+            };
+        };
+    };
+    listItems: {
+        parameters: {
+            query?: {
+                active?: boolean;
+            };
+            header?: never;
+            path: {
+                typeCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"][];
+                };
+            };
+        };
+    };
+    createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMasterItemRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"];
+                };
+            };
+        };
+    };
+    reactivateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"];
+                };
+            };
+        };
+    };
+    deactivateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"];
                 };
             };
         };
@@ -1279,6 +1555,54 @@ export interface operations {
             };
         };
     };
+    deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeCode: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMasterItemRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterItemResponseDTO"];
+                };
+            };
+        };
+    };
     getContact: {
         parameters: {
             query?: never;
@@ -1471,6 +1795,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyAccessResponseDTO"];
+                };
+            };
+        };
+    };
+    listTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasterTypeResponseDTO"][];
                 };
             };
         };
