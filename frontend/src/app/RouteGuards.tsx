@@ -64,6 +64,18 @@ const LazyFollowUpsPage = lazy(() =>
   })),
 );
 
+const LazyInquiriesPage = lazy(() =>
+  import('@/features/inquiries/InquiriesPage').then((module) => ({
+    default: module.InquiriesPage,
+  })),
+);
+
+const LazyInquiryDetailPage = lazy(() =>
+  import('@/features/inquiries/InquiryDetailPage').then((module) => ({
+    default: module.InquiryDetailPage,
+  })),
+);
+
 /**
  * Root layout wrapping all routes in an ErrorBoundary.
  */
@@ -287,5 +299,31 @@ export function FollowUpsRouteComponent() {
     <Suspense fallback={<RouteChunkFallback />}>
       <LazyFollowUpsPage />
     </Suspense>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Inquiries list route wrapper.
+ */
+export function InquiriesRouteComponent() {
+  return (
+    <RequireAccess pageCode="INQUIRIES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyInquiriesPage />
+      </Suspense>
+    </RequireAccess>
+  );
+}
+
+/**
+ * Guarded, lazy-loaded Inquiry detail route wrapper.
+ */
+export function InquiryDetailRouteComponent() {
+  return (
+    <RequireAccess pageCode="INQUIRIES">
+      <Suspense fallback={<RouteChunkFallback />}>
+        <LazyInquiryDetailPage />
+      </Suspense>
+    </RequireAccess>
   );
 }

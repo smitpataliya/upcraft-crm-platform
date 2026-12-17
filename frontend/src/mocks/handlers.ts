@@ -8,6 +8,12 @@ import {
   SAMPLE_BUSINESSES,
   SAMPLE_CONTACTS,
   SAMPLE_FOLLOW_UPS,
+  SAMPLE_INQUIRIES,
+  SAMPLE_INQUIRY_ASSIGNMENTS,
+  SAMPLE_INQUIRY_COMMUNICATIONS,
+  SAMPLE_INQUIRY_NOTES,
+  SAMPLE_INQUIRY_SUMMARY,
+  SAMPLE_INQUIRY_TIMELINE_EVENTS,
   SAMPLE_MASTER_ITEMS_BY_TYPE,
   SAMPLE_MASTER_TYPES,
   SAMPLE_ME_ADMIN,
@@ -392,5 +398,137 @@ export const defaultMockHandlers: HttpHandler[] = [
     return HttpResponse.json(
       payload as unknown as components['schemas']['PageResponseDTOFollowUpResponseDTO'],
     );
+  }),
+  http.get('/api/v1/inquiries', ({ request }) => {
+    const requestUrl = new URL(request.url);
+    const categoryParam = requestUrl.searchParams.get('category')?.toUpperCase();
+    const statusParam = requestUrl.searchParams.get('status');
+    const searchQuery = requestUrl.searchParams.get('q')?.trim().toLowerCase() ?? '';
+    const pageNumber = Number(requestUrl.searchParams.get('page') ?? '0');
+    const pageSize = Number(requestUrl.searchParams.get('size') ?? '20');
+
+    const matchingInquiries = SAMPLE_INQUIRIES.filter((inquiry) => {
+      if (categoryParam && inquiry.status.category?.toUpperCase() !== categoryParam) {
+        return false;
+      }
+      if (statusParam && inquiry.status.id !== statusParam) {
+        return false;
+      }
+      if (searchQuery.length > 0) {
+        const haystack =
+          `${inquiry.number} ${inquiry.requesterName} ${inquiry.requesterEmail} ${inquiry.subject} ${inquiry.companyName ?? ''}`.toLowerCase();
+        return haystack.includes(searchQuery);
+      }
+      return true;
+    });
+
+    const startOffset = pageNumber * pageSize;
+    return HttpResponse.json({
+      content: matchingInquiries.slice(startOffset, startOffset + pageSize),
+      totalElements: matchingInquiries.length,
+      totalPages: Math.max(1, Math.ceil(matchingInquiries.length / pageSize)),
+      currentPage: pageNumber,
+      pageSize,
+    });
+  }),
+  http.get('/api/v1/inquiries/summary', () => {
+    return HttpResponse.json(SAMPLE_INQUIRY_SUMMARY);
+  }),
+  http.get('/api/v1/inquiries/:inquiryId', ({ params }) => {
+    const matched = SAMPLE_INQUIRIES.find((inquiry) => inquiry.id === params.inquiryId);
+    if (!matched) {
+      return problemResponse(404, { code: 'RESOURCE_NOT_FOUND', title: 'Not found' });
+    }
+    return HttpResponse.json(matched);
+  }),
+  http.post('/api/v1/inquiries', async ({ request }) => {
+    const payload = (await request.json()) as {
+      requesterName: string;
+      requesterEmail: string;
+      requesterPhone?: string;
+      companyName?: string;
+      businessId?: string;
+      queryTypeItemId: string;
+      subject: string;
+      message: string;
+    };
+    return HttpResponse.json(
+      {
+        ...SAMPLE_INQUIRIES[0],
+        id: '99991111-1111-4111-8111-111111111199',
+        number: 'INQ-000099',
+        source: 'MANUAL',
+        requesterName: payload.requesterName,
+        requesterEmail: payload.requesterEmail.toLowerCase(),
+        requesterPhone: payload.requesterPhone ?? null,
+        companyName: payload.companyName ?? null,
+        businessId: payload.businessId ?? null,
+        businessName: payload.businessId ? 'Acme Industrial Ltd' : null,
+        subject: payload.subject,
+        message: payload.message,
+        version: 0,
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch('/api/v1/inquiries/:inquiryId', async ({ params, request }) => {
+    const payload = (await request.json()) as {
+      businessId?: string;
+      queryTypeItemId: string;
+      companyName?: string;
+      version: number;
+    };
+    const matched = SAMPLE_INQUIRIES.find((inquiry) => inquiry.id === params.inquiryId);
+    if (!matched) {
+      return problemResponse(404, { code: 'RESOURCE_NOT_FOUND', title: 'Not found' });
+    }
+    return HttpResponse.json({
+      ...matched,
+      businessId: payload.businessId ?? null,
+      businessName: payload.businessId ? 'Acme Industrial Ltd' : null,
+      companyName: payload.companyName ?? null,
+      version: payload.version + 1,
+    });
+  }),
+  http.get('/api/v1/inquiries/:inquiryId/notes', ({ request }) => {
+    const requestUrl = new URL(request.url);
+    return HttpResponse.json({
+      content: SAMPLE_INQUIRY_NOTES,
+      totalElements: SAMPLE_INQUIRY_NOTES.length,
+      totalPages: 1,
+      currentPage: Number(requestUrl.searchParams.get('page') ?? '0'),
+      pageSize: Number(requestUrl.searchParams.get('size') ?? '20'),
+    });
+  }),
+  http.get('/api/v1/inquiries/:inquiryId/assignments', () => {
+    return HttpResponse.json(SAMPLE_INQUIRY_ASSIGNMENTS);
+  }),
+  http.get('/api/v1/inquiries/:inquiryId/follow-ups', ({ request }) => {
+    const requestUrl = new URL(request.url);
+    const parentFollowUps = SAMPLE_FOLLOW_UPS.slice(0, 1);
+    return HttpResponse.json({
+      content: parentFollowUps,
+      totalElements: parentFollowUps.length,
+      totalPages: 1,
+      currentPage: Number(requestUrl.searchParams.get('page') ?? '0'),
+      pageSize: Number(requestUrl.searchParams.get('size') ?? '20'),
+    });
+  }),
+  http.get('/api/v1/inquiries/:inquiryId/communications', ({ request }) => {
+    const requestUrl = new URL(request.url);
+    return HttpResponse.json({
+      content: SAMPLE_INQUIRY_COMMUNICATIONS,
+      totalElements: SAMPLE_INQUIRY_COMMUNICATIONS.length,
+      totalPages: 1,
+      currentPage: Number(requestUrl.searchParams.get('page') ?? '0'),
+      pageSize: Number(requestUrl.searchParams.get('size') ?? '20'),
+    });
+  }),
+  http.get('/api/v1/inquiries/:inquiryId/timeline', () => {
+    return HttpResponse.json({
+      content: SAMPLE_INQUIRY_TIMELINE_EVENTS,
+      nextCursor: null,
+      pageSize: 20,
+    });
   }),
 ];

@@ -160,6 +160,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List inquiries */
+        get: operations["listInquiries"];
+        put?: never;
+        /** Create an inquiry */
+        post: operations["createInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the status of an inquiry */
+        post: operations["changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the notes of an inquiry */
+        get: operations["listNotes"];
+        put?: never;
+        /** Add a note to an inquiry */
+        post: operations["addNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the follow-ups of an inquiry */
+        get: operations["listFollowUps"];
+        put?: never;
+        /** Schedule a follow-up for an inquiry */
+        post: operations["createFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reschedule a follow-up of an inquiry */
+        post: operations["rescheduleFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete a follow-up of an inquiry */
+        post: operations["completeFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a follow-up of an inquiry */
+        post: operations["cancelFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the conversations of an inquiry */
+        get: operations["listCommunications"];
+        put?: never;
+        /** Log a conversation with an inquiry's requester */
+        post: operations["logCommunication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close an inquiry */
+        post: operations["closeInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a person to an inquiry */
+        post: operations["assignInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts": {
         parameters: {
             query?: never;
@@ -386,6 +560,59 @@ export interface paths {
         patch: operations["updateItem"];
         trace?: never;
     };
+    "/api/v1/inquiries/{inquiryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one inquiry */
+        get: operations["getInquiry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change an inquiry */
+        patch: operations["updateInquiry"];
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a follow-up of an inquiry */
+        patch: operations["updateFollowUp"];
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/communications/{communicationLogId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a conversation of an inquiry */
+        delete: operations["removeCommunication"];
+        options?: never;
+        head?: never;
+        /** Change a conversation of an inquiry */
+        patch: operations["updateCommunication"];
+        trace?: never;
+    };
     "/api/v1/contacts/{contactId}": {
         parameters: {
             query?: never;
@@ -492,6 +719,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inquiries/{inquiryId}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the timeline of an inquiry */
+        get: operations["readTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the people assigned to an inquiry */
+        get: operations["listAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count inquiries per status and status group */
+        get: operations["getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/follow-ups": {
         parameters: {
             query?: never;
@@ -516,7 +794,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get the counts of one business */
-        get: operations["getSummary"];
+        get: operations["getSummary_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -554,6 +832,23 @@ export interface paths {
         post?: never;
         /** Revoke the invitation of a member who has not joined */
         delete: operations["revokeInvitation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inquiries/{inquiryId}/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a person from an inquiry */
+        delete: operations["unassign"];
         options?: never;
         head?: never;
         patch?: never;
@@ -651,6 +946,202 @@ export interface components {
             color?: string;
             /** Format: int32 */
             sortOrder?: number;
+        };
+        CreateInquiryRequestDTO: {
+            requesterName: string;
+            /** Format: email */
+            requesterEmail: string;
+            requesterPhone?: string;
+            companyName?: string;
+            /** Format: uuid */
+            businessId?: string;
+            /** Format: uuid */
+            queryTypeItemId: string;
+            subject: string;
+            message: string;
+        };
+        InquiryItemResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+        };
+        InquiryResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            source: "MANUAL" | "WEBSITE_API" | "IMPORT";
+            requesterName: string;
+            requesterEmail: string;
+            requesterPhone?: string | null;
+            companyName?: string | null;
+            /** Format: uuid */
+            businessId?: string | null;
+            businessName?: string | null;
+            queryType: components["schemas"]["InquiryItemResponseDTO"];
+            status: components["schemas"]["InquiryStatusResponseDTO"];
+            subject: string;
+            message: string;
+            /** Format: date-time */
+            closedAt?: string | null;
+            /** Format: uuid */
+            closedByUserId?: string | null;
+            closedReason?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        InquiryStatusResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            category?: string | null;
+        };
+        ChangeInquiryStatusRequestDTO: {
+            /** Format: uuid */
+            statusItemId: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CreateNoteRequestDTO: {
+            body: string;
+        };
+        NoteResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            body: string;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateFollowUpRequestDTO: {
+            subject: string;
+            description?: string;
+            /** Format: uuid */
+            modeItemId: string;
+            /** Format: date-time */
+            scheduledAt: string;
+            /** Format: uuid */
+            assigneeUserId?: string;
+            contactIds?: string[];
+        };
+        ContactSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+        };
+        FollowUpResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            parentType: string;
+            /** Format: uuid */
+            parentId: string;
+            subject: string;
+            description: string;
+            mode: components["schemas"]["MasterItemSummaryDTO"];
+            /** Format: date-time */
+            scheduledAt: string;
+            /** @enum {string} */
+            followUpStatus: "SCHEDULED" | "COMPLETED" | "RESCHEDULED" | "CANCELLED";
+            overdue: boolean;
+            /** Format: uuid */
+            assigneeUserId: string;
+            outcome: components["schemas"]["MasterItemSummaryDTO"];
+            /** Format: date-time */
+            completedAt: string;
+            /** Format: uuid */
+            completedByUserId: string;
+            completionNote: string;
+            /** Format: uuid */
+            previousFollowUpId: string;
+            contacts: components["schemas"]["ContactSummaryDTO"][];
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MasterItemSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            active: boolean;
+        };
+        RescheduleFollowUpRequestDTO: {
+            /** Format: date-time */
+            scheduledAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CompleteFollowUpRequestDTO: {
+            /** Format: uuid */
+            outcomeItemId: string;
+            completionNote?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CancelFollowUpRequestDTO: {
+            /** Format: int64 */
+            version: number;
+        };
+        CreateCommunicationRequestDTO: {
+            /** Format: uuid */
+            typeItemId: string;
+            /** @enum {string} */
+            direction: "INBOUND" | "OUTBOUND";
+            subject: string;
+            agenda?: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: uuid */
+            outcomeItemId?: string;
+            comment?: string;
+            /** Format: uuid */
+            followUpId?: string;
+            contactIds?: string[];
+        };
+        CommunicationResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            parentType: string;
+            /** Format: uuid */
+            parentId: string;
+            type: components["schemas"]["MasterItemSummaryDTO"];
+            /** @enum {string} */
+            direction: "INBOUND" | "OUTBOUND";
+            subject: string;
+            agenda: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            outcome: components["schemas"]["MasterItemSummaryDTO"];
+            comment: string;
+            /** Format: uuid */
+            loggedByUserId: string;
+            /** Format: uuid */
+            followUpId: string;
+            contacts: components["schemas"]["ContactSummaryDTO"][];
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CloseInquiryRequestDTO: {
+            reason: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CreateAssignmentRequestDTO: {
+            /** Format: uuid */
+            assigneeUserId: string;
         };
         CreateContactRequestDTO: {
             /** Format: uuid */
@@ -792,6 +1283,44 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        UpdateInquiryRequestDTO: {
+            /** Format: uuid */
+            businessId?: string;
+            /** Format: uuid */
+            queryTypeItemId: string;
+            companyName?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        UpdateFollowUpRequestDTO: {
+            subject: string;
+            description?: string;
+            /** Format: uuid */
+            modeItemId: string;
+            /** Format: uuid */
+            assigneeUserId: string;
+            contactIds?: string[];
+            /** Format: int64 */
+            version: number;
+        };
+        UpdateCommunicationRequestDTO: {
+            /** Format: uuid */
+            typeItemId: string;
+            /** @enum {string} */
+            direction: "INBOUND" | "OUTBOUND";
+            subject: string;
+            agenda?: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: uuid */
+            outcomeItemId?: string;
+            comment?: string;
+            contactIds?: string[];
+            /** Format: int64 */
+            version: number;
+        };
         UpdateContactRequestDTO: {
             fullName: string;
             title: string;
@@ -880,47 +1409,45 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
-        ContactSummaryDTO: {
-            /** Format: uuid */
-            id: string;
-            fullName: string;
-        };
-        FollowUpResponseDTO: {
-            /** Format: uuid */
-            id: string;
-            parentType: string;
-            /** Format: uuid */
-            parentId: string;
-            subject: string;
-            description: string;
-            mode: components["schemas"]["MasterItemSummaryDTO"];
-            /** Format: date-time */
-            scheduledAt: string;
-            /** @enum {string} */
-            followUpStatus: "SCHEDULED" | "COMPLETED" | "RESCHEDULED" | "CANCELLED";
-            overdue: boolean;
-            /** Format: uuid */
-            assigneeUserId: string;
-            outcome: components["schemas"]["MasterItemSummaryDTO"];
-            /** Format: date-time */
-            completedAt: string;
-            /** Format: uuid */
-            completedByUserId: string;
-            completionNote: string;
-            /** Format: uuid */
-            previousFollowUpId: string;
-            contacts: components["schemas"]["ContactSummaryDTO"][];
+        PageResponseDTOInquiryResponseDTO: {
+            content: components["schemas"]["InquiryResponseDTO"][];
             /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            createdAt: string;
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
         };
-        MasterItemSummaryDTO: {
+        TimelineEventResponseDTO: {
             /** Format: uuid */
             id: string;
-            code: string;
-            label: string;
-            active: boolean;
+            eventType: string;
+            summary: string;
+            /** Format: uuid */
+            referenceId?: string | null;
+            /** Format: uuid */
+            actorUserId?: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        TimelinePageResponseDTO: {
+            content: components["schemas"]["TimelineEventResponseDTO"][];
+            nextCursor?: string | null;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        PageResponseDTONoteResponseDTO: {
+            content: components["schemas"]["NoteResponseDTO"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         PageResponseDTOFollowUpResponseDTO: {
             content: components["schemas"]["FollowUpResponseDTO"][];
@@ -932,6 +1459,46 @@ export interface components {
             currentPage: number;
             /** Format: int32 */
             pageSize: number;
+        };
+        PageResponseDTOCommunicationResponseDTO: {
+            content: components["schemas"]["CommunicationResponseDTO"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int32 */
+            currentPage: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        AssignmentResponseDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assigneeUserId: string;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InquiryCategoryCountResponseDTO: {
+            category: string;
+            /** Format: int64 */
+            inquiryCount: number;
+        };
+        InquiryStatusCountResponseDTO: {
+            /** Format: uuid */
+            statusItemId: string;
+            code: string;
+            label: string;
+            category?: string | null;
+            /** Format: int64 */
+            inquiryCount: number;
+        };
+        InquirySummaryResponseDTO: {
+            /** Format: int64 */
+            totalCount: number;
+            statusCounts: components["schemas"]["InquiryStatusCountResponseDTO"][];
+            categoryCounts: components["schemas"]["InquiryCategoryCountResponseDTO"][];
         };
         PageResponseDTOContactResponseDTO: {
             content: components["schemas"]["ContactResponseDTO"][];
@@ -1248,6 +1815,373 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MasterItemResponseDTO"];
+                };
+            };
+        };
+    };
+    listInquiries: {
+        parameters: {
+            query?: {
+                status?: string;
+                category?: string;
+                q?: string;
+                assigneeId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+                sortBy?: string;
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOInquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    createInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInquiryRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeInquiryStatusRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    listNotes: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTONoteResponseDTO"];
+                };
+            };
+        };
+    };
+    addNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNoteRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NoteResponseDTO"];
+                };
+            };
+        };
+    };
+    listFollowUps: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOFollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    createFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFollowUpRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    rescheduleFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                followUpId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleFollowUpRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    completeFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                followUpId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteFollowUpRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    cancelFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                followUpId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelFollowUpRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    listCommunications: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDTOCommunicationResponseDTO"];
+                };
+            };
+        };
+    };
+    logCommunication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCommunicationRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommunicationResponseDTO"];
+                };
+            };
+        };
+    };
+    closeInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseInquiryRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    assignInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssignmentRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
                 };
             };
         };
@@ -1672,6 +2606,129 @@ export interface operations {
             };
         };
     };
+    getInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    updateInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInquiryRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquiryResponseDTO"];
+                };
+            };
+        };
+    };
+    updateFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                followUpId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFollowUpRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FollowUpResponseDTO"];
+                };
+            };
+        };
+    };
+    removeCommunication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                communicationLogId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCommunication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                communicationLogId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCommunicationRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommunicationResponseDTO"];
+                };
+            };
+        };
+    };
     getContact: {
         parameters: {
             query?: never;
@@ -1888,6 +2945,74 @@ export interface operations {
             };
         };
     };
+    readTimeline: {
+        parameters: {
+            query?: {
+                types?: string[];
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimelinePageResponseDTO"];
+                };
+            };
+        };
+    };
+    listAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignmentResponseDTO"][];
+                };
+            };
+        };
+    };
+    getSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InquirySummaryResponseDTO"];
+                };
+            };
+        };
+    };
     readQueue: {
         parameters: {
             query?: {
@@ -1913,7 +3038,7 @@ export interface operations {
             };
         };
     };
-    getSummary: {
+    getSummary_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1963,6 +3088,27 @@ export interface operations {
             header?: never;
             path: {
                 membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unassign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+                assignmentId: string;
             };
             cookie?: never;
         };

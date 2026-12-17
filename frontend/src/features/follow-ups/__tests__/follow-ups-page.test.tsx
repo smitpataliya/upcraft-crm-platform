@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { FollowUpItem, FollowUpQueuePageResponse } from '@/features/follow-ups/follow-ups-api';
-import { PARENT_TYPE_ROUTES } from '@/features/follow-ups/parent-type-routes';
 import type { components } from '@/lib/api/schema.generated';
 import {
   SAMPLE_ACCESS_ADMIN,
@@ -196,30 +195,41 @@ describe('My follow-ups queue (/follow-ups)', () => {
     ]);
   });
 
-  it('Q-5: renders plain subject when PARENT_TYPE_ROUTES has no route, and links when registered', async () => {
+  it('Q-5: links INQUIRY follow-ups to inquiry detail and renders plain subject when PARENT_TYPE_ROUTES has no route', async () => {
     signInAs(SAMPLE_ACCESS_STANDARD_USER);
     renderAppAtUrl('/follow-ups');
 
-    const unlinkedSubject = await screen.findByText('Confirm enterprise pricing quote');
+    const inquiryLink = await screen.findByRole('link', {
+      name: 'Confirm enterprise pricing quote',
+    });
+    expect(inquiryLink).toHaveAttribute('href', '/inquiries/99991111-1111-4111-8111-111111111101');
+
+    mockServer.use(
+      http.get('/api/v1/follow-ups', () =>
+        HttpResponse.json({
+          content: [
+            {
+              ...SAMPLE_FOLLOW_UPS[0],
+              id: '88881111-1111-4111-8111-111111111999',
+              parentType: 'UNREGISTERED_KIND',
+              subject: 'Follow up on unregistered kind',
+            },
+          ],
+          totalElements: 1,
+          totalPages: 1,
+          currentPage: 0,
+          pageSize: 20,
+        }),
+      ),
+    );
+
+    cleanup();
+    renderAppAtUrl('/follow-ups');
+    const unlinkedSubject = await screen.findByText('Follow up on unregistered kind');
     expect(unlinkedSubject.closest('a')).toBeNull();
     const firstRow = unlinkedSubject.closest('tr');
     expect(within(firstRow!).queryByRole('link')).not.toBeInTheDocument();
     expect(within(firstRow!).queryByRole('button')).not.toBeInTheDocument();
-
-    PARENT_TYPE_ROUTES.INQUIRY = (parentId) => `/inquiries/${parentId}`;
-    try {
-      cleanup();
-      renderAppAtUrl('/follow-ups');
-      const inquiryLink = await screen.findByRole('link', {
-        name: 'Confirm enterprise pricing quote',
-      });
-      expect(inquiryLink).toHaveAttribute(
-        'href',
-        '/inquiries/99991111-1111-4111-8111-111111111101',
-      );
-    } finally {
-      delete PARENT_TYPE_ROUTES.INQUIRY;
-    }
   });
 
   it('Q-6a: hides assignee picker and ignores URL assigneeId without USERS read', async () => {

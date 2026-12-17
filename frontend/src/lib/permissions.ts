@@ -2,6 +2,7 @@ import {
   Building2,
   CalendarCheck,
   Contact,
+  Inbox,
   LayoutDashboard,
   ListChecks,
   ListOrdered,
@@ -15,6 +16,7 @@ import type { ComponentType } from 'react';
  */
 export type BuiltPageCode =
   | 'DASHBOARD'
+  | 'INQUIRIES'
   | 'BUSINESSES'
   | 'CONTACTS'
   | 'QUERY_TYPES'
@@ -27,6 +29,7 @@ export type BuiltPageCode =
  */
 export type BuiltPagePath =
   | '/'
+  | '/inquiries'
   | '/businesses'
   | '/contacts'
   | '/master/query-types'
@@ -54,6 +57,12 @@ export const BUILT_FEATURE_REGISTRY: Readonly<Record<BuiltPageCode, BuiltFeature
     to: '/',
     labelKey: 'shell.pages.DASHBOARD',
     icon: LayoutDashboard,
+  },
+  INQUIRIES: {
+    pageCode: 'INQUIRIES',
+    to: '/inquiries',
+    labelKey: 'shell.pages.INQUIRIES',
+    icon: Inbox,
   },
   BUSINESSES: {
     pageCode: 'BUSINESSES',

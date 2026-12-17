@@ -8,6 +8,8 @@ import {
   DashboardRouteComponent,
   FollowUpListsRouteComponent,
   FollowUpsRouteComponent,
+  InquiriesRouteComponent,
+  InquiryDetailRouteComponent,
   LoginRouteComponent,
   ProtectedShellLayout,
   QueryTypesRouteComponent,
@@ -125,6 +127,49 @@ const followUpsRoute = createRoute({
   component: FollowUpsRouteComponent,
 });
 
+const inquiriesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/inquiries',
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
+    category?: string;
+    status?: string;
+    q?: string;
+    assigneeId?: string;
+    from?: string;
+    to?: string;
+    page?: string;
+    size?: string;
+    sortBy?: string;
+    sortDirection?: string;
+  } => ({
+    category: typeof search.category === 'string' ? search.category : undefined,
+    status: typeof search.status === 'string' ? search.status : undefined,
+    q: typeof search.q === 'string' ? search.q : undefined,
+    assigneeId: typeof search.assigneeId === 'string' ? search.assigneeId : undefined,
+    from: typeof search.from === 'string' ? search.from : undefined,
+    to: typeof search.to === 'string' ? search.to : undefined,
+    page:
+      typeof search.page === 'string' || typeof search.page === 'number'
+        ? String(search.page)
+        : undefined,
+    size:
+      typeof search.size === 'string' || typeof search.size === 'number'
+        ? String(search.size)
+        : undefined,
+    sortBy: typeof search.sortBy === 'string' ? search.sortBy : undefined,
+    sortDirection: typeof search.sortDirection === 'string' ? search.sortDirection : undefined,
+  }),
+  component: InquiriesRouteComponent,
+});
+
+const inquiryDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/inquiries/$inquiryId',
+  component: InquiryDetailRouteComponent,
+});
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/forbidden',
@@ -138,6 +183,8 @@ const routeTree = rootRoute.addChildren([
   joinRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    inquiriesRoute,
+    inquiryDetailRoute,
     businessesRoute,
     businessDetailRoute,
     contactsRoute,

@@ -14,6 +14,12 @@ type BusinessSummaryDTO = components['schemas']['BusinessSummaryResponseDTO'];
 type ContactDTO = components['schemas']['ContactResponseDTO'];
 type MasterTypeDTO = components['schemas']['MasterTypeResponseDTO'];
 type MasterItemDTO = components['schemas']['MasterItemResponseDTO'];
+type InquiryDTO = components['schemas']['InquiryResponseDTO'];
+type InquirySummaryDTO = components['schemas']['InquirySummaryResponseDTO'];
+type NoteDTO = components['schemas']['NoteResponseDTO'];
+type AssignmentDTO = components['schemas']['AssignmentResponseDTO'];
+type CommunicationDTO = components['schemas']['CommunicationResponseDTO'];
+type TimelineEventDTO = components['schemas']['TimelineEventResponseDTO'];
 
 export type MyAccessFixture = MyAccessDTO;
 
@@ -704,5 +710,269 @@ export const SAMPLE_FOLLOW_UPS: FollowUpItem[] = [
     contacts: [],
     version: 0,
     createdAt: '2026-12-17T06:00:00Z',
+  },
+];
+
+export const INQUIRY_ONE_ID = '99991111-1111-4111-8111-111111111101';
+export const INQUIRY_TWO_ID = '99991111-1111-4111-8111-111111111102';
+export const INQUIRY_CLOSED_ID = '99991111-1111-4111-8111-111111111103';
+export const MASTER_STATUS_CLOSED_ID = 'aaaa1111-1111-4111-8111-111111111105';
+export const MASTER_STATUS_CONVERTED_ID = 'aaaa1111-1111-4111-8111-111111111106';
+
+export const SAMPLE_PAGES_WITH_INQUIRIES: AccessPageDTO[] = [
+  ...SAMPLE_PAGES_WITH_CRM,
+  {
+    code: 'INQUIRIES',
+    group: 'CRM',
+    name: 'Inquiries',
+    description: 'Incoming inquiries before they become leads',
+    adminOnly: false,
+  },
+];
+
+export const SAMPLE_ACCESS_INQUIRIES_ADMIN: MyAccessDTO = {
+  ...SAMPLE_ACCESS_CRM_ADMIN,
+  pages: {
+    ...SAMPLE_ACCESS_CRM_ADMIN.pages,
+    INQUIRIES: { read: true, write: true },
+  },
+};
+
+export const SAMPLE_ACCESS_INQUIRIES_READ_ONLY: MyAccessDTO = {
+  ...SAMPLE_ACCESS_CRM_READ_ONLY,
+  pages: {
+    ...SAMPLE_ACCESS_CRM_READ_ONLY.pages,
+    INQUIRIES: { read: true, write: false },
+  },
+};
+
+export const SAMPLE_INQUIRY_STATUS_ITEMS: MasterItemDTO[] = [
+  ...SAMPLE_MASTER_ITEMS_BY_TYPE.INQUIRY_STATUS!,
+  {
+    id: MASTER_STATUS_CONVERTED_ID,
+    typeCode: 'INQUIRY_STATUS',
+    code: 'CONVERTED',
+    label: 'Converted',
+    category: 'CONVERTED',
+    color: '#16A34A',
+    sortOrder: 50,
+    system: true,
+    active: true,
+    createdAt: '2026-12-17T08:00:00Z',
+    updatedAt: '2026-12-17T08:00:00Z',
+    version: 0,
+  },
+  {
+    id: MASTER_STATUS_CLOSED_ID,
+    typeCode: 'INQUIRY_STATUS',
+    code: 'CLOSED',
+    label: 'Closed',
+    category: 'CLOSED',
+    color: '#6B7280',
+    sortOrder: 60,
+    system: true,
+    active: true,
+    createdAt: '2026-12-17T08:00:00Z',
+    updatedAt: '2026-12-17T08:00:00Z',
+    version: 0,
+  },
+];
+
+export const SAMPLE_INQUIRY_ONE: InquiryDTO = {
+  id: INQUIRY_ONE_ID,
+  number: 'INQ-000042',
+  source: 'WEBSITE_API',
+  requesterName: 'Neha Kapoor',
+  requesterEmail: 'neha@northstar.test',
+  requesterPhone: '+91-98000-00001',
+  companyName: 'Northstar Traders',
+  businessId: BUSINESS_ACME_ID,
+  businessName: 'Acme Industrial Ltd',
+  queryType: {
+    id: 'bbbb1111-1111-4111-8111-111111111102',
+    code: 'PRICING',
+    label: 'Pricing',
+  },
+  status: {
+    id: MASTER_STATUS_NEW_ID,
+    code: 'NEW',
+    label: 'New',
+    category: 'OPEN',
+  },
+  subject: 'Bulk storefront pricing inquiry',
+  message: 'Looking for an annual quote for 3 storefronts.\nPlease call after 2 PM.',
+  closedAt: null,
+  closedByUserId: null,
+  closedReason: null,
+  createdAt: '2026-12-17T09:00:00Z',
+  updatedAt: '2026-12-17T09:00:00Z',
+  version: 0,
+};
+
+export const SAMPLE_INQUIRY_TWO: InquiryDTO = {
+  id: INQUIRY_TWO_ID,
+  number: 'INQ-000041',
+  source: 'MANUAL',
+  requesterName: 'Vikram Rao',
+  requesterEmail: 'vikram@beacon.test',
+  requesterPhone: null,
+  companyName: 'Beacon Works',
+  businessId: null,
+  businessName: null,
+  queryType: {
+    id: 'bbbb1111-1111-4111-8111-111111111101',
+    code: 'GENERAL',
+    label: 'General',
+  },
+  status: {
+    id: MASTER_STATUS_ASSIGNED_ID,
+    code: 'ASSIGNED',
+    label: 'Assigned',
+    category: 'ACTIVE',
+  },
+  subject: 'Custom integration timeline',
+  message: 'Need ERP webhook support.',
+  closedAt: null,
+  closedByUserId: null,
+  closedReason: null,
+  createdAt: '2026-12-16T14:30:00Z',
+  updatedAt: '2026-12-16T15:00:00Z',
+  version: 1,
+};
+
+export const SAMPLE_INQUIRY_CLOSED: InquiryDTO = {
+  id: INQUIRY_CLOSED_ID,
+  number: 'INQ-000040',
+  source: 'WEBSITE_API',
+  requesterName: 'Sonal Desai',
+  requesterEmail: 'sonal@closed.test',
+  requesterPhone: null,
+  companyName: null,
+  businessId: null,
+  businessName: null,
+  queryType: {
+    id: 'bbbb1111-1111-4111-8111-111111111101',
+    code: 'GENERAL',
+    label: 'General',
+  },
+  status: {
+    id: MASTER_STATUS_CLOSED_ID,
+    code: 'CLOSED',
+    label: 'Closed',
+    category: 'CLOSED',
+  },
+  subject: 'Duplicate test inquiry',
+  message: 'Submitted twice by mistake.',
+  closedAt: '2026-12-15T11:00:00Z',
+  closedByUserId: '66666666-6666-4666-8666-666666666661',
+  closedReason: 'Duplicate submission',
+  createdAt: '2026-12-15T10:00:00Z',
+  updatedAt: '2026-12-15T11:00:00Z',
+  version: 2,
+};
+
+export const SAMPLE_INQUIRIES: InquiryDTO[] = [
+  SAMPLE_INQUIRY_ONE,
+  SAMPLE_INQUIRY_TWO,
+  SAMPLE_INQUIRY_CLOSED,
+];
+
+export const SAMPLE_INQUIRY_SUMMARY: InquirySummaryDTO = {
+  totalCount: 3,
+  statusCounts: [
+    {
+      statusItemId: MASTER_STATUS_NEW_ID,
+      code: 'NEW',
+      label: 'New',
+      category: 'OPEN',
+      inquiryCount: 1,
+    },
+    {
+      statusItemId: MASTER_STATUS_ASSIGNED_ID,
+      code: 'ASSIGNED',
+      label: 'Assigned',
+      category: 'ACTIVE',
+      inquiryCount: 1,
+    },
+    {
+      statusItemId: MASTER_STATUS_CLOSED_ID,
+      code: 'CLOSED',
+      label: 'Closed',
+      category: 'CLOSED',
+      inquiryCount: 1,
+    },
+  ],
+  categoryCounts: [
+    { category: 'OPEN', inquiryCount: 1 },
+    { category: 'ACTIVE', inquiryCount: 1 },
+    { category: 'CLOSED', inquiryCount: 1 },
+  ],
+};
+
+export const SAMPLE_INQUIRY_NOTES: NoteDTO[] = [
+  {
+    id: 'eeee2222-2222-4222-8222-222222222201',
+    body: 'Confirmed budget range with finance contact.',
+    createdBy: 'Priya Nair',
+    createdAt: '2026-12-17T09:15:00Z',
+  },
+];
+
+export const SAMPLE_INQUIRY_ASSIGNMENTS: AssignmentDTO[] = [
+  {
+    id: 'eeee3333-3333-4333-8333-333333333301',
+    assigneeUserId: '66666666-6666-4666-8666-666666666661',
+    createdBy: 'Priya Nair',
+    createdAt: '2026-12-17T09:10:00Z',
+  },
+];
+
+export const SAMPLE_INQUIRY_COMMUNICATIONS: CommunicationDTO[] = [
+  {
+    id: 'eeee4444-4444-4444-8444-444444444401',
+    parentType: 'INQUIRY',
+    parentId: INQUIRY_ONE_ID,
+    type: {
+      id: 'dddd1111-1111-4111-8111-111111111101',
+      code: 'EMAIL',
+      label: 'Email',
+      active: true,
+    },
+    direction: 'INBOUND',
+    subject: 'Initial pricing clarification',
+    agenda: 'Confirm storefront count',
+    startedAt: '2026-12-17T09:20:00Z',
+    durationMinutes: 15,
+    outcome: {
+      id: 'eeee1111-1111-4111-8111-111111111101',
+      code: 'CONNECTED',
+      label: 'Connected',
+      active: true,
+    },
+    comment: 'Sent follow-up deck.',
+    loggedByUserId: '66666666-6666-4666-8666-666666666661',
+    followUpId: null as unknown as string,
+    contacts: [{ id: CONTACT_MAYA_ID, fullName: 'Maya Kulkarni' }],
+    version: 0,
+    createdAt: '2026-12-17T09:25:00Z',
+  },
+];
+
+export const SAMPLE_INQUIRY_TIMELINE_EVENTS: TimelineEventDTO[] = [
+  {
+    id: 'eeee5555-5555-4555-8555-555555555502',
+    eventType: 'NOTE_ADDED',
+    summary: 'Added a note',
+    referenceId: 'eeee2222-2222-4222-8222-222222222201',
+    actorUserId: '66666666-6666-4666-8666-666666666661',
+    occurredAt: '2026-12-17T09:15:00Z',
+  },
+  {
+    id: 'eeee5555-5555-4555-8555-555555555501',
+    eventType: 'INQUIRY_CREATED',
+    summary: 'Inquiry created',
+    referenceId: INQUIRY_ONE_ID,
+    actorUserId: null,
+    occurredAt: '2026-12-17T09:00:00Z',
   },
 ];

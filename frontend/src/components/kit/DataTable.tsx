@@ -59,6 +59,7 @@ export interface DataTableProps<TData extends RowData> {
   onSortingChange?: OnChangeFn<SortingState>;
   pagination?: PaginationState;
   onPaginationChange?: OnChangeFn<PaginationState>;
+  onRowClick?: (row: TData) => void;
   ariaLabel?: string;
 }
 
@@ -93,6 +94,7 @@ export function DataTable<TData extends RowData>({
   onSortingChange,
   pagination: controlledPagination,
   onPaginationChange,
+  onRowClick,
   ariaLabel,
 }: DataTableProps<TData>) {
   const { t: translate } = useTranslation();
@@ -320,7 +322,25 @@ export function DataTable<TData extends RowData>({
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((row) => (
-                <tr key={row.id} className="transition-colors hover:bg-surface-subtle/60">
+                <tr
+                  key={row.id}
+                  onClick={
+                    onRowClick
+                      ? (event) => {
+                          const target = event.target as HTMLElement | null;
+                          if (target?.closest('a, button, input, select, textarea')) {
+                            return;
+                          }
+                          onRowClick(row.original);
+                        }
+                      : undefined
+                  }
+                  className={
+                    onRowClick
+                      ? 'cursor-pointer transition-colors hover:bg-surface-subtle/60'
+                      : 'transition-colors hover:bg-surface-subtle/60'
+                  }
+                >
                   {row.getAllCells().map((cell) => {
                     if (!cell.column.getIsVisible()) {
                       return null;

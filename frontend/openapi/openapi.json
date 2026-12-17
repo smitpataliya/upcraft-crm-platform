@@ -393,6 +393,629 @@
         }
       }
     },
+    "/api/v1/inquiries" : {
+      "get" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "List inquiries",
+        "operationId" : "listInquiries",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "assigneeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "name" : "sortBy",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sortDirection",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDTOInquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Create an inquiry",
+        "operationId" : "createInquiry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateInquiryRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/status" : {
+      "post" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Change the status of an inquiry",
+        "operationId" : "changeStatus",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeInquiryStatusRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/notes" : {
+      "get" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "List the notes of an inquiry",
+        "operationId" : "listNotes",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDTONoteResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Add a note to an inquiry",
+        "operationId" : "addNote",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNoteRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/follow-ups" : {
+      "get" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "List the follow-ups of an inquiry",
+        "operationId" : "listFollowUps",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDTOFollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Schedule a follow-up for an inquiry",
+        "operationId" : "createFollowUp",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateFollowUpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/reschedule" : {
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Reschedule a follow-up of an inquiry",
+        "operationId" : "rescheduleFollowUp",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "followUpId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RescheduleFollowUpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/complete" : {
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Complete a follow-up of an inquiry",
+        "operationId" : "completeFollowUp",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "followUpId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompleteFollowUpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}/cancel" : {
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Cancel a follow-up of an inquiry",
+        "operationId" : "cancelFollowUp",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "followUpId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelFollowUpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/communications" : {
+      "get" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "List the conversations of an inquiry",
+        "operationId" : "listCommunications",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDTOCommunicationResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Log a conversation with an inquiry's requester",
+        "operationId" : "logCommunication",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommunicationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommunicationResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/close" : {
+      "post" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Close an inquiry",
+        "operationId" : "closeInquiry",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CloseInquiryRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/assign" : {
+      "post" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Assign a person to an inquiry",
+        "operationId" : "assignInquiry",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAssignmentRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/contacts" : {
       "get" : {
         "tags" : [ "Contacts" ],
@@ -975,6 +1598,189 @@
         }
       }
     },
+    "/api/v1/inquiries/{inquiryId}" : {
+      "get" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Get one inquiry",
+        "operationId" : "getInquiry",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Change an inquiry",
+        "operationId" : "updateInquiry",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateInquiryRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquiryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/follow-ups/{followUpId}" : {
+      "patch" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Change a follow-up of an inquiry",
+        "operationId" : "updateFollowUp",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "followUpId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateFollowUpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FollowUpResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/communications/{communicationLogId}" : {
+      "delete" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Remove a conversation of an inquiry",
+        "operationId" : "removeCommunication",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "communicationLogId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Change a conversation of an inquiry",
+        "operationId" : "updateCommunication",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "communicationLogId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCommunicationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommunicationResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/contacts/{contactId}" : {
       "get" : {
         "tags" : [ "Contacts" ],
@@ -1223,6 +2029,110 @@
         }
       }
     },
+    "/api/v1/inquiries/{inquiryId}/timeline" : {
+      "get" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Read the timeline of an inquiry",
+        "operationId" : "readTimeline",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "types",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimelinePageResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/assignments" : {
+      "get" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "List the people assigned to an inquiry",
+        "operationId" : "listAssignments",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssignmentResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/summary" : {
+      "get" : {
+        "tags" : [ "Inquiries" ],
+        "summary" : "Count inquiries per status and status group",
+        "operationId" : "getSummary",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InquirySummaryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/follow-ups" : {
       "get" : {
         "tags" : [ "follow-up-queue-controller" ],
@@ -1279,7 +2189,7 @@
       "get" : {
         "tags" : [ "Businesses" ],
         "summary" : "Get the counts of one business",
-        "operationId" : "getSummary",
+        "operationId" : "getSummary_1",
         "parameters" : [ {
           "name" : "businessId",
           "in" : "path",
@@ -1341,6 +2251,35 @@
         "operationId" : "revokeInvitation",
         "parameters" : [ {
           "name" : "membershipId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/inquiries/{inquiryId}/assignments/{assignmentId}" : {
+      "delete" : {
+        "tags" : [ "Inquiry engagement" ],
+        "summary" : "Remove a person from an inquiry",
+        "operationId" : "unassign",
+        "parameters" : [ {
+          "name" : "inquiryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "assignmentId",
           "in" : "path",
           "required" : true,
           "schema" : {
@@ -1622,6 +2561,536 @@
           }
         },
         "required" : [ "label" ]
+      },
+      "CreateInquiryRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "requesterName" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "requesterEmail" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "requesterPhone" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "companyName" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "businessId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "queryTypeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "message", "queryTypeItemId", "requesterEmail", "requesterName", "subject" ]
+      },
+      "InquiryItemResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "label" ]
+      },
+      "InquiryResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MANUAL", "WEBSITE_API", "IMPORT" ]
+          },
+          "requesterName" : {
+            "type" : "string"
+          },
+          "requesterEmail" : {
+            "type" : "string"
+          },
+          "requesterPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "companyName" : {
+            "type" : [ "string", "null" ]
+          },
+          "businessId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "businessName" : {
+            "type" : [ "string", "null" ]
+          },
+          "queryType" : {
+            "$ref" : "#/components/schemas/InquiryItemResponseDTO"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/InquiryStatusResponseDTO"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "closedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "closedByUserId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "closedReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "id", "message", "number", "queryType", "requesterEmail", "requesterName", "source", "status", "subject", "updatedAt", "version" ]
+      },
+      "InquiryStatusResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "code", "id", "label" ]
+      },
+      "ChangeInquiryStatusRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "statusItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "statusItemId", "version" ]
+      },
+      "CreateNoteRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "body" ]
+      },
+      "NoteResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "body", "createdAt", "createdBy", "id" ]
+      },
+      "CreateFollowUpRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "modeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scheduledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contactIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "modeItemId", "scheduledAt", "subject" ]
+      },
+      "ContactSummaryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fullName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id" ]
+      },
+      "FollowUpResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "parentType" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "scheduledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "followUpStatus" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "RESCHEDULED", "CANCELLED" ]
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "outcome" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedByUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "completionNote" : {
+            "type" : "string"
+          },
+          "previousFollowUpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContactSummaryDTO"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "assigneeUserId", "completedAt", "completedByUserId", "completionNote", "contacts", "createdAt", "description", "followUpStatus", "id", "mode", "outcome", "overdue", "parentId", "parentType", "previousFollowUpId", "scheduledAt", "subject", "version" ]
+      },
+      "MasterItemSummaryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "code", "id", "label" ]
+      },
+      "RescheduleFollowUpRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "scheduledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "scheduledAt", "version" ]
+      },
+      "CompleteFollowUpRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "outcomeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "completionNote" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "outcomeItemId", "version" ]
+      },
+      "CancelFollowUpRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "CreateCommunicationRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "typeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "INBOUND", "OUTBOUND" ]
+          },
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "agenda" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1440,
+            "minimum" : 0
+          },
+          "outcomeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "followUpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contactIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "direction", "startedAt", "subject", "typeItemId" ]
+      },
+      "CommunicationResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "parentType" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "INBOUND", "OUTBOUND" ]
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "agenda" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "outcome" : {
+            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "loggedByUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "followUpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContactSummaryDTO"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "agenda", "comment", "contacts", "createdAt", "direction", "durationMinutes", "followUpId", "id", "loggedByUserId", "outcome", "parentId", "parentType", "startedAt", "subject", "type", "version" ]
+      },
+      "CloseInquiryRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "reason", "version" ]
+      },
+      "CreateAssignmentRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "assigneeUserId" ]
       },
       "CreateContactRequestDTO" : {
         "type" : "object",
@@ -2072,6 +3541,124 @@
         },
         "required" : [ "code", "label", "sortOrder", "version" ]
       },
+      "UpdateInquiryRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "businessId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "queryTypeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "companyName" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "queryTypeItemId", "version" ]
+      },
+      "UpdateFollowUpRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "modeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contactIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "assigneeUserId", "modeItemId", "subject", "version" ]
+      },
+      "UpdateCommunicationRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "typeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "INBOUND", "OUTBOUND" ]
+          },
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "agenda" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1440,
+            "minimum" : 0
+          },
+          "outcomeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "contactIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "direction", "startedAt", "subject", "typeItemId", "version" ]
+      },
       "UpdateContactRequestDTO" : {
         "type" : "object",
         "properties" : {
@@ -2362,110 +3949,108 @@
         },
         "required" : [ "categories", "categoryRequired", "code", "name", "pageCode", "sortOrder", "supportsColor" ]
       },
-      "ContactSummaryDTO" : {
+      "PageResponseDTOInquiryResponseDTO" : {
         "type" : "object",
         "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "fullName" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "fullName", "id" ]
-      },
-      "FollowUpResponseDTO" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "parentType" : {
-            "type" : "string"
-          },
-          "parentId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "subject" : {
-            "type" : "string"
-          },
-          "description" : {
-            "type" : "string"
-          },
-          "mode" : {
-            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
-          },
-          "scheduledAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "followUpStatus" : {
-            "type" : "string",
-            "enum" : [ "SCHEDULED", "COMPLETED", "RESCHEDULED", "CANCELLED" ]
-          },
-          "overdue" : {
-            "type" : "boolean"
-          },
-          "assigneeUserId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "outcome" : {
-            "$ref" : "#/components/schemas/MasterItemSummaryDTO"
-          },
-          "completedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "completedByUserId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "completionNote" : {
-            "type" : "string"
-          },
-          "previousFollowUpId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "contacts" : {
+          "content" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ContactSummaryDTO"
+              "$ref" : "#/components/schemas/InquiryResponseDTO"
             }
           },
-          "version" : {
+          "totalElements" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "createdAt" : {
-            "type" : "string",
-            "format" : "date-time"
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         },
-        "required" : [ "assigneeUserId", "completedAt", "completedByUserId", "completionNote", "contacts", "createdAt", "description", "followUpStatus", "id", "mode", "outcome", "overdue", "parentId", "parentType", "previousFollowUpId", "scheduledAt", "subject", "version" ]
+        "required" : [ "content", "currentPage", "pageSize", "totalElements", "totalPages" ]
       },
-      "MasterItemSummaryDTO" : {
+      "TimelineEventResponseDTO" : {
         "type" : "object",
         "properties" : {
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "code" : {
+          "eventType" : {
             "type" : "string"
           },
-          "label" : {
+          "summary" : {
             "type" : "string"
           },
-          "active" : {
-            "type" : "boolean"
+          "referenceId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "actorUserId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         },
-        "required" : [ "active", "code", "id", "label" ]
+        "required" : [ "eventType", "id", "occurredAt", "summary" ]
+      },
+      "TimelinePageResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimelineEventResponseDTO"
+            }
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "content", "pageSize" ]
+      },
+      "PageResponseDTONoteResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NoteResponseDTO"
+            }
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "content", "currentPage", "pageSize", "totalElements", "totalPages" ]
       },
       "PageResponseDTOFollowUpResponseDTO" : {
         "type" : "object",
@@ -2494,6 +4079,113 @@
           }
         },
         "required" : [ "content", "currentPage", "pageSize", "totalElements", "totalPages" ]
+      },
+      "PageResponseDTOCommunicationResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommunicationResponseDTO"
+            }
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "content", "currentPage", "pageSize", "totalElements", "totalPages" ]
+      },
+      "AssignmentResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assigneeUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "assigneeUserId", "createdAt", "createdBy", "id" ]
+      },
+      "InquiryCategoryCountResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "inquiryCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "category", "inquiryCount" ]
+      },
+      "InquiryStatusCountResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "statusItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : [ "string", "null" ]
+          },
+          "inquiryCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "code", "inquiryCount", "label", "statusItemId" ]
+      },
+      "InquirySummaryResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statusCounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InquiryStatusCountResponseDTO"
+            }
+          },
+          "categoryCounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InquiryCategoryCountResponseDTO"
+            }
+          }
+        },
+        "required" : [ "categoryCounts", "statusCounts", "totalCount" ]
       },
       "PageResponseDTOContactResponseDTO" : {
         "type" : "object",

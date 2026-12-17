@@ -25,6 +25,19 @@ export interface FollowUpsQueryFilters {
   size: number;
 }
 
+export interface InquiriesQueryFilters {
+  status?: string;
+  category?: string;
+  q?: string;
+  assigneeId?: string;
+  from?: string;
+  to?: string;
+  page: number;
+  size: number;
+  sortBy: string;
+  sortDirection: string;
+}
+
 /**
  * Centralized TanStack Query keys for the application.
  * Keys never include access tokens, invitation tokens, passwords, or email addresses.
@@ -61,4 +74,23 @@ export const queryKeys = {
   followUpsScope: (tenantId: string) => ['follow-ups', tenantId] as const,
   followUpsQueue: (tenantId: string, filters: FollowUpsQueryFilters) =>
     ['follow-ups', tenantId, 'queue', filters] as const,
+  inquiriesScope: (tenantId: string) => ['inquiries', tenantId] as const,
+  inquiriesListScope: (tenantId: string) => ['inquiries', tenantId, 'list'] as const,
+  inquiriesList: (tenantId: string, filters: InquiriesQueryFilters) =>
+    ['inquiries', tenantId, 'list', filters] as const,
+  inquiriesSummary: (tenantId: string) => ['inquiries', tenantId, 'summary'] as const,
+  inquiryDetail: (tenantId: string, inquiryId: string) =>
+    ['inquiries', tenantId, 'detail', inquiryId] as const,
+  engagementParentScope: (tenantId: string, basePath: string) =>
+    ['engagement', tenantId, basePath] as const,
+  engagementNotes: (tenantId: string, basePath: string, page: number, size: number) =>
+    ['engagement', tenantId, basePath, 'notes', page, size] as const,
+  engagementAssignments: (tenantId: string, basePath: string) =>
+    ['engagement', tenantId, basePath, 'assignments'] as const,
+  engagementFollowUps: (tenantId: string, basePath: string, page: number, size: number) =>
+    ['engagement', tenantId, basePath, 'follow-ups', page, size] as const,
+  engagementCommunications: (tenantId: string, basePath: string, page: number, size: number) =>
+    ['engagement', tenantId, basePath, 'communications', page, size] as const,
+  engagementTimeline: (tenantId: string, basePath: string, types?: string) =>
+    ['engagement', tenantId, basePath, 'timeline', types ?? null] as const,
 } as const;

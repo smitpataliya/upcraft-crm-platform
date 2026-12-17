@@ -2,7 +2,9 @@
  * Registry mapping server follow-up parentType values to their frontend detail route builders.
  * Left empty until parent modules (such as Inquiry or Lead detail screens) ship.
  */
-export const PARENT_TYPE_ROUTES: Record<string, (parentId: string) => string> = {};
+export const PARENT_TYPE_ROUTES: Record<string, (parentId: string) => string> = {
+  INQUIRY: (parentId) => `/inquiries/${parentId}`,
+};
 
 /**
  * Resolves a safe internal route path for a follow-up parent record when its module route is registered.
