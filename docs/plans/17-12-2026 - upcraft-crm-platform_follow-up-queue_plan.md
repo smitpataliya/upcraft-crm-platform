@@ -37,12 +37,12 @@ Signed-in CRM team members need a dedicated read-only **My follow-ups** queue at
 
 ## 3. Acceptance Criteria
 
-- [ ] **Q-1** Given the page loads, then exactly one request goes to `/api/v1/follow-ups` with no `bucket` and no `assigneeId`, `page=0` and `size=20`; the tab All is selected.
-- [ ] **Q-2** Given I choose Overdue, Today or Upcoming, then the URL gets `?bucket=` and the request carries that bucket; reloading with the URL keeps the tab; an unknown `?bucket=` in the URL falls back to All and is not sent to the server.
-- [ ] **Q-3** Given a row with `overdue: true`, then an Overdue badge with icon and text shows; a row with `overdue: false` and a past `scheduledAt` shows no badge (the client does not decide).
-- [ ] **Q-4** Given a page with more rows than fit, then the pager asks for the next `page` and keeps `size`; changing tab resets to page 0.
-- [ ] **Q-5** Given `parentType` is in `PARENT_TYPE_ROUTES`, then the row links to the returned route; given it is not, the row is not a link and there is no dead control.
-- [ ] **Q-6** Given I cannot read `USERS`, then there is no assignee filter and no `assigneeId` is ever sent, even if `?assigneeId=` is in the URL; given I can, choosing a member sends `assigneeId`, shows the name in the header and the URL, and clearing returns to my own queue.
-- [ ] **Q-7** Given an empty page, then the empty state for that tab shows and no error is raised; given a 400, 403, 429 (with `Retry-After`) or 500, then `ProblemAlert` shows with a retry, and the tab still works afterwards.
-- [ ] **Q-8** Given `description` or `subject` contains `<script>` or HTML, then it is shown as text and nothing runs.
-- [ ] **Q-9** The menu entry "My follow-ups" shows for a member with no page rights at all and for an Admin; the route needs sign-in only; keyboard: tabs and rows are reachable and operable, the tab change is announced (`aria-live`), focus is visible.
+- [x] **Q-1** Given the page loads, then exactly one request goes to `/api/v1/follow-ups` with no `bucket` and no `assigneeId`, `page=0` and `size=20`; the tab All is selected.
+- [x] **Q-2** Given I choose Overdue, Today or Upcoming, then the URL gets `?bucket=` and the request carries that bucket; reloading with the URL keeps the tab; an unknown `?bucket=` in the URL falls back to All and is not sent to the server.
+- [x] **Q-3** Given a row with `overdue: true`, then an Overdue badge with icon and text shows; a row with `overdue: false` and a past `scheduledAt` shows no badge (the client does not decide).
+- [x] **Q-4** Given a page with more rows than fit, then the pager asks for the next `page` and keeps `size`; changing tab resets to page 0.
+- [x] **Q-5** Given `parentType` is in `PARENT_TYPE_ROUTES`, then the row links to the returned route; given it is not, the row is not a link and there is no dead control.
+- [x] **Q-6** Given I cannot read `USERS`, then there is no assignee filter and no `assigneeId` is ever sent, even if `?assigneeId=` is in the URL; given I can, choosing a member sends `assigneeId`, shows the name in the header and the URL, and clearing returns to my own queue.
+- [x] **Q-7** Given an empty page, then the empty state for that tab shows and no error is raised; given a 400, 403, 429 (with `Retry-After`) or 500, then `ProblemAlert` shows with a retry, and the tab still works afterwards.
+- [x] **Q-8** Given `description` or `subject` contains `<script>` or HTML, then it is shown as text and nothing runs.
+- [x] **Q-9** The menu entry "My follow-ups" shows for a member with no page rights at all and for an Admin; the route needs sign-in only; keyboard: tabs and rows are reachable and operable, the tab change is announced (`aria-live`), focus is visible.

@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import type { PaginationState } from '@tanstack/react-table';
 import { CalendarCheck } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createDataTableColumnHelper } from '@/components/kit/data-table-utils';
 import { DataTable } from '@/components/kit/DataTable';
@@ -219,43 +219,49 @@ export function FollowUpsPage() {
     nextButton?.focus();
   }
 
-  const columns = followUpColumnHelper.columns([
-    followUpColumnHelper.accessor('subject', {
-      enableSorting: false,
-      header: translate('followUps.columns.subject'),
-      cell: ({ row }) => <FollowUpSubjectCell item={row.original} />,
-    }),
-    followUpColumnHelper.accessor((row) => row.mode.label, {
-      id: 'mode',
-      enableSorting: false,
-      header: translate('followUps.columns.mode'),
-      cell: ({ row }) => <FollowUpModeBadge mode={row.original.mode} />,
-    }),
-    followUpColumnHelper.accessor('scheduledAt', {
-      enableSorting: false,
-      header: translate('followUps.columns.dueAt'),
-      cell: ({ row }) => <FollowUpScheduleCell scheduledAt={row.original.scheduledAt} />,
-    }),
-    followUpColumnHelper.accessor('followUpStatus', {
-      enableSorting: false,
-      header: translate('followUps.columns.status'),
-      cell: ({ row }) => <FollowUpStatusCell item={row.original} />,
-    }),
-    followUpColumnHelper.accessor(
-      (row) => row.contacts.map((contact) => contact.fullName).join(', '),
-      {
-        id: 'contacts',
-        enableSorting: false,
-        header: translate('followUps.columns.contacts'),
-        cell: ({ row }) => <FollowUpContactsCell contacts={row.original.contacts} />,
-      },
-    ),
-    followUpColumnHelper.accessor('parentType', {
-      enableSorting: false,
-      header: translate('followUps.columns.recordType'),
-      cell: ({ row }) => <FollowUpParentTypeCell parentType={row.original.parentType} />,
-    }),
-  ]);
+  // Memoized because react-table renders each `cell` function as a component type: a new function
+  // identity on every render remounts the cell nodes (for example when the assignee list resolves).
+  const columns = useMemo(
+    () =>
+      followUpColumnHelper.columns([
+        followUpColumnHelper.accessor('subject', {
+          enableSorting: false,
+          header: translate('followUps.columns.subject'),
+          cell: ({ row }) => <FollowUpSubjectCell item={row.original} />,
+        }),
+        followUpColumnHelper.accessor((row) => row.mode.label, {
+          id: 'mode',
+          enableSorting: false,
+          header: translate('followUps.columns.mode'),
+          cell: ({ row }) => <FollowUpModeBadge mode={row.original.mode} />,
+        }),
+        followUpColumnHelper.accessor('scheduledAt', {
+          enableSorting: false,
+          header: translate('followUps.columns.dueAt'),
+          cell: ({ row }) => <FollowUpScheduleCell scheduledAt={row.original.scheduledAt} />,
+        }),
+        followUpColumnHelper.accessor('followUpStatus', {
+          enableSorting: false,
+          header: translate('followUps.columns.status'),
+          cell: ({ row }) => <FollowUpStatusCell item={row.original} />,
+        }),
+        followUpColumnHelper.accessor(
+          (row) => row.contacts.map((contact) => contact.fullName).join(', '),
+          {
+            id: 'contacts',
+            enableSorting: false,
+            header: translate('followUps.columns.contacts'),
+            cell: ({ row }) => <FollowUpContactsCell contacts={row.original.contacts} />,
+          },
+        ),
+        followUpColumnHelper.accessor('parentType', {
+          enableSorting: false,
+          header: translate('followUps.columns.recordType'),
+          cell: ({ row }) => <FollowUpParentTypeCell parentType={row.original.parentType} />,
+        }),
+      ]),
+    [translate],
+  );
 
   const isLoading = shouldWaitForAccessCheck || queueQuery.isLoading;
 

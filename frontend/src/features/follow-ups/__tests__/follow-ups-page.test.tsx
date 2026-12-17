@@ -270,13 +270,7 @@ describe('My follow-ups queue (/follow-ups)', () => {
     );
 
     renderAppAtUrl('/follow-ups');
-    const foundSubjectElement = await screen.findByText('Confirm enterprise pricing quote');
-    if (!foundSubjectElement.isConnected) {
-      throw new Error(
-        `Detached after findByText. Body: ${document.body.textContent ?? 'empty'}`,
-      );
-    }
-    expect(foundSubjectElement).toBeInTheDocument();
+    expect(await screen.findByText('Confirm enterprise pricing quote')).toBeInTheDocument();
     const assigneeSelect = await screen.findByLabelText('Team member');
     expect(await within(assigneeSelect).findByText('Priya Nair')).toBeInTheDocument();
     expect(within(assigneeSelect).queryByText('newcomer@acme.test')).not.toBeInTheDocument();
