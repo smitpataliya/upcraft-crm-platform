@@ -40,6 +40,7 @@ export const queryKeys = {
   businessContacts: (tenantId: string, businessId: string) =>
     ['businesses', tenantId, 'contacts', businessId] as const,
   contactsScope: (tenantId: string) => ['contacts', tenantId] as const,
+  contactsListScope: (tenantId: string) => ['contacts', tenantId, 'list'] as const,
   contactsList: (tenantId: string, filters: ContactsQueryFilters) =>
     ['contacts', tenantId, 'list', filters] as const,
   contactDetail: (tenantId: string, contactId: string) =>

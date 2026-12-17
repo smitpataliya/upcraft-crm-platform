@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { FormField } from '@/components/kit/FormField';
 import { ProblemAlert } from '@/components/kit/ProblemAlert';
 import { showToast } from '@/components/kit/toast-store';
@@ -15,10 +14,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  createBusinessFormSchema,
+  type BusinessFormValues,
+} from '@/features/businesses/business-form-schema';
 import type { BusinessResponseDTO } from '@/features/businesses/businesses-api';
 import { useBusinessMutations } from '@/features/businesses/useBusinesses';
 import { applyProblemFieldErrors } from '@/lib/problem';
-import { toSafeHttpUrl } from '@/lib/safe-url';
 
 const BUSINESS_FORM_FIELDS = new Set([
   'name',
@@ -35,42 +37,6 @@ const BUSINESS_FORM_FIELDS = new Set([
   'code',
   'externalRef',
 ]);
-
-function createBusinessFormSchema(translate: (key: string) => string) {
-  return z.object({
-    name: z
-      .string()
-      .trim()
-      .min(1, translate('businesses.validation.nameRequired'))
-      .max(200, translate('businesses.validation.nameTooLong')),
-    website: z
-      .string()
-      .trim()
-      .max(500)
-      .refine((value) => !value || toSafeHttpUrl(value) !== null, {
-        message: translate('businesses.validation.invalidWebsite'),
-      }),
-    email: z
-      .string()
-      .trim()
-      .max(254)
-      .refine((value) => !value || z.string().email().safeParse(value).success, {
-        message: translate('businesses.validation.invalidEmail'),
-      }),
-    phonePrimary: z.string().trim().max(40, translate('businesses.validation.phoneTooLong')),
-    phoneSecondary: z.string().trim().max(40, translate('businesses.validation.phoneTooLong')),
-    addressLine: z.string().trim().max(300),
-    city: z.string().trim().max(120),
-    state: z.string().trim().max(120),
-    country: z.string().trim().max(120),
-    industry: z.string().trim().max(120),
-    services: z.string().trim().max(500),
-    code: z.string().trim().max(80),
-    externalRef: z.string().trim().max(80),
-  });
-}
-
-type BusinessFormValues = z.infer<ReturnType<typeof createBusinessFormSchema>>;
 
 /**
  * Props for BusinessFormDialog.

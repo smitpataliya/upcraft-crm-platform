@@ -2,10 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { FormField } from '@/components/kit/FormField';
 import { ProblemAlert } from '@/components/kit/ProblemAlert';
 import { showToast } from '@/components/kit/toast-store';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,11 +18,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { BusinessPicker } from '@/features/businesses/BusinessPicker';
-import { CONTACT_TRAITS, type ContactTrait } from '@/features/contacts/contact-traits';
+import {
+  createContactFormSchema,
+  type ContactFormValues,
+} from '@/features/contacts/contact-form-schema';
+import {
+  CONTACT_TRAITS,
+  isKnownContactTrait,
+  type ContactTrait,
+} from '@/features/contacts/contact-traits';
 import type { ContactResponseDTO } from '@/features/contacts/contacts-api';
 import { useContactMutations } from '@/features/contacts/useContacts';
 import { applyProblemFieldErrors } from '@/lib/problem';
-import { toSafeHttpUrl } from '@/lib/safe-url';
 import { cn } from '@/lib/utils';
 
 const CONTACT_FORM_FIELDS = new Set([
@@ -41,81 +48,15 @@ const CONTACT_FORM_FIELDS = new Set([
   'traits',
 ]);
 
+/**
+ * Trims a backend time-local string (HH:mm:ss) to HH:mm for native HTML time inputs.
+ */
 function normalizeTimeForInput(value: string | null | undefined): string {
   if (!value) {
     return '';
   }
   return value.slice(0, 5);
 }
-
-function createContactFormSchema(translate: (key: string) => string) {
-  return z
-    .object({
-      businessId: z.string().uuid(translate('contacts.validation.businessRequired')),
-      fullName: z
-        .string()
-        .trim()
-        .min(1, translate('contacts.validation.fullNameRequired'))
-        .max(200),
-      title: z.string().trim().min(1, translate('contacts.validation.titleRequired')).max(120),
-      email: z
-        .string()
-        .trim()
-        .max(254)
-        .refine((value) => !value || z.string().email().safeParse(value).success, {
-          message: translate('contacts.validation.invalidEmail'),
-        }),
-      phone: z.string().trim().max(40),
-      linkedinUrl: z
-        .string()
-        .trim()
-        .max(500)
-        .refine((value) => !value || toSafeHttpUrl(value) !== null, {
-          message: translate('contacts.validation.invalidLinkedinUrl'),
-        }),
-      responsibility: z
-        .string()
-        .trim()
-        .min(1, translate('contacts.validation.responsibilityRequired'))
-        .max(500),
-      remarks: z.string().trim().max(2000),
-      workingHoursStart: z.string().trim(),
-      workingHoursEnd: z.string().trim(),
-      active: z.boolean(),
-      emailUnsubscribed: z.boolean(),
-      traits: z.array(
-        z.enum([
-          'ANALYTICAL',
-          'DECISIVE',
-          'RELATIONSHIP_FOCUSED',
-          'INNOVATIVE',
-          'DETAIL_ORIENTED',
-          'RESULTS_DRIVEN',
-          'COLLABORATIVE',
-          'RISK_TAKER',
-        ]),
-      ),
-    })
-    .superRefine((values, context) => {
-      const hasStart = Boolean(values.workingHoursStart);
-      const hasEnd = Boolean(values.workingHoursEnd);
-      if (hasStart !== hasEnd) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['workingHoursEnd'],
-          message: translate('contacts.validation.workingHoursPair'),
-        });
-      } else if (hasStart && hasEnd && values.workingHoursEnd <= values.workingHoursStart) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['workingHoursEnd'],
-          message: translate('contacts.validation.workingHoursOrder'),
-        });
-      }
-    });
-}
-
-type ContactFormValues = z.infer<ReturnType<typeof createContactFormSchema>>;
 
 /**
  * Props for ContactFormDialog.
@@ -150,6 +91,9 @@ export function ContactFormDialog({
 
   const isEditing = Boolean(existingContact);
   const isPending = create.isPending || update.isPending;
+  const unknownTraits = (existingContact?.traits ?? []).filter(
+    (trait) => !isKnownContactTrait(trait),
+  );
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(createContactFormSchema(translate)),
@@ -194,7 +138,7 @@ export function ContactFormDialog({
       workingHoursEnd: normalizeTimeForInput(existingContact?.workingHoursEnd),
       active: existingContact?.active ?? true,
       emailUnsubscribed: existingContact?.emailUnsubscribed ?? false,
-      traits: existingContact?.traits ?? [],
+      traits: (existingContact?.traits ?? []).filter(isKnownContactTrait),
     });
   }, [open, existingContact, lockedBusinessId, form]);
 
@@ -421,6 +365,15 @@ export function ContactFormDialog({
                   </div>
                 )}
               />
+              {unknownTraits.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {unknownTraits.map((trait) => (
+                    <Badge key={trait} variant="outline">
+                      {trait}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
             {isEditing ? (

@@ -236,3 +236,83 @@ test.describe('Admin session', () => {
     await expect(adminPage.getByRole('heading', { name: 'Sign in to Upcraft CRM' })).toBeVisible();
   });
 });
+
+test.describe('Business and Contacts', () => {
+  test.describe.configure({ mode: 'serial' });
+  let crmPage: Page;
+  const runId = Date.now();
+  const createdBusinessName = `Smoke Business ${runId}`;
+  const createdContactName = `Smoke Contact ${runId}`;
+
+  test.beforeAll(async ({ browser }: { browser: Browser }) => {
+    crmPage = await (await browser.newContext()).newPage();
+  });
+
+  test.afterAll(async () => {
+    await crmPage?.context().close();
+  });
+
+  test('signs in, creates a business, adds, edits, and deletes a contact, toggles active, and deletes the business with no token stored', async () => {
+    await signIn(crmPage, ADMIN_EMAIL, ADMIN_PASSWORD);
+    await chooseBusinessIfAsked(crmPage);
+
+    await openFromMenu(crmPage, 'Businesses');
+    await expect(crmPage.getByRole('heading', { name: 'Businesses' })).toBeVisible();
+
+    await crmPage.getByRole('button', { name: 'New business' }).click();
+    const businessDialog = crmPage.getByRole('dialog');
+    await businessDialog.getByLabel(/^Business name/).fill(createdBusinessName);
+    await businessDialog.getByLabel(/^City/).fill('Mumbai');
+    await businessDialog.getByRole('button', { name: 'Create business' }).click();
+    await expect(crmPage.getByText('Business created.')).toBeVisible();
+
+    await crmPage.getByRole('link', { name: createdBusinessName }).click();
+    await expect(crmPage.getByRole('heading', { name: createdBusinessName })).toBeVisible();
+
+    await crmPage.getByRole('tab', { name: /^Contacts/ }).click();
+    await crmPage.getByRole('button', { name: 'New contact' }).click();
+    const contactDialog = crmPage.getByRole('dialog');
+    await contactDialog.getByLabel(/^Full name/).fill(createdContactName);
+    await contactDialog.getByLabel(/^Job title/).fill('Procurement Lead');
+    await contactDialog.getByLabel(/^Responsibility/).fill('Manages vendor onboarding.');
+    await contactDialog.getByRole('button', { name: 'Create contact' }).click();
+    await expect(crmPage.getByText('Contact created.')).toBeVisible();
+    await expect(crmPage.getByText(createdContactName)).toBeVisible();
+
+    await crmPage.getByRole('button', { name: `Edit: ${createdContactName}` }).click();
+    const editContactDialog = crmPage.getByRole('dialog');
+    await editContactDialog.getByLabel(/^Job title/).fill('Senior Procurement Lead');
+    await editContactDialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(crmPage.getByText('Contact updated.')).toBeVisible();
+    await expect(crmPage.getByText('Senior Procurement Lead')).toBeVisible();
+
+    await crmPage.getByRole('button', { name: `Delete: ${createdContactName}` }).click();
+    await crmPage.getByRole('alertdialog').getByRole('button', { name: 'Delete contact' }).click();
+    await expect(crmPage.getByText('Contact deleted.')).toBeVisible();
+    await expect(crmPage.getByText(createdContactName)).toHaveCount(0);
+
+    await crmPage.getByRole('button', { name: 'Deactivate' }).click();
+    await crmPage.getByRole('alertdialog').getByRole('button', { name: 'Deactivate' }).click();
+    await expect(crmPage.getByText('Business deactivated.')).toBeVisible();
+    await expect(crmPage.getByText(/This business is inactive/)).toBeVisible();
+    await expect(crmPage.getByRole('button', { name: 'New contact' })).toBeDisabled();
+
+    await crmPage.getByRole('button', { name: 'Activate' }).click();
+    await expect(crmPage.getByText('Business reactivated.')).toBeVisible();
+    await expect(crmPage.getByRole('button', { name: 'New contact' })).toBeEnabled();
+
+    await crmPage.getByRole('button', { name: 'Delete' }).click();
+    await crmPage.getByRole('alertdialog').getByRole('button', { name: 'Delete business' }).click();
+    await expect(crmPage.getByText('Business deleted.')).toBeVisible();
+    await expect(crmPage.getByRole('heading', { name: 'Businesses' })).toBeVisible();
+
+    const stored = await crmPage.evaluate(() => ({
+      local: localStorage.length,
+      session: sessionStorage.length,
+      cookies: document.cookie,
+    }));
+    expect(stored).toEqual({ local: 0, session: 0, cookies: '' });
+
+    await signOut(crmPage);
+  });
+});

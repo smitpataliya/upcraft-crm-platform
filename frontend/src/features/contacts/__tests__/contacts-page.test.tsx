@@ -561,4 +561,34 @@ describe('Contacts screen (BC-16 to BC-19)', () => {
     });
     expect(sentVersions).toEqual([1, 2]);
   });
+
+  it('renders a contact with an unknown trait and displays the raw trait text on edit without breaking (FC-7)', async () => {
+    const user = userEvent.setup();
+    contactsStore = contactsStore.map((item) =>
+      item.id === CONTACT_MAYA_ID
+        ? {
+            ...item,
+            traits: ['ANALYTICAL', 'FUTURE_TRAIT' as ContactResponseDTO['traits'][number]],
+          }
+        : item,
+    );
+    signInWithCrmAccess();
+    useStatefulContacts();
+
+    renderAppAtUrl('/contacts');
+    expect(await screen.findByText('Maya Patel')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Edit: Maya Patel' }));
+    const editDialog = await screen.findByRole('dialog');
+    expect(within(editDialog).getByRole('button', { name: 'Analytical' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(editDialog).getByText('FUTURE_TRAIT')).toBeInTheDocument();
+
+    await user.click(within(editDialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
 });

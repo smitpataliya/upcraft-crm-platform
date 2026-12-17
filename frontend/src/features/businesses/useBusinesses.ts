@@ -85,7 +85,10 @@ export function useBusinessMutations() {
   const { tenant } = useAuth();
   const tenantId = tenant?.id ?? '';
 
-  async function invalidateBusinesses(businessId?: string): Promise<void> {
+  async function invalidateBusinesses(
+    businessId?: string,
+    options: { includeContactLists?: boolean } = {},
+  ): Promise<void> {
     if (!tenantId) {
       return;
     }
@@ -102,6 +105,11 @@ export function useBusinessMutations() {
         }),
       );
     }
+    if (options.includeContactLists) {
+      invalidations.push(
+        queryClient.invalidateQueries({ queryKey: queryKeys.contactsListScope(tenantId) }),
+      );
+    }
     await Promise.all(invalidations);
   }
 
@@ -113,10 +121,11 @@ export function useBusinessMutations() {
   const update = useMutation({
     mutationFn: (input: { businessId: string; payload: UpdateBusinessRequestDTO }) =>
       updateBusiness(input.businessId, input.payload),
-    onSuccess: (_data, variables) => invalidateBusinesses(variables.businessId),
+    onSuccess: (_data, variables) =>
+      invalidateBusinesses(variables.businessId, { includeContactLists: true }),
     onError: async (error, variables) => {
       if (error instanceof ApiProblemError && error.code === 'BUSINESS_VERSION_CONFLICT') {
-        await invalidateBusinesses(variables.businessId);
+        await invalidateBusinesses(variables.businessId, { includeContactLists: true });
       }
     },
   });

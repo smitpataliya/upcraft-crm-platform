@@ -11,7 +11,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/kit/ConfirmDialog';
 import { createDataTableColumnHelper } from '@/components/kit/data-table-utils';
@@ -91,6 +91,9 @@ export function BusinessDetailPage() {
   const { remove: removeContact } = useContactMutations();
 
   const [activeTab, setActiveTab] = useState<DetailTab>('overview');
+  const tabBaseId = useId();
+  const overviewTabRef = useRef<HTMLButtonElement | null>(null);
+  const contactsTabRef = useRef<HTMLButtonElement | null>(null);
   const [editBusinessOpen, setEditBusinessOpen] = useState(false);
   const [deactivateConfirmOpen, setDeactivateConfirmOpen] = useState(false);
   const [deleteBusinessConfirmOpen, setDeleteBusinessConfirmOpen] = useState(false);
@@ -294,6 +297,52 @@ export function BusinessDetailPage() {
     .filter(Boolean)
     .join(', ');
 
+  const overviewTabId = `${tabBaseId}-tab-overview`;
+  const overviewPanelId = `${tabBaseId}-panel-overview`;
+  const contactsTabId = `${tabBaseId}-tab-contacts`;
+  const contactsPanelId = `${tabBaseId}-panel-contacts`;
+  const loadedContacts = businessContactsQuery.data ?? [];
+  const showContactsCapNotice = Boolean(
+    summaryQuery.data &&
+    !businessContactsQuery.isLoading &&
+    !businessContactsQuery.isFetching &&
+    !summaryQuery.isFetching &&
+    summaryQuery.data.contactCount > loadedContacts.length,
+  );
+
+  /**
+   * Implements WAI-ARIA Left/Right/Home/End keyboard navigation across visible detail tabs.
+   */
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    const availableTabs: DetailTab[] = contactAccess.canRead
+      ? ['overview', 'contacts']
+      : ['overview'];
+    const currentIndex = availableTabs.indexOf(activeTab);
+    let nextTab: DetailTab | null = null;
+
+    if (event.key === 'ArrowRight') {
+      nextTab = availableTabs[(currentIndex + 1) % availableTabs.length] ?? null;
+    } else if (event.key === 'ArrowLeft') {
+      nextTab =
+        availableTabs[(currentIndex - 1 + availableTabs.length) % availableTabs.length] ?? null;
+    } else if (event.key === 'Home') {
+      nextTab = availableTabs[0] ?? null;
+    } else if (event.key === 'End') {
+      nextTab = availableTabs[availableTabs.length - 1] ?? null;
+    }
+
+    if (!nextTab) {
+      return;
+    }
+    event.preventDefault();
+    setActiveTab(nextTab);
+    if (nextTab === 'overview') {
+      overviewTabRef.current?.focus();
+    } else {
+      contactsTabRef.current?.focus();
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -379,10 +428,15 @@ export function BusinessDetailPage() {
 
       <div role="tablist" aria-label={business.name} className="flex gap-2 border-b border-border">
         <button
+          ref={overviewTabRef}
+          id={overviewTabId}
           type="button"
           role="tab"
           aria-selected={activeTab === 'overview'}
+          aria-controls={overviewPanelId}
+          tabIndex={activeTab === 'overview' ? 0 : -1}
           onClick={() => setActiveTab('overview')}
+          onKeyDown={handleTabKeyDown}
           className={cn(
             'border-b-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
             activeTab === 'overview'
@@ -395,10 +449,15 @@ export function BusinessDetailPage() {
 
         {contactAccess.canRead ? (
           <button
+            ref={contactsTabRef}
+            id={contactsTabId}
             type="button"
             role="tab"
             aria-selected={activeTab === 'contacts'}
+            aria-controls={contactsPanelId}
+            tabIndex={activeTab === 'contacts' ? 0 : -1}
             onClick={() => setActiveTab('contacts')}
+            onKeyDown={handleTabKeyDown}
             className={cn(
               'border-b-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               activeTab === 'contacts'
@@ -412,7 +471,7 @@ export function BusinessDetailPage() {
       </div>
 
       {activeTab === 'overview' ? (
-        <Card role="tabpanel">
+        <Card id={overviewPanelId} role="tabpanel" aria-labelledby={overviewTabId}>
           <CardHeader>
             <CardTitle>{translate('businesses.overview.detailsHeading')}</CardTitle>
           </CardHeader>
@@ -480,10 +539,26 @@ export function BusinessDetailPage() {
       ) : null}
 
       {activeTab === 'contacts' && contactAccess.canRead ? (
-        <div role="tabpanel" className="space-y-4">
+        <div
+          id={contactsPanelId}
+          role="tabpanel"
+          aria-labelledby={contactsTabId}
+          className="space-y-4"
+        >
+          {showContactsCapNotice ? (
+            <div
+              role="status"
+              className="rounded-md border border-border bg-surface-subtle px-4 py-2.5 text-sm text-foreground"
+            >
+              {translate('businesses.contactsCapNotice', {
+                shown: loadedContacts.length,
+                total: summaryQuery.data?.contactCount ?? loadedContacts.length,
+              })}
+            </div>
+          ) : null}
           <DataTable
             columns={contactColumns}
-            data={businessContactsQuery.data ?? []}
+            data={loadedContacts}
             getRowId={(row) => row.id}
             isLoading={businessContactsQuery.isLoading}
             error={businessContactsQuery.error}

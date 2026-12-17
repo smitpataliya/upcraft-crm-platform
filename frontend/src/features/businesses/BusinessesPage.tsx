@@ -179,7 +179,7 @@ export function BusinessesPage() {
               onClick={() => setEditingBusinessId(business.id)}
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{translate('contacts.editButton')}</span>
+              <span>{translate('businesses.editRowButton')}</span>
             </Button>
             {business.active ? (
               <Button

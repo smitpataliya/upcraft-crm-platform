@@ -116,6 +116,15 @@ function useStatefulBusinessesAndContacts() {
       const items = contactsStore.filter((item) => item.businessId === params.businessId);
       return HttpResponse.json(items);
     }),
+    http.get('/api/v1/contacts', () =>
+      HttpResponse.json({
+        content: contactsStore,
+        totalElements: contactsStore.length,
+        totalPages: 1,
+        currentPage: 0,
+        pageSize: 20,
+      }),
+    ),
     http.post('/api/v1/businesses', async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       recordedRequests.push({
@@ -153,6 +162,9 @@ function useStatefulBusinessesAndContacts() {
         version: existing.version + 1,
       };
       businessesStore = businessesStore.map((item) => (item.id === updated.id ? updated : item));
+      contactsStore = contactsStore.map((item) =>
+        item.businessId === updated.id ? { ...item, businessName: updated.name } : item,
+      );
       return HttpResponse.json(updated);
     }),
     http.post('/api/v1/businesses/:businessId/deactivate', ({ params }) => {
@@ -166,6 +178,9 @@ function useStatefulBusinessesAndContacts() {
         version: existing.version + 1,
       };
       businessesStore = businessesStore.map((item) => (item.id === updated.id ? updated : item));
+      contactsStore = contactsStore.map((item) =>
+        item.businessId === updated.id ? { ...item, businessName: updated.name } : item,
+      );
       return HttpResponse.json(updated);
     }),
     http.post('/api/v1/businesses/:businessId/activate', ({ params }) => {
@@ -179,6 +194,9 @@ function useStatefulBusinessesAndContacts() {
         version: existing.version + 1,
       };
       businessesStore = businessesStore.map((item) => (item.id === updated.id ? updated : item));
+      contactsStore = contactsStore.map((item) =>
+        item.businessId === updated.id ? { ...item, businessName: updated.name } : item,
+      );
       return HttpResponse.json(updated);
     }),
     http.delete('/api/v1/businesses/:businessId', ({ params }) => {
@@ -626,5 +644,234 @@ describe('Businesses list and detail screens (BC-16 to BC-19)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Beta Haulage Co' })).toBeInTheDocument();
     expect(screen.queryByText('Alpha Motors Ltd')).not.toBeInTheDocument();
+  });
+
+  it('blocks over-limit city in the business dialog and accepts values at OpenAPI limits (FC-1)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+
+    renderAppAtUrl('/businesses');
+    await screen.findByRole('link', { name: 'Acme Industrial Ltd' });
+    await user.click(screen.getByRole('button', { name: 'New business' }));
+    const createDialog = await screen.findByRole('dialog');
+
+    const nameInput = within(createDialog).getByLabelText(/^Business name/);
+    const cityInput = within(createDialog).getByLabelText(/^City/);
+    const codeInput = within(createDialog).getByLabelText(/^Business code/);
+    const externalRefInput = within(createDialog).getByLabelText(/^External reference/);
+
+    await user.type(nameInput, 'Limit Test Corp');
+    await user.click(cityInput);
+    await user.paste('a'.repeat(101));
+    await user.click(within(createDialog).getByRole('button', { name: 'Create business' }));
+
+    await waitFor(() => {
+      expect(cityInput).toHaveAttribute('aria-invalid', 'true');
+    });
+    expect(recordedRequests.some((entry) => entry.method === 'POST')).toBe(false);
+
+    await user.clear(cityInput);
+    await user.click(cityInput);
+    await user.paste('a'.repeat(100));
+    await user.click(codeInput);
+    await user.paste('c'.repeat(60));
+    await user.click(externalRefInput);
+    await user.paste('b'.repeat(120));
+    await user.click(within(createDialog).getByRole('button', { name: 'Create business' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      recordedRequests.some(
+        (entry) => entry.method === 'POST' && entry.url === '/api/v1/businesses',
+      ),
+    ).toBe(true);
+  });
+
+  it('deactivates and reactivates a business from the list with confirmation and toast announcements (FC-2)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+
+    renderAppAtUrl('/businesses');
+    await screen.findByRole('link', { name: 'Acme Industrial Ltd' });
+
+    const acmeRow = screen.getByRole('row', { name: /Acme Industrial Ltd/ });
+    await user.click(
+      within(acmeRow).getByRole('button', { name: 'Deactivate: Acme Industrial Ltd' }),
+    );
+    const confirmDialog = await screen.findByRole('alertdialog');
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Deactivate' }));
+
+    expect(await screen.findByText('Business deactivated.')).toBeInTheDocument();
+    const updatedRowAfterDeactivate = screen.getByRole('row', { name: /Acme Industrial Ltd/ });
+    expect(within(updatedRowAfterDeactivate).getByText('Inactive')).toBeInTheDocument();
+    expect(
+      within(updatedRowAfterDeactivate).getByRole('button', {
+        name: 'Activate: Acme Industrial Ltd',
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(updatedRowAfterDeactivate).getByRole('button', {
+        name: 'Activate: Acme Industrial Ltd',
+      }),
+    );
+    expect(await screen.findByText('Business reactivated.')).toBeInTheDocument();
+    const updatedRowAfterActivate = screen.getByRole('row', { name: /Acme Industrial Ltd/ });
+    expect(within(updatedRowAfterActivate).getByText('Active')).toBeInTheDocument();
+    expect(
+      within(updatedRowAfterActivate).getByRole('button', {
+        name: 'Deactivate: Acme Industrial Ltd',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('deactivates and reactivates from the detail page and disables Add contact while inactive (FC-2)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+
+    renderAppAtUrl(`/businesses/${BUSINESS_ACME_ID}`);
+    await screen.findByRole('heading', { name: 'Acme Industrial Ltd' });
+
+    await user.click(screen.getByRole('button', { name: 'Deactivate' }));
+    const confirmDialog = await screen.findByRole('alertdialog');
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Deactivate' }));
+
+    expect(await screen.findByText('Business deactivated.')).toBeInTheDocument();
+    expect(screen.getByText('Inactive')).toBeInTheDocument();
+    expect(screen.getByText(/This business is inactive/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Activate' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Contacts/i }));
+    expect(await screen.findByText('Maya Patel')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New contact' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Activate' }));
+    expect(await screen.findByText('Business reactivated.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New contact' })).toBeEnabled();
+  });
+
+  it('updates businessName on cached Contacts list and business Contacts tab after renaming a business (FC-6)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+
+    renderAppAtUrl('/contacts');
+    expect(await screen.findByText('Maya Patel')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acme Industrial Ltd' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Acme Industrial Ltd' }));
+    expect(await screen.findByRole('heading', { name: 'Acme Industrial Ltd' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Edit business' }));
+    const editDialog = await screen.findByRole('dialog');
+    const nameInput = within(editDialog).getByLabelText(/^Business name/);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Acme Global Ltd');
+    await user.click(within(editDialog).getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('heading', { name: 'Acme Global Ltd' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Contacts/i }));
+    await user.click(await screen.findByRole('button', { name: 'Edit: Maya Patel' }));
+    const contactDialog = await screen.findByRole('dialog');
+    expect(within(contactDialog).getByLabelText(/^Business/)).toHaveValue('Acme Global Ltd');
+    await user.click(within(contactDialog).getByRole('button', { name: 'Cancel' }));
+
+    const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
+    await user.click(within(navigation).getByRole('link', { name: 'Contacts' }));
+
+    await waitFor(
+      () => {
+        const contactsTable = screen.getByRole('table');
+        expect(
+          within(contactsTable).getByRole('link', { name: 'Acme Global Ltd' }),
+        ).toBeInTheDocument();
+        expect(within(contactsTable).queryByText('Acme Industrial Ltd')).not.toBeInTheDocument();
+      },
+      { timeout: 5_000 },
+    );
+  });
+
+  it('shows a cap notice when total contacts exceed the loaded list and keeps the tab count total (FC-4)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+    mockServer.use(
+      http.get(`/api/v1/businesses/${BUSINESS_ACME_ID}/summary`, () =>
+        HttpResponse.json({ contactCount: 245 }),
+      ),
+    );
+
+    renderAppAtUrl(`/businesses/${BUSINESS_ACME_ID}`);
+    await screen.findByRole('heading', { name: 'Acme Industrial Ltd' });
+
+    const contactsTab = screen.getByRole('tab', { name: 'Contacts (245)' });
+    expect(contactsTab).toBeInTheDocument();
+    await user.click(contactsTab);
+
+    expect(await screen.findByText('Maya Patel')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 245 contacts.')).toBeInTheDocument();
+  });
+
+  it('supports WAI-ARIA keyboard navigation and tab-panel linkage on Business detail tabs (FC-5)', async () => {
+    const user = userEvent.setup();
+    signInWithCrmAccess();
+    useStatefulBusinessesAndContacts();
+
+    renderAppAtUrl(`/businesses/${BUSINESS_ACME_ID}`);
+    await screen.findByRole('heading', { name: 'Acme Industrial Ltd' });
+
+    const overviewTab = screen.getByRole('tab', { name: 'Overview' });
+    const contactsTab = screen.getByRole('tab', { name: /Contacts/i });
+
+    expect(overviewTab).toHaveAttribute('tabindex', '0');
+    expect(contactsTab).toHaveAttribute('tabindex', '-1');
+
+    const overviewPanelId = overviewTab.getAttribute('aria-controls');
+    expect(overviewPanelId).toBeTruthy();
+    const overviewPanel = screen.getByRole('tabpanel');
+    expect(overviewPanel).toHaveAttribute('id', overviewPanelId);
+    expect(overviewPanel).toHaveAttribute('aria-labelledby', overviewTab.id);
+
+    overviewTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(contactsTab).toHaveFocus();
+    expect(contactsTab).toHaveAttribute('aria-selected', 'true');
+    expect(contactsTab).toHaveAttribute('tabindex', '0');
+    expect(overviewTab).toHaveAttribute('tabindex', '-1');
+
+    const contactsPanelId = contactsTab.getAttribute('aria-controls');
+    expect(contactsPanelId).toBeTruthy();
+    const contactsPanel = screen.getByRole('tabpanel');
+    expect(contactsPanel).toHaveAttribute('id', contactsPanelId);
+    expect(contactsPanel).toHaveAttribute('aria-labelledby', contactsTab.id);
+
+    await user.keyboard('{ArrowRight}');
+    expect(overviewTab).toHaveFocus();
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{End}');
+    expect(contactsTab).toHaveFocus();
+    expect(contactsTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{Home}');
+    expect(overviewTab).toHaveFocus();
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(contactsTab).toHaveFocus();
+    expect(contactsTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(overviewTab).toHaveFocus();
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+
+    await expectNoAccessibilityViolations();
   });
 });

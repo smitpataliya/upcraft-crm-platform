@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ContactTrait } from '@/features/contacts/contact-traits';
 import { apiClient, unwrapJsonResponse, unwrapVoidResponse } from '@/lib/api/client';
 import type { components, operations } from '@/lib/api/schema.generated';
 
@@ -12,16 +13,8 @@ export type PageResponseDTOContactResponseDTO =
   components['schemas']['PageResponseDTOContactResponseDTO'];
 export type ListContactsQuery = NonNullable<operations['listContacts']['parameters']['query']>;
 
-const contactTraitSchema = z.enum([
-  'ANALYTICAL',
-  'DECISIVE',
-  'RELATIONSHIP_FOCUSED',
-  'INNOVATIVE',
-  'DETAIL_ORIENTED',
-  'RESULTS_DRIVEN',
-  'COLLABORATIVE',
-  'RISK_TAKER',
-]);
+// Accept any string at runtime so newly added server traits render as raw text instead of failing parse.
+const contactTraitSchema = z.string().transform((value) => value as ContactTrait);
 
 const contactResponseSchema = z.object({
   id: z.string().uuid(),
