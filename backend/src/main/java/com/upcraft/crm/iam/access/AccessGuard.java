@@ -1,6 +1,9 @@
 package com.upcraft.crm.iam.access;
 
+import java.util.Arrays;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,5 +60,26 @@ public class AccessGuard {
                     authenticatedUser.userId(), authenticatedUser.tenantId(), pageCode, accessLevel);
         }
         return isAllowed;
+    }
+
+    /**
+     * Lists the pages the current caller may read, for a list that spans several kinds of record and so cannot be
+     * guarded by one annotation (the follow-up queue).
+     *
+     * @return the readable pages; none when the caller is not a member of the business bound to the request
+     */
+    public Set<PageCode> readablePages() {
+        AuthenticatedUser authenticatedUser = currentUserResolver.requireCurrentUser();
+        if (authenticatedUser.tenantId() == null) {
+            return Set.of();
+        }
+        Optional<CallerAccess> callerAccess = callerAccessProvider.provide(authenticatedUser.userId(),
+                authenticatedUser.tenantId());
+        if (callerAccess.isEmpty()) {
+            return Set.of();
+        }
+        return Arrays.stream(PageCode.values())
+                .filter(pageCode -> callerAccess.get().allows(pageCode, AccessLevel.READ))
+                .collect(Collectors.toUnmodifiableSet());
     }
 }
